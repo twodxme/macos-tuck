@@ -185,6 +185,12 @@ struct TuckSettings: Equatable {
   var suggestUntuck = true
   /// Say in the menu when icons are hidden behind the notch.
   var warnAboutNotch = true
+  /// Ask GitHub for a newer Tuck once a day. Off by default: Tuck stays
+  /// off the network unless asked.
+  var autoCheckUpdates = false
+  /// Install a newer Tuck found by those checks without asking (only when
+  /// it can verify the download; see `Updater`).
+  var autoInstallUpdates = false
   /// Tucked icons with a shortcut of their own: `BarItem.key` → n, for ⌃⌥n.
   var iconShortcuts: [String: Int] = [:]
   /// Expert override for the collapsed divider width (points; 0 = automatic),
@@ -207,12 +213,13 @@ struct TuckSettings: Equatable {
     static let quickOpenHotKey = "quickOpenHotKey", spacing = "spacing"
     static let keepOpenWithoutNotch = "keepOpenWithoutNotch", revealNewIcons = "revealNewIcons"
     static let iconShortcuts = "iconShortcuts", suggestUntuck = "suggestUntuck", warnAboutNotch = "warnAboutNotch"
+    static let autoCheckUpdates = "autoCheckUpdates", autoInstallUpdates = "autoInstallUpdates"
     static let collapsedLength = "collapsedLength", customHotKey = "customHotKey"
     /// Every key a setting is loaded from, for watching `defaults write`.
     static let all = [openOn, autoHide, autoHideSeconds, startOpen, iconStyle, showDivider, showTooltip, hotKey,
                       collapseOnAppSwitch, openWhileDragging, alwaysHidden, trackTucked, showCount,
                       quickOpenHotKey, spacing, keepOpenWithoutNotch, revealNewIcons, iconShortcuts,
-                      suggestUntuck, warnAboutNotch,
+                      suggestUntuck, warnAboutNotch, autoCheckUpdates, autoInstallUpdates,
                       collapsedLength, customHotKey]
   }
 
@@ -244,6 +251,8 @@ struct TuckSettings: Equatable {
     s.revealNewIcons = bool(Key.revealNewIcons, s.revealNewIcons)
     s.suggestUntuck = bool(Key.suggestUntuck, s.suggestUntuck)
     s.warnAboutNotch = bool(Key.warnAboutNotch, s.warnAboutNotch)
+    s.autoCheckUpdates = bool(Key.autoCheckUpdates, s.autoCheckUpdates)
+    s.autoInstallUpdates = bool(Key.autoInstallUpdates, s.autoInstallUpdates)
     s.iconShortcuts = validIconShortcuts(d.dictionary(forKey: Key.iconShortcuts) ?? [:])
     let override = d.double(forKey: Key.collapsedLength)
     s.collapsedLengthOverride = (100...5000).contains(override) ? override : 0
@@ -290,6 +299,8 @@ struct TuckSettings: Equatable {
     put(revealNewIcons, base.revealNewIcons, Key.revealNewIcons, revealNewIcons)
     put(suggestUntuck, base.suggestUntuck, Key.suggestUntuck, suggestUntuck)
     put(warnAboutNotch, base.warnAboutNotch, Key.warnAboutNotch, warnAboutNotch)
+    put(autoCheckUpdates, base.autoCheckUpdates, Key.autoCheckUpdates, autoCheckUpdates)
+    put(autoInstallUpdates, base.autoInstallUpdates, Key.autoInstallUpdates, autoInstallUpdates)
     put(iconShortcuts, base.iconShortcuts, Key.iconShortcuts, iconShortcuts)
     // collapsedLengthOverride and customHotKey are never written: they stay
     // hand-set expert keys.

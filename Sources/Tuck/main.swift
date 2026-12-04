@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var panel: MenuPanel!
   private let panelModel = PanelModel()
   private let hotKeys = HotKeys()
+  private let updater = Updater()
   private var usage = UsageLog.load(from: .standard)
   private var defaultsReload: DispatchWorkItem?
   /// A second copy, launched from another folder, asks this one to show
@@ -29,11 +30,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let settings = TuckSettings.load(from: .standard)
     status = StatusController(settings: settings)
 
-    model = SettingsModel(settings: settings)
+    model = SettingsModel(settings: settings, updater: updater)
     model.onChange = { [weak self] new in
       guard let self else { return }
       let old = self.status.settings
       self.status.settings = new
+      if new.autoCheckUpdates != old.autoCheckUpdates { self.scheduleUpdateChecks() }
       if new.toggleCombo != old.toggleCombo || new.quickOpenHotKey != old.quickOpenHotKey
         || new.iconShortcuts != old.iconShortcuts || new.trackTucked != old.trackTucked {
         self.registerHotKeys(new)
@@ -56,6 +58,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     panelModel.untuck = { [weak self] item in self?.status.untuck(item) }
     panelModel.dismissSuggestion = { [weak self] item in self?.dismissSuggestion(item) }
     panelModel.resetLayout = { [weak self] in self?.status.resetLayout() }
+    panelModel.installUpdate = { [weak self] in
+      guard let self, let r = self.updater.available else { return }
+      self.updater.install(r)
+    }
+    updater.onChange = { [weak self] in self?.syncPanel() }
     panelModel.openSettings = { [weak self] in self?.settingsWindow.show() }
     panelModel.showHelp = { [weak self] in self?.settingsWindow.show(pane: .hiding) }
     status.onToggleMenu = { [weak self] button in
@@ -68,6 +75,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     syncPanel()
     registerHotKeys(settings)
     watchDefaults()
+    scheduleUpdateChecks()
     DistributedNotificationCenter.default().addObserver(
       forName: Self.showSettingsNote, object: nil, queue: .main
     ) { [weak self] _ in
@@ -101,6 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     panelModel.suggestion = s.suggestUntuck ? usage.suggestion(among: tuckedKeys).flatMap { key in
       panelModel.tucked.first { $0.key == key }
     } : nil
+    panelModel.update = updater.available?.version
     model?.misplaced = status.isMisplaced
     panel?.refresh()
   }
@@ -124,6 +133,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         pressed: { [weak self] in self?.status.openTucked(key: key) }))
     }
     model.iconShortcutStatus = iconStatus
+  }
+
+  // MARK: - updates (opt-in)
+
+  private func scheduleUpdateChecks() {
+    updater.scheduleChecks(status.settings.autoCheckUpdates) { [weak self] release in
+      guard let self, self.status.settings.autoInstallUpdates, Updater.canInstallInPlace else { return }
+      self.updater.install(release)
+    }
   }
 
   // MARK: - usage suggestions

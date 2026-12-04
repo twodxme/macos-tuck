@@ -23,6 +23,9 @@ final class PanelModel {
   var untuck: (BarItem) -> Void = { _ in }
   var dismissSuggestion: (BarItem) -> Void = { _ in }
   var resetLayout: () -> Void = {}
+  /// A newer Tuck, found by a check (its version).
+  var update: String?
+  var installUpdate: () -> Void = {}
   var openSettings: () -> Void = {}
   var showHelp: () -> Void = {}
 }
@@ -219,6 +222,15 @@ final class MenuPanel {
                 label(model.showingAll ? "Hide Always-Hidden Icons" : "Show Always-Hidden Icons Too", size: 12)],
         help: "Same as ⌥-clicking the arrow"
       ) { [weak self] in self?.model.toggleAll(); self?.close() })
+    }
+    if let version = model.update {
+      rows.append(HoverButton(
+        style: .plain, height: 24, inset: 10,
+        views: [symbol("arrow.down.circle", size: 12, weight: .regular, width: 16),
+                label("Update to Tuck \(version)", size: 12)],
+        help: Updater.canInstallInPlace ? "Install it and restart Tuck"
+          : Updater.installedWithHomebrew ? "Copy the brew upgrade command" : "Download it in your browser"
+      ) { [weak self] in self?.close(); self?.model.installUpdate() })
     }
     if model.misplaced {
       let note = label("Tuck's divider is right of its arrow, so nothing can be tucked away.",

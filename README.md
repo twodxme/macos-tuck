@@ -8,7 +8,7 @@
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/github/license/twodxme/macos-tuck?color=blue"></a>
   <img alt="macOS 13 or later" src="https://img.shields.io/badge/macOS-13%2B-555">
   <img alt="No third-party dependencies" src="https://img.shields.io/badge/dependencies-none-2EA44F">
-  <img alt="No network access" src="https://img.shields.io/badge/network-none-2EA44F">
+  <img alt="Network: only update checks you ask for" src="https://img.shields.io/badge/network-opt--in%20updates%20only-2EA44F">
   <img alt="Signed build provenance" src="https://img.shields.io/badge/build-attested-2EA44F?logo=sigstore&logoColor=white">
 </p>
 
@@ -26,7 +26,7 @@ Tuck the menu bar icons you rarely need behind a divider. Click the arrow, press
 
 ![Tuck showing everything: one more icon appears left of a dashed divider](docs/all.png)
 
-Tiny and asleep almost all the time: 0% CPU and no wakeups while tucked away, about 25 MB of memory (about 30 MB once you've used its menu), a 2.3 MB app. Never touches the network, collects nothing, and needs no permissions unless you opt in. Works on macOS 13 and later, tested on macOS 27.
+Tiny and asleep almost all the time: 0% CPU and no wakeups while tucked away, about 25 MB of memory (about 30 MB once you've used its menu), a 2.3 MB app. Never touches the network unless you ask it to check for updates, collects nothing, and needs no permissions unless you opt in. Works on macOS 13 and later, tested on macOS 27.
 
 ## Install
 
@@ -72,12 +72,12 @@ A notarized build (signed with an Apple Developer ID) would open with no prompt 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/privacy-dark.png">
-  <img src="docs/privacy-light.png" alt="Privacy at a glance. Data Not Collected: Tuck doesn't collect, store, or send any data. No network: never connects to anything. No tracking: no analytics or crash reports. No permissions: Accessibility only if you opt in. Open source: MIT, zero dependencies." width="548">
+  <img src="docs/privacy-light.png" alt="Privacy at a glance. Data Not Collected: Tuck doesn't collect, store, or send any data. No network by default: update checks only if you ask. No tracking: no analytics or crash reports. No permissions: Accessibility only if you opt in. Open source: MIT, zero dependencies." width="548">
 </picture>
 
 Tuck sits in your menu bar all day, so here is exactly what it does and doesn't do, and how to check each point yourself.
 
-- **No network.** Tuck never connects to anything: no analytics, telemetry, crash reporting, update checks, or accounts. The only web addresses in the code are the *Check for Updates*, *GitHub* and *Report an Issue* buttons in Settings → About, which open your browser when you click them. Check: `grep -rn "http" Sources/`.
+- **No network unless you ask.** Out of the box Tuck never connects to anything: no analytics, telemetry, crash reporting, or accounts. The one exception is updates, and only on request: clicking **Check Now** in Settings → General, or turning on *Check for updates automatically* (off by default), makes Tuck ask GitHub's API for the latest release, at most once a day, with no cookies or identifiers beyond the version in its User-Agent. See [Updates](#updates). The other web addresses in the code are the *GitHub* and *Report an Issue* buttons in Settings → About, which open your browser. Check: `grep -rn "http" Sources/` (all in `Updater.swift` and the About pane).
 - **No permissions by default.** Accessibility is asked for only if you turn on icon tracking, and only to see and move menu bar icons. See [Permissions](#permissions).
 - **Writes only its own settings,** to `com.twodxme.tuck` in your user defaults. That includes, only with tracking on, which apps it has already checked for new icons and how often you open each tucked icon (a week's worth, for the untuck suggestion; turn it off and nothing is counted). One exception, only if you choose *Compact* or *Tight* icon spacing: the two macOS-wide keys `NSStatusItemSpacing` and `NSStatusItemSelectionPadding`. Setting spacing back to *macOS default* removes them.
 - **Small enough to read.** About 3,200 lines of Swift with no third-party dependencies, only Apple's frameworks. MIT licensed.
@@ -155,6 +155,20 @@ open tuck://menu        # Tuck's menu
 open tuck://settings
 ```
 
+## Updates
+
+Settings → General → **Updates**. Nothing here runs unless you use it.
+
+- **Check Now** asks GitHub for the latest release and says whether there's a newer Tuck. If there is, Tuck's menu shows it too.
+- **Check for updates automatically** (off by default) checks once a day. macOS schedules the check around its own work, so it costs no wakeups of Tuck's own.
+- **Install updates automatically** (off by default) installs a newer version as soon as a check finds it, then restarts Tuck.
+
+Installing in place is careful about what it runs, because an update Tuck installs itself skips macOS's [first-launch check](#opening-it-the-first-time). Tuck downloads `Tuck.zip`, checks it against the release's published SHA-256, unpacks it, checks it's Tuck at the version the release names, and then installs it only if it's **signed with the same certificate as the copy that's running**. If any check fails, nothing is replaced.
+
+Tuck 1.3.0 is ad-hoc signed (see [Privacy and trust](#privacy-and-trust)), so it has no certificate to compare against and can't vouch for an update. Copies like that offer **Download** instead, which opens the new version in your browser; install it by hand and approve it as usual. Once releases are signed with Tuck's certificate, install that first signed release by hand; from then on updates can install themselves.
+
+Installed with Homebrew? Until releases are signed, update with `brew upgrade --cask tuck`; Tuck's button copies that command for you. Once releases are signed, Tuck updates itself in place there too, and the cask will be marked as updating itself so `brew upgrade` leaves it to Tuck.
+
 ## Settings
 
 Settings has five sections in a sidebar: General, Hiding, Tucked Icons, Appearance, and About. Hiding sketches how the menu bar is split up, so the divider trick explains itself.
@@ -174,6 +188,8 @@ Settings has five sections in a sidebar: General, Hiding, Tucked Icons, Appearan
 | **Start open** | off | |
 | **Shortcut** | ⌥⌘\\ | Also ⌃⌥⌘T, ⇧⌘\\, ⌃⌥\\, ⌥⌘/, ⌃⌥⌘O, or none. Tap to toggle, hold to peek. |
 | **Launch at login** | off | Tuck must be in /Applications. |
+| **Check for updates automatically** | off | Once a day, from GitHub. See [Updates](#updates). |
+| **Install updates automatically** | off | Only for copies signed with Tuck's release certificate. |
 | **Always-hidden section** | off | |
 | **Count and list tucked icons** | off | Needs Accessibility. |
 | **Show count on the arrow** | on | |
@@ -221,6 +237,7 @@ Tuck is built to disappear. Here it is in Activity Monitor a few minutes after l
 
 ![Activity Monitor filtered to Tuck: 0.0 % CPU, 0.59 seconds of CPU time, 4 threads, 0 idle wake ups](docs/activity-monitor.png)
 
+- **Update checks are opt-in and scheduled by macOS**, once a day, only if you turn them on.
 - **Nothing polls while tucked.** Timers exist only while Tuck is open (auto-hide, hover) and carry tolerance, so macOS can batch them with its own wakeups.
 - **Listeners are event-driven and scoped.** The app-switch observer exists only while open; the ⌘-drag monitor and the app-launch observer (for new icons) only while tucked, and only if you turned them on.
 - **Accessibility scans run only while open**, in the background, asking apps in parallel with a short timeout so a frozen app can't stall them (~0.3 s).

@@ -13,7 +13,7 @@ struct Fact: Identifiable {
 }
 
 let facts = [
-  Fact(symbol: "network.slash", title: "No network", detail: "Never connects to anything"),
+  Fact(symbol: "network.slash", title: "No network by default", detail: "Update checks only if you ask"),
   Fact(symbol: "eye.slash", title: "No tracking", detail: "No analytics or crash reports"),
   Fact(symbol: "lock.open", title: "No permissions", detail: "Accessibility only if you opt in"),
   Fact(symbol: "chevron.left.forwardslash.chevron.right", title: "Open source", detail: "MIT, zero dependencies"),

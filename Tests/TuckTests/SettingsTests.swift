@@ -22,7 +22,7 @@ import Testing
     s.collapseOnAppSwitch = false; s.openWhileDragging = true; s.alwaysHidden = true
     s.trackTucked = true; s.showCount = false; s.quickOpenHotKey = .optCmdSlash; s.spacing = .tight
     s.keepOpenWithoutNotch = true; s.revealNewIcons = false; s.iconShortcuts = ["com.x|Wi-Fi|0": 3]
-    s.suggestUntuck = false; s.warnAboutNotch = false
+    s.suggestUntuck = false; s.warnAboutNotch = false; s.autoCheckUpdates = true; s.autoInstallUpdates = true
     s.save(to: d)
     #expect(TuckSettings.load(from: d) == s)
   }

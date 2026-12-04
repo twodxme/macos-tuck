@@ -30,7 +30,10 @@ final class SettingsModel: ObservableObject {
   var resetLayout: () -> Void = {}
   var forgetUsage: () -> Void = {}
 
-  init(settings: TuckSettings) {
+  let updater: Updater
+
+  init(settings: TuckSettings, updater: Updater) {
+    self.updater = updater
     s = settings
     launchAtLogin = SMAppService.mainApp.status == .enabled
   }
@@ -241,6 +244,8 @@ private struct GeneralPane: View {
       } footer: {
         Caption("Tap the shortcut to show or hide. Hold it to peek: icons tuck away again when you let go.")
       }
+
+      UpdatesSection(model: model, updater: model.updater)
 
       Section {
         Toggle("Start open", isOn: $model.s.startOpen)
@@ -516,16 +521,10 @@ private struct AboutPane: View {
         .foregroundStyle(.secondary)
         .padding(.top, 4)
       HStack(spacing: 10) {
-        Button("Check for Updates") { open("https://github.com/twodxme/macos-tuck/releases/latest") }
         Button("GitHub") { open("https://github.com/twodxme/macos-tuck") }
         Button("Report an Issue") { open("https://github.com/twodxme/macos-tuck/issues") }
       }
       .padding(.top, 8)
-      Text("Check for Updates opens the latest release in your browser. Tuck itself never connects to anything.")
-        .font(.system(size: 11))
-        .foregroundStyle(.secondary)
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: 360)
 
       VStack(alignment: .leading, spacing: 4) {
         SectionTitle("Scripting")
@@ -546,6 +545,65 @@ private struct AboutPane: View {
 
   private func open(_ s: String) {
     if let url = URL(string: s) { NSWorkspace.shared.open(url) }
+  }
+}
+
+/// Check for Updates, and the two opt-in switches.
+private struct UpdatesSection: View {
+  @ObservedObject var model: SettingsModel
+  @ObservedObject var updater: Updater
+
+  var body: some View {
+    Section {
+      HStack {
+        status
+        Spacer()
+        if let r = updater.available, !isInstalling {
+          Button("Release Notes") { NSWorkspace.shared.open(r.pageURL) }
+            .controlSize(.small)
+          Button(Updater.canInstallInPlace ? "Install and Restart"
+                 : Updater.installedWithHomebrew ? "Copy brew Command" : "Download") { updater.install(r) }
+            .controlSize(.small)
+        } else {
+          Button("Check Now") { Task { await updater.check() } }
+            .controlSize(.small)
+            .disabled(updater.state == .checking || isInstalling)
+        }
+      }
+      Toggle("Check for updates automatically", isOn: $model.s.autoCheckUpdates)
+      Toggle("Install updates automatically", isOn: $model.s.autoInstallUpdates)
+        .disabled(!model.s.autoCheckUpdates || !Updater.canInstallInPlace)
+    } header: {
+      SectionTitle("Updates")
+    } footer: {
+      Caption(Updater.canInstallInPlace
+        ? "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. Updates install only if they're signed by the same certificate as this copy."
+        : "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. This copy isn't signed with Tuck's release certificate, so it can't verify an update to install it itself. " + (Updater.installedWithHomebrew ? "Update it with Homebrew: \(Updater.brewCommand)." : "Download opens it in your browser."))
+    }
+  }
+
+  private var isInstalling: Bool {
+    if case .installing = updater.state { return true }
+    return false
+  }
+
+  @ViewBuilder private var status: some View {
+    switch updater.state {
+    case .idle:
+      Text("Version \(Updater.currentVersion)")
+    case .checking:
+      HStack(spacing: 6) { ProgressView().controlSize(.small); Text("Checking…") }
+    case .upToDate(let date):
+      Text("Up to date, checked \(date.formatted(date: .omitted, time: .shortened))")
+    case .available(let r):
+      Text("Tuck \(r.version) is available").foregroundStyle(Color.accentColor)
+    case .installing(let r):
+      HStack(spacing: 6) { ProgressView().controlSize(.small); Text("Installing \(r.version)…") }
+    case .failed(let message):
+      Text(message).foregroundStyle(.red).lineLimit(2)
+    case .note(let message):
+      Text(message).foregroundStyle(.secondary).lineLimit(2)
+    }
   }
 }
 
