@@ -2,24 +2,38 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Tuck</string>
-  <key>CFBundleDisplayName</key><string>Tuck</string>
-  <key>CFBundleIdentifier</key><string>com.twodxme.tuck</string>
-  <key>CFBundleExecutable</key><string>Tuck</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleIconFile</key><string>AppIcon</string>
-  <key>CFBundleShortVersionString</key><string>1.2.3</string>
-  <key>CFBundleVersion</key><string>6</string>
-  <key>LSMinimumSystemVersion</key><string>13.0</string>
-  <!-- Menu bar only: no Dock icon, no app menu. -->
-  <key>LSUIElement</key><true/>
-  <key>NSHumanReadableCopyright</key><string>MIT License</string>
-  <key>CFBundleURLTypes</key>
-  <array>
-    <dict>
-      <key>CFBundleURLName</key><string>com.twodxme.tuck</string>
-      <key>CFBundleURLSchemes</key><array><string>tuck</string></array>
-    </dict>
-  </array>
+	<key>CFBundleDisplayName</key>
+	<string>Tuck</string>
+	<key>CFBundleExecutable</key>
+	<string>Tuck</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.twodxme.tuck</string>
+	<key>CFBundleName</key>
+	<string>Tuck</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.3.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.twodxme.tuck</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>tuck</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>6</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>MIT License</string>
 </dict>
 </plist>
