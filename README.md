@@ -40,14 +40,33 @@ brew install --cask tuck
 
 Or download `Tuck.zip` from the [latest release](https://github.com/twodxme/macos-tuck/releases/latest), unzip it, and move Tuck.app to /Applications.
 
-Tuck isn't notarized (that needs a paid Apple developer account), so macOS blocks its first launch. Open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
-
 Or build it yourself; only the Command Line Tools are needed, no Xcode:
 
 ```bash
 scripts/build-app.sh        # -> build/Tuck.app, universal, ad-hoc signed
 cp -R build/Tuck.app /Applications/
 ```
+
+### Opening it the first time
+
+Tuck isn't notarized (that needs a paid Apple Developer account), so macOS blocks it the first time it opens:
+
+1. Open Tuck. macOS says it can't check it for malicious software; click **Done**.
+2. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the message about Tuck.
+3. Confirm with **Open Anyway** (and your password or Touch ID).
+
+This is needed for every download, Homebrew included, and again after each update: every new version arrives as a new download that macOS hasn't seen. Since macOS 15 the old shortcut (Control-click the app and choose **Open**) no longer gets past this; System Settings is the only way.
+
+Two ways around it, if you'd rather:
+
+- **Build it yourself** (above). Nothing is downloaded, so macOS never asks.
+- **Remove the download mark** macOS checks, after moving Tuck to /Applications. This switches off that check for Tuck only, so do it only for a copy you trust (one whose [attestation](#privacy-and-trust) you've verified, say):
+
+  ```bash
+  xattr -dr com.apple.quarantine /Applications/Tuck.app
+  ```
+
+A notarized build (signed with an Apple Developer ID) would open with no prompt at all, updates included; Tuck doesn't have one yet.
 
 ## Privacy and trust
 
@@ -70,7 +89,7 @@ Tuck sits in your menu bar all day, so here is exactly what it does and doesn't 
   ```
 
   Or skip the download and [build it yourself](#install).
-- **Honest about signing.** Tuck isn't notarized, because notarizing needs a paid Apple developer account. That is why macOS asks you to approve the first launch. Releases are signed with Tuck's own self-signed certificate (local builds are ad-hoc signed), always with the hardened runtime, so nothing can be injected into it.
+- **Honest about signing.** Tuck isn't notarized, because notarizing needs a paid Apple Developer account. That is why macOS asks you to approve it after every download (see [Opening it the first time](#opening-it-the-first-time)). Builds are ad-hoc signed, with the hardened runtime so nothing can be injected into Tuck. The release workflow can sign with Tuck's own self-signed certificate instead, so Accessibility permission carries over between updates, once that certificate is set up. A self-signed certificate doesn't satisfy Gatekeeper, so the approval step stays either way.
 
 ### Uninstall
 
@@ -194,7 +213,7 @@ If macOS itself uses a shortcut (Spotlight, screenshots, Mission Control), Setti
 
 **Accessibility**, only if you turn on *Count and list tucked icons*: macOS has no other way to see other apps' menu bar icons or move them.
 
-Releases are signed with the same self-signed certificate every time, so macOS keeps the permission across updates. Builds signed ad-hoc (your own, and releases before the certificate) look like a new app to macOS after each update: the old entry stays switched on but does nothing. Settings → Tucked Icons then shows **Repair Permission**, which removes Tuck's stale entry and asks again (the same as `tccutil reset Accessibility com.twodxme.tuck`).
+Tuck is ad-hoc signed, so macOS sees every new version as a different app: after an update the old Accessibility entry stays switched on but does nothing. (Once releases are signed with Tuck's own certificate, the permission will carry over instead.) Settings → Tucked Icons then shows **Repair Permission**, which removes Tuck's stale entry and asks again (the same as `tccutil reset Accessibility com.twodxme.tuck`).
 
 ## Resource use
 
