@@ -26,7 +26,7 @@ Tuck the menu bar icons you rarely need behind a divider. Click the arrow, press
 
 ![Tuck showing everything: one more icon appears left of a dashed divider](docs/all.png)
 
-Tiny and asleep almost all the time: 0% CPU and no wakeups while tucked away, about 25 MB of memory (about 30 MB once you've used its menu), a 2 MB app. Never touches the network, collects nothing, and needs no permissions unless you opt in. Works on macOS 13 and later, tested on macOS 27.
+Tiny and asleep almost all the time: 0% CPU and no wakeups while tucked away, about 25 MB of memory (about 30 MB once you've used its menu), a 2.3 MB app. Never touches the network, collects nothing, and needs no permissions unless you opt in. Works on macOS 13 and later, tested on macOS 27.
 
 ## Install
 
@@ -58,10 +58,10 @@ cp -R build/Tuck.app /Applications/
 
 Tuck sits in your menu bar all day, so here is exactly what it does and doesn't do, and how to check each point yourself.
 
-- **No network.** Tuck never connects to anything: no analytics, telemetry, crash reporting, update checks, or accounts. The only web addresses in the code are the *GitHub* and *Report an Issue* buttons in Settings → About, which open your browser when you click them. Check: `grep -rn "http" Sources/`.
+- **No network.** Tuck never connects to anything: no analytics, telemetry, crash reporting, update checks, or accounts. The only web addresses in the code are the *Check for Updates*, *GitHub* and *Report an Issue* buttons in Settings → About, which open your browser when you click them. Check: `grep -rn "http" Sources/`.
 - **No permissions by default.** Accessibility is asked for only if you turn on icon tracking, and only to see and move menu bar icons. See [Permissions](#permissions).
-- **Writes only its own settings,** to `com.twodxme.tuck` in your user defaults. One exception, only if you choose *Compact* or *Tight* icon spacing: the two macOS-wide keys `NSStatusItemSpacing` and `NSStatusItemSelectionPadding`. Setting spacing back to *macOS default* removes them.
-- **Small enough to read.** About 2,300 lines of Swift with no third-party dependencies, only Apple's frameworks. MIT licensed.
+- **Writes only its own settings,** to `com.twodxme.tuck` in your user defaults. That includes, only with tracking on, which apps it has already checked for new icons and how often you open each tucked icon (a week's worth, for the untuck suggestion; turn it off and nothing is counted). One exception, only if you choose *Compact* or *Tight* icon spacing: the two macOS-wide keys `NSStatusItemSpacing` and `NSStatusItemSelectionPadding`. Setting spacing back to *macOS default* removes them.
+- **Small enough to read.** About 3,200 lines of Swift with no third-party dependencies, only Apple's frameworks. MIT licensed.
 - **Releases are built in public, and you can prove it.** Each release is built by [GitHub Actions](.github/workflows/release.yml) from the tagged commit, after the tests pass. Since 1.2.2 every `Tuck.zip` carries a signed [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations) (Sigstore), so you can check that a download came from this repository's workflow and which commit it was built from, and a SHA-256 checksum. Homebrew checks the checksum for you; for a manual download:
 
   ```bash
@@ -70,7 +70,7 @@ Tuck sits in your menu bar all day, so here is exactly what it does and doesn't 
   ```
 
   Or skip the download and [build it yourself](#install).
-- **Honest about signing.** Tuck is ad-hoc signed and not notarized, because notarizing needs a paid Apple developer account. That is why macOS asks you to approve the first launch.
+- **Honest about signing.** Tuck isn't notarized, because notarizing needs a paid Apple developer account. That is why macOS asks you to approve the first launch. Releases are signed with Tuck's own self-signed certificate (local builds are ad-hoc signed), always with the hardened runtime, so nothing can be injected into it.
 
 ### Uninstall
 
@@ -91,6 +91,7 @@ If you changed icon spacing, set it back to *macOS default* in Settings first, o
 2. **Click** the arrow to show or hide them, or press **⌥⌘\\** from anywhere.
 3. **Hold** the shortcut to peek: the icons tuck away again when you let go.
 4. **Right-click** (or ⌃-click) the arrow for Tuck's menu.
+5. Can't find the arrow (behind the notch, say)? **Open Tuck again** from Finder, Spotlight or Raycast and Settings comes up.
 
 ### The menu
 
@@ -98,7 +99,9 @@ Right-click the arrow and Tuck's menu slides down out of the menu bar like a dra
 
 <img src="docs/menu.png" alt="Tuck's menu: a dark panel with a Tuck card holding a Show Tucked Icons button and the shortcut, an Options card with Auto-hide, Hide on app switch and Always-hidden section switches, and Settings, help and Quit buttons" width="316">
 
-Tuck folds itself away after a few seconds, or as soon as you switch to another app, but never under the pointer or while a menu is open.
+Tuck folds itself away after a few seconds, or as soon as you switch to another app, but never under the pointer or while a menu is open. Arrow keys move through the menu, Escape or ⌘-Tab closes it.
+
+If the arrow and divider ever end up the wrong way round (divider right of the arrow, so nothing can tuck), the menu says so and offers **Reset Layout**, which puts them back in order without touching your other icons. It's also in Settings → Hiding.
 
 ### Always-hidden section
 
@@ -111,7 +114,11 @@ Turn on **Settings → Count and list tucked icons** (it asks for Accessibility;
 - show **how many icons are tucked**, next to the arrow
 - list them in Settings with an **Untuck** button each, which moves the icon right of the arrow for you
 - list them in the menu too, with app icons: click one to open it
-- **quick open**: a shortcut that lists tucked icons under the arrow. Type a few letters, press Return, and that icon's menu opens without untucking anything.
+- **quick open**: a shortcut that lists tucked icons under the arrow. Type a few letters, press Return, and that icon's menu opens. Dismiss it and Tuck tucks away again.
+- **a shortcut per icon**: give a tucked icon ⌃⌥1 to ⌃⌥9 in Settings → Tucked Icons, and that shortcut opens its menu straight away
+- **show new icons**: macOS puts a newly launched menu bar app's icon at the far left, which is behind Tuck's divider. When a menu bar app Tuck hasn't seen before launches, Tuck peeks: if the app added an icon, Tuck stays open with it marked *New*; if not, it tucks away again and won't check that app again
+- **spot icons behind the notch**: the menu tells you when icons are hidden under the camera housing, where macOS draws nothing
+- **suggest untucking**: if you open the same tucked icon five times in a week, the menu offers to move it back into view (or not to ask again). The counts stay on your Mac
 
 ![Quick open: a menu under the arrow lists the tucked icons by name](docs/quick-open.png)
 
@@ -144,31 +151,50 @@ Settings has five sections in a sidebar: General, Hiding, Tucked Icons, Appearan
 | **Tuck away automatically** | on, 10 s | 1–300 seconds. Waits while the pointer is in the menu bar or a menu is open. |
 | **Tuck away when I switch apps** | on | |
 | **Open while ⌘-dragging menu bar icons** | off | Opens as you start rearranging, so icons can be dropped into the tucked area. |
+| **Stay open on displays without a notch** | off | Tuck doesn't tuck away by itself (at launch, on a timer, on app switch) while the menu bar is on a display with room to spare. Clicks and the shortcut still work. |
 | **Start open** | off | |
 | **Shortcut** | ⌥⌘\\ | Also ⌃⌥⌘T, ⇧⌘\\, ⌃⌥\\, ⌥⌘/, ⌃⌥⌘O, or none. Tap to toggle, hold to peek. |
 | **Launch at login** | off | Tuck must be in /Applications. |
 | **Always-hidden section** | off | |
 | **Count and list tucked icons** | off | Needs Accessibility. |
 | **Show count on the arrow** | on | |
+| **Show new icons when apps add them** | on | Needs tracking. |
+| **Warn about icons hidden behind the notch** | on | Needs tracking. |
+| **Suggest untucking icons I open often** | on | Needs tracking. Off counts nothing; *Forget* clears the counts. |
+| **Per-icon shortcuts** | none | ⌃⌥1 to ⌃⌥9, one icon each. All assigned ones are listed under *Icon shortcuts*, tucked right now or not. |
 | **Quick open shortcut** | none | Same choices as the main shortcut; ignored if they clash. |
 | **Arrow** | Chevron | Arrow, Triangle, Double chevron, Dots. |
 | **Show divider while open** | on | |
 | **Show tooltip on the arrow** | on | |
+| **Reset Layout** | | Settings → Hiding. Puts the arrow and divider back in order. |
+| **Repair Permission** | | Settings → Tucked Icons, shown when Accessibility is on in System Settings but not working. |
 | **Menu bar icon spacing** | macOS default | *Compact* or *Tight* fit more icons beside the notch. Changes every app's spacing; apps pick it up when they relaunch, all of them after you log out. |
 
-Settings live in `com.twodxme.tuck` defaults, so `defaults write com.twodxme.tuck autoHideSeconds -int 30` works too (restart Tuck after). Values Tuck doesn't understand fall back to the default.
+Settings live in `com.twodxme.tuck` defaults, so `defaults write com.twodxme.tuck autoHideSeconds -int 30` works too, and takes effect at once. Values Tuck doesn't understand fall back to the default. Only settings you've changed are stored, so if a later version improves a default you get it.
 
-One expert key has no UI. If icons stay visible on some display, set the collapsed divider width by hand (100–5000 points; delete the key to go back to automatic):
+Two expert keys have no UI. If icons stay visible on some display, set the collapsed divider width by hand (100–5000 points; delete the key to go back to automatic):
 
 ```bash
 defaults write com.twodxme.tuck collapsedLength -float 900
 ```
 
+And for a shortcut beyond the presets, name modifiers (`cmd`, `opt`, `ctrl`, `shift`; at least one of the first three) and a key (a letter, digit, punctuation, `space`, `return`, `tab`, `escape`, `delete`, arrows, `f1`–`f12`):
+
+```bash
+defaults write com.twodxme.tuck customHotKey -string "ctrl+opt+space"
+```
+
+Settings → General shows when a custom shortcut is in use, with **Use a Preset** to go back.
+
+If macOS itself uses a shortcut (Spotlight, screenshots, Mission Control), Settings says so instead of leaving it silently dead. Other apps' shortcuts can't be seen by any app, so if one does nothing, another app probably has it: pick a different one.
+
 ## Permissions
 
 **None by default.** The shortcut uses Carbon hot keys and ⌘-drag detection uses a mouse-press monitor; neither needs a permission.
 
-**Accessibility**, only if you turn on *Count and list tucked icons*: macOS has no other way to see other apps' menu bar icons or move them. Tuck is ad-hoc signed, so macOS treats every new version as a new app. After an update, remove Tuck from **Privacy & Security → Accessibility** with **−** and switch the setting off and on again so it asks afresh (or run `tccutil reset Accessibility com.twodxme.tuck`).
+**Accessibility**, only if you turn on *Count and list tucked icons*: macOS has no other way to see other apps' menu bar icons or move them.
+
+Releases are signed with the same self-signed certificate every time, so macOS keeps the permission across updates. Builds signed ad-hoc (your own, and releases before the certificate) look like a new app to macOS after each update: the old entry stays switched on but does nothing. Settings → Tucked Icons then shows **Repair Permission**, which removes Tuck's stale entry and asks again (the same as `tccutil reset Accessibility com.twodxme.tuck`).
 
 ## Resource use
 
@@ -177,9 +203,9 @@ Tuck is built to disappear. Here it is in Activity Monitor a few minutes after l
 ![Activity Monitor filtered to Tuck: 0.0 % CPU, 0.59 seconds of CPU time, 4 threads, 0 idle wake ups](docs/activity-monitor.png)
 
 - **Nothing polls while tucked.** Timers exist only while Tuck is open (auto-hide, hover) and carry tolerance, so macOS can batch them with its own wakeups.
-- **Listeners are event-driven and scoped.** The app-switch observer exists only while open, the ⌘-drag monitor only while tucked and only if you turned it on.
+- **Listeners are event-driven and scoped.** The app-switch observer exists only while open; the ⌘-drag monitor and the app-launch observer (for new icons) only while tucked, and only if you turned them on.
 - **Accessibility scans run only while open**, in the background, asking apps in parallel with a short timeout so a frozen app can't stall them (~0.3 s).
-- **Small build**: optimized for size and stripped; the universal binary is about 0.8 MB, the whole app (icon included) about 2 MB.
+- **Small build**: optimized for size and stripped; the universal binary is about 1 MB, the whole app (icon included) about 2.3 MB.
 
 The short fade as icons tuck and untuck is drawn by macOS, not Tuck. Tuck's own work takes about 8 ms; the rest (roughly a fifth of a second before macOS redraws, then its fade) happens in the system menu bar process and can't be shortened by an app.
 
@@ -195,7 +221,8 @@ A few macOS 27 details Tuck works around: clicks on menu bar icons arrive withou
 
 ```bash
 swift build
-scripts/test.sh                 # swift-testing, works with only the CLT installed
+scripts/test.sh                 # swift-testing (Swift 6 language mode), works with only the CLT installed
+scripts/make-signing-cert.sh    # once: the release signing certificate (see below)
 scripts/make-icon.sh            # redraw Resources/AppIcon.icns from scripts/make-icon.swift
 scripts/make-trust-card.sh      # redraw the privacy card in docs/
 /usr/bin/log stream --level info --predicate 'subsystem == "com.twodxme.tuck"'
@@ -203,7 +230,16 @@ scripts/make-trust-card.sh      # redraw the privacy card in docs/
 
 The log shows every state change (`mode open`, `mode collapsed`, `mode all`) and why a collapse was refused.
 
-Push a `v*` tag and GitHub Actions tests, builds, and publishes a release with `Tuck.zip` and its SHA-256. Then bump `version` and `sha256` in the [tap's cask](https://github.com/twodxme/homebrew-tap/blob/main/Casks/tuck.rb).
+Push a `v*` tag and GitHub Actions tests, builds, signs, and publishes a release with `Tuck.zip` and its SHA-256, then opens a pull request on the [tap's cask](https://github.com/twodxme/homebrew-tap/blob/main/Casks/tuck.rb) with the new version and checksum.
+
+Repository secrets the release uses (each optional; the step is skipped without it):
+
+| Secret | What for |
+|---|---|
+| `SIGNING_CERT_P12`, `SIGNING_CERT_PASSWORD` | Tuck's self-signed certificate, from `scripts/make-signing-cert.sh` (run once, keep the .p12 offline). Same signature every release, so Accessibility permission survives updates. Without it, builds are ad-hoc signed. |
+| `TAP_TOKEN` | A fine-grained token with Contents and Pull requests write access to `twodxme/homebrew-tap` only, for the cask pull request. Without it, bump the cask by hand. |
+
+Actions are pinned by commit SHA; Dependabot proposes updates monthly.
 
 ## License
 

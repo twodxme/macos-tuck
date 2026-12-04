@@ -1,0 +1,8 @@
+# Keeps the SHA-pinned GitHub Actions current: each update is a pull
+# request moving the pin, which CI then checks.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

@@ -19,9 +19,16 @@ final class SettingsModel: ObservableObject {
   @Published var tucked: [BarItem] = []
   @Published var trusted = TuckedScanner.isTrusted
   @Published var pane: SettingsPane = .general
+  @Published var hotKeyStatus: HotKeys.Status = .off
+  @Published var quickOpenStatus: HotKeys.Status = .off
+  @Published var iconShortcutStatus: [String: HotKeys.Status] = [:]
+  @Published var misplaced = false
+  @Published var repairing = false
   var onChange: (TuckSettings) -> Void = { _ in }
   var untuck: (BarItem) -> Void = { _ in }
   var refreshTucked: () -> Void = {}
+  var resetLayout: () -> Void = {}
+  var forgetUsage: () -> Void = {}
 
   init(settings: TuckSettings) {
     s = settings
@@ -46,6 +53,31 @@ final class SettingsModel: ObservableObject {
     CFPreferencesSetValue("NSStatusItemSpacing" as CFString, values.map { $0.spacing as CFNumber }, app, user, host)
     CFPreferencesSetValue("NSStatusItemSelectionPadding" as CFString, values.map { $0.padding as CFNumber }, app, user, host)
     CFPreferencesSynchronize(app, user, host)
+  }
+
+  /// Gives a tucked icon the ⌃⌥n shortcut (nil: none), taking it from
+  /// whichever icon had it.
+  func setShortcut(_ n: Int?, for item: BarItem) {
+    var map = s.iconShortcuts.filter { $0.key != item.key && $0.value != n }
+    if let n { map[item.key] = n }
+    s.iconShortcuts = map
+  }
+
+  /// After an update, an ad-hoc signed Tuck no longer matches its old
+  /// Accessibility entry, which stays switched on but does nothing. Forget
+  /// the entry and ask again.
+  func repairTrust() {
+    repairing = true
+    TuckedScanner.resetTrust { [weak self] in
+      self?.repairing = false
+      TuckedScanner.requestTrust()
+    }
+  }
+
+  /// Drops the `customHotKey` expert key, back to the presets.
+  func useHotKeyPresets() {
+    UserDefaults.standard.removeObject(forKey: TuckSettings.Key.customHotKey)
+    s.customHotKey = nil
   }
 
   static func openSystemSettings(_ pane: String) {
@@ -187,6 +219,23 @@ private struct GeneralPane: View {
         Picker("Shortcut", selection: $model.s.hotKey) {
           ForEach(HotKeyPreset.allCases) { Text($0.label).tag($0) }
         }
+        .disabled(model.s.customHotKey != nil)
+        if model.s.customHotKey != nil {
+          HStack {
+            Text("Using the custom shortcut set with defaults write (customHotKey).")
+              .font(.caption).foregroundStyle(.secondary)
+            Spacer()
+            Button("Use a Preset") { model.useHotKeyPresets() }
+              .controlSize(.small)
+          }
+        }
+        if model.hotKeyStatus == .system {
+          Text("macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another.")
+            .font(.caption).foregroundStyle(.red)
+        } else if model.hotKeyStatus == .taken {
+          Text("Another of Tuck's shortcuts uses this combination. Pick another.")
+            .font(.caption).foregroundStyle(.red)
+        }
       } header: {
         SectionTitle("Opening")
       } footer: {
@@ -242,6 +291,7 @@ private struct HidingPane: View {
         Toggle("Tuck away when I switch apps", isOn: $model.s.collapseOnAppSwitch)
           .disabled(hover)
         Toggle("Open while ⌘-dragging menu bar icons", isOn: $model.s.openWhileDragging)
+        Toggle("Stay open on displays without a notch", isOn: $model.s.keepOpenWithoutNotch)
       } header: {
         SectionTitle("Tucking away")
       } footer: {
@@ -256,6 +306,19 @@ private struct HidingPane: View {
         SectionTitle("Always hidden")
       } footer: {
         Caption("Icons left of the dashed divider stay hidden even when Tuck is open. ⌥-click the arrow to show them.")
+      }
+
+      Section {
+        HStack {
+          Text(model.misplaced ? "The divider is right of the arrow" : "Arrow and divider")
+            .foregroundStyle(model.misplaced ? Color.orange : Color.primary)
+          Spacer()
+          Button("Reset Layout") { model.resetLayout() }
+        }
+      } header: {
+        SectionTitle("Layout")
+      } footer: {
+        Caption("Puts Tuck's arrow and divider back in order, divider on the left. Your other icons stay where they are.")
       }
     }
   }
@@ -284,6 +347,17 @@ private struct TuckedPane: View {
             }
           }
           .accessibilityElement(children: .combine)
+          if !model.trusted {
+            HStack {
+              Text("Already switched on, but still not working?")
+                .font(.caption).foregroundStyle(.secondary)
+              Spacer()
+              Button(model.repairing ? "Repairing…" : "Repair Permission") { model.repairTrust() }
+                .controlSize(.small)
+                .disabled(model.repairing)
+                .help("Removes Tuck's old Accessibility entry, left behind by an update, and asks again")
+            }
+          }
         }
       } header: {
         SectionTitle("Tracking")
@@ -294,11 +368,25 @@ private struct TuckedPane: View {
       if model.s.trackTucked && model.trusted {
         Section {
           Toggle("Show count on the arrow", isOn: $model.s.showCount)
+          Toggle("Show new icons when apps add them", isOn: $model.s.revealNewIcons)
+            .help("macOS puts a new app's icon behind the divider; Tuck peeks so you see it")
+          Toggle("Warn about icons hidden behind the notch", isOn: $model.s.warnAboutNotch)
+          HStack {
+            Toggle("Suggest untucking icons I open often", isOn: $model.s.suggestUntuck)
+            Spacer()
+            Button("Forget") { model.forgetUsage() }
+              .controlSize(.small)
+              .help("Clear the open counts and the suggestions you turned down")
+          }
           Picker("Quick open shortcut", selection: $model.s.quickOpenHotKey) {
             ForEach(HotKeyPreset.allCases) { Text($0.label).tag($0) }
           }
-          if model.s.quickOpenHotKey != .none && model.s.quickOpenHotKey == model.s.hotKey {
+          if model.s.quickOpenHotKey != .none && model.s.effectiveQuickOpenHotKey == .none {
             Text("Same as the main shortcut, so it's off.").font(.caption).foregroundStyle(.red)
+          } else if model.quickOpenStatus == .system {
+            Text("macOS uses this shortcut itself, so it won't reach Tuck.").font(.caption).foregroundStyle(.red)
+          } else if model.quickOpenStatus == .taken {
+            Text("Another of Tuck's shortcuts uses this combination.").font(.caption).foregroundStyle(.red)
           }
         } header: {
           SectionTitle("Options")
@@ -314,6 +402,22 @@ private struct TuckedPane: View {
               BarItemIcon(item: item)
               Text(item.displayName).lineLimit(1).truncationMode(.tail)
               Spacer()
+              if let st = model.iconShortcutStatus[item.key], st == .taken || st == .system {
+                Image(systemName: "exclamationmark.triangle.fill")
+                  .foregroundStyle(.orange)
+                  .help(st == .system ? "macOS uses this shortcut itself" : "Another of Tuck's shortcuts uses this combination")
+              }
+              Picker("Shortcut", selection: Binding(
+                get: { model.s.iconShortcuts[item.key] ?? 0 },
+                set: { model.setShortcut($0 == 0 ? nil : $0, for: item) }
+              )) {
+                Text("No shortcut").tag(0)
+                ForEach(Array(TuckSettings.iconSlots), id: \.self) { n in Text("⌃⌥\(n)").tag(n) }
+              }
+              .labelsHidden()
+              .controlSize(.small)
+              .frame(width: 112)
+              .help("A shortcut that opens this icon's menu without untucking it")
               Button("Untuck") { model.untuck(item) }
                 .controlSize(.small)
             }
@@ -330,6 +434,28 @@ private struct TuckedPane: View {
             .buttonStyle(.borderless)
             .help("Refresh the list")
             .accessibilityLabel("Refresh the list")
+          }
+        }
+
+        if !model.s.iconShortcuts.isEmpty {
+          Section {
+            ForEach(model.s.iconShortcuts.sorted { $0.value < $1.value }, id: \.key) { key, n in
+              HStack {
+                Text("⌃⌥\(n)").monospacedDigit().frame(width: 40, alignment: .leading)
+                Text(model.tucked.first { $0.key == key }?.displayName ?? displayName(forKey: key))
+                  .lineLimit(1).truncationMode(.tail)
+                if !model.tucked.contains(where: { $0.key == key }) {
+                  Text("not tucked now").font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("Remove") { model.s.iconShortcuts[key] = nil }
+                  .controlSize(.small)
+              }
+            }
+          } header: {
+            SectionTitle("Icon shortcuts")
+          } footer: {
+            Caption("Each opens its icon's menu, tucked or not. Set them in the list above.")
           }
         }
       }
@@ -390,10 +516,16 @@ private struct AboutPane: View {
         .foregroundStyle(.secondary)
         .padding(.top, 4)
       HStack(spacing: 10) {
+        Button("Check for Updates") { open("https://github.com/twodxme/macos-tuck/releases/latest") }
         Button("GitHub") { open("https://github.com/twodxme/macos-tuck") }
         Button("Report an Issue") { open("https://github.com/twodxme/macos-tuck/issues") }
       }
       .padding(.top, 8)
+      Text("Check for Updates opens the latest release in your browser. Tuck itself never connects to anything.")
+        .font(.system(size: 11))
+        .foregroundStyle(.secondary)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: 360)
 
       VStack(alignment: .leading, spacing: 4) {
         SectionTitle("Scripting")

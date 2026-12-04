@@ -8,10 +8,21 @@ final class PanelModel {
   var showingAll = false
   var hasHiddenSection = false
   var tucked: [BarItem] = []
+  /// The divider sits right of the arrow, so Tuck can't tuck anything away.
+  var misplaced = false
+  /// Tucked icons that turned up with a freshly launched app.
+  var newIconKeys: Set<String> = []
+  /// How many icons the notch hides.
+  var hiddenByNotch = 0
+  /// A tucked icon opened often enough to suggest untucking it.
+  var suggestion: BarItem?
 
   var toggle: () -> Void = {}
   var toggleAll: () -> Void = {}
   var openTucked: (BarItem) -> Void = { _ in }
+  var untuck: (BarItem) -> Void = { _ in }
+  var dismissSuggestion: (BarItem) -> Void = { _ in }
+  var resetLayout: () -> Void = {}
   var openSettings: () -> Void = {}
   var showHelp: () -> Void = {}
 }
@@ -32,6 +43,7 @@ final class MenuPanel {
   private var window: DrawerWindow?
   private var slider: ShadowView?
   private var monitors: [Any] = []
+  private var resignObserver: NSObjectProtocol?
   /// The arrow's window: its clicks are left to the arrow, which toggles.
   private weak var anchorWindow: NSWindow?
 
@@ -61,6 +73,7 @@ final class MenuPanel {
     w.collectionBehavior = [.canJoinAllSpaces, .transient, .ignoresCycle]
     w.isReleasedWhenClosed = false
     w.onCancel = { [weak self] in self?.close() }
+    w.autorecalculatesKeyViewLoop = true
     w.setAccessibilityLabel("Tuck")
     let clip = NSView()
     clip.wantsLayer = true
@@ -79,7 +92,7 @@ final class MenuPanel {
     if !still { slider.frame.origin.y = clip.bounds.height + 8 }
     slider.alphaValue = still ? 0 : 0.4
     w.makeKeyAndOrderFront(nil)
-    w.makeFirstResponder(nil) // no focus ring until someone presses Tab
+    w.makeFirstResponder(nil) // no focus ring until someone presses Tab or an arrow key
     NSAnimationContext.runAnimationGroup { ctx in
       ctx.duration = still ? 0.12 : Self.openDuration
       // Quick out, long settle: the feel of a light spring without overshoot.
@@ -88,6 +101,17 @@ final class MenuPanel {
       slider.animator().alphaValue = 1
     }
     installMonitors()
+    // Like a menu, it goes away when something else takes the keyboard
+    // (⌘-Tab, Mission Control, another app's window).
+    // Ignored for a moment after opening, while the click that opened it
+    // (which macOS 27 routes through MenuBarAgent) settles.
+    let opened = Date()
+    resignObserver = NotificationCenter.default.addObserver(
+      forName: NSWindow.didResignKeyNotification, object: w, queue: .main
+    ) { [weak self] _ in
+      guard Date().timeIntervalSince(opened) > 0.3 else { return }
+      MainActor.assumeIsolated { self?.close() }
+    }
   }
 
   func close() {
@@ -95,6 +119,7 @@ final class MenuPanel {
     window = nil
     self.slider = nil
     removeMonitors()
+    if let o = resignObserver { NotificationCenter.default.removeObserver(o); resignObserver = nil }
     let still = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     let top = w.contentView?.bounds.height ?? 0
     NSAnimationContext.runAnimationGroup({ ctx in
@@ -102,7 +127,7 @@ final class MenuPanel {
       ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
       if !still { slider.animator().frame.origin.y = top + 8 }
       slider.animator().alphaValue = still ? 0 : 0.4
-    }, completionHandler: { w.orderOut(nil) })
+    }, completionHandler: { MainActor.assumeIsolated { w.orderOut(nil) } })
   }
 
   /// Rebuilds the cards in place, for state that changed while open.
@@ -179,7 +204,7 @@ final class MenuPanel {
   private func header() -> NSView {
     let s = settings.s
     var rows: [NSView] = [sectionTitle("Tuck", value: statusText)]
-    let hotKey = s.hotKey == .none ? nil : label(s.hotKey.label, size: 11, weight: .medium, color: .secondaryLabelColor)
+    let hotKey = s.hotKeyLabel.map { label($0, size: 11, weight: .medium, color: .secondaryLabelColor) }
     rows.append(HoverButton(
       style: .primary, height: 30, inset: 10,
       views: [symbol(s.iconStyle.symbol(open: model.expanded), size: 11, weight: .bold, width: 14),
@@ -194,6 +219,18 @@ final class MenuPanel {
                 label(model.showingAll ? "Hide Always-Hidden Icons" : "Show Always-Hidden Icons Too", size: 12)],
         help: "Same as ⌥-clicking the arrow"
       ) { [weak self] in self?.model.toggleAll(); self?.close() })
+    }
+    if model.misplaced {
+      let note = label("Tuck's divider is right of its arrow, so nothing can be tucked away.",
+                       size: 11, color: .secondaryLabelColor)
+      note.lineBreakMode = .byWordWrapping
+      note.maximumNumberOfLines = 3
+      rows.append(note)
+      rows.append(HoverButton(
+        style: .plain, height: 24, inset: 10,
+        views: [symbol("arrow.uturn.backward", size: 12, weight: .regular, width: 16), label("Reset Layout", size: 12)],
+        help: "Put the arrow and divider back in order"
+      ) { [weak self] in self?.close(); self?.model.resetLayout() })
     }
     return CardView(rows: rows)
   }
@@ -212,19 +249,59 @@ final class MenuPanel {
       rows.append(note)
     } else {
       for item in model.tucked.prefix(10) {
-        let icon = NSImageView(image: item.icon ?? symbolImage("menubar.rectangle", size: 11, weight: .regular))
-        icon.contentTintColor = .secondaryLabelColor
-        icon.imageScaling = .scaleProportionallyUpOrDown
-        pin(icon, width: 16, height: 16)
         let name = label(item.displayName, size: 12)
         name.lineBreakMode = .byTruncatingTail
-        rows.append(HoverButton(style: .plain, height: 24, inset: 6, views: [icon, name], help: "Open \(item.displayName)") { [weak self] in
+        let isNew = model.newIconKeys.contains(item.key)
+        let badge = isNew ? label("New", size: 10, weight: .semibold, color: .controlAccentColor) : nil
+        rows.append(HoverButton(style: .plain, height: 24, inset: 6, views: [itemIcon(item), name], trailing: badge,
+                                help: "Open \(item.displayName)") { [weak self] in
           self?.close()
           self?.model.openTucked(item)
         })
       }
     }
+    if let item = model.suggestion {
+      rows.append(suggestionRow(item))
+    }
+    if model.hiddenByNotch > 0 {
+      let n = model.hiddenByNotch
+      let note = label("\(n) icon\(n == 1 ? " is" : "s are") hidden behind the notch. Tuck some away to make room.",
+                       size: 11, color: .secondaryLabelColor)
+      note.lineBreakMode = .byWordWrapping
+      note.maximumNumberOfLines = 2
+      rows.append(note)
+    }
     return CardView(rows: rows)
+  }
+
+  private func itemIcon(_ item: BarItem) -> NSImageView {
+    let icon = NSImageView(image: item.icon ?? symbolImage("menubar.rectangle", size: 11, weight: .regular))
+    icon.contentTintColor = .secondaryLabelColor
+    icon.imageScaling = .scaleProportionallyUpOrDown
+    pin(icon, width: 16, height: 16)
+    return icon
+  }
+
+  /// "You open this a lot: untuck it?", with a way to say no for good.
+  private func suggestionRow(_ item: BarItem) -> NSView {
+    let text = label("You often open \(item.displayName).", size: 11, color: .secondaryLabelColor)
+    text.lineBreakMode = .byTruncatingTail
+    let untuck = HoverButton(style: .primary, height: 22, inset: 8, views: [label("Untuck", size: 11, weight: .medium)],
+                             centered: true, help: "Move it right of the arrow, always in view") { [weak self] in
+      self?.close()
+      self?.model.untuck(item)
+    }
+    pin(untuck, width: 64)
+    let dismiss = HoverButton(style: .plain, height: 22, inset: 0, views: [symbol("xmark", size: 9, weight: .semibold, width: nil)],
+                              centered: true, help: "Don't suggest this one again") { [weak self] in
+      self?.model.dismissSuggestion(item)
+    }
+    dismiss.setAccessibilityLabel("Don't suggest this one again")
+    pin(dismiss, width: 22)
+    let row = NSStackView(views: [text, NSView(), untuck, dismiss])
+    row.spacing = 4
+    row.edgeInsets = NSEdgeInsets(top: 0, left: 2, bottom: 0, right: 0)
+    return row
   }
 
   private func optionsCard() -> NSView {
@@ -269,11 +346,20 @@ final class DrawerWindow: NSPanel {
   var onCancel: () -> Void = {}
   override var canBecomeKey: Bool { true }
   override func cancelOperation(_ sender: Any?) { onCancel() }
+
+  /// ↑ and ↓ step through the rows, as in a menu.
+  override func keyDown(with event: NSEvent) {
+    switch event.keyCode {
+    case 125: selectNextKeyView(nil)
+    case 126: selectPreviousKeyView(nil)
+    default: super.keyDown(with: event)
+    }
+  }
 }
 
 // MARK: - building blocks
 
-private func label(_ text: String, size: CGFloat, weight: NSFont.Weight = .regular,
+@MainActor private func label(_ text: String, size: CGFloat, weight: NSFont.Weight = .regular,
                    color: NSColor = .labelColor, mono: Bool = false) -> NSTextField {
   let l = NSTextField(labelWithString: text)
   l.font = mono ? .monospacedDigitSystemFont(ofSize: size, weight: weight) : .systemFont(ofSize: size, weight: weight)
@@ -282,26 +368,26 @@ private func label(_ text: String, size: CGFloat, weight: NSFont.Weight = .regul
   return l
 }
 
-private func symbolImage(_ name: String, size: CGFloat, weight: NSFont.Weight) -> NSImage {
+@MainActor private func symbolImage(_ name: String, size: CGFloat, weight: NSFont.Weight) -> NSImage {
   let config = NSImage.SymbolConfiguration(pointSize: size, weight: weight)
   return NSImage(systemSymbolName: name, accessibilityDescription: nil)?.withSymbolConfiguration(config) ?? NSImage()
 }
 
-private func symbol(_ name: String, size: CGFloat, weight: NSFont.Weight, width: CGFloat?) -> NSImageView {
+@MainActor private func symbol(_ name: String, size: CGFloat, weight: NSFont.Weight, width: CGFloat?) -> NSImageView {
   let v = NSImageView(image: symbolImage(name, size: size, weight: weight))
   v.contentTintColor = .labelColor
   if let width { pin(v, width: width) }
   return v
 }
 
-private func pin(_ v: NSView, width: CGFloat? = nil, height: CGFloat? = nil) {
+@MainActor private func pin(_ v: NSView, width: CGFloat? = nil, height: CGFloat? = nil) {
   v.translatesAutoresizingMaskIntoConstraints = false
   if let width { v.widthAnchor.constraint(equalToConstant: width).isActive = true }
   if let height { v.heightAnchor.constraint(equalToConstant: height).isActive = true }
 }
 
 /// Small uppercase accent title, with an optional value on the right.
-private func sectionTitle(_ title: String, value: String? = nil) -> NSView {
+@MainActor private func sectionTitle(_ title: String, value: String? = nil) -> NSView {
   let t = NSTextField(labelWithAttributedString: NSAttributedString(string: title.uppercased(), attributes: [
     .font: NSFont.systemFont(ofSize: 11, weight: .semibold), .kern: 0.4, .foregroundColor: NSColor.controlAccentColor,
   ]))
@@ -317,7 +403,7 @@ private func sectionTitle(_ title: String, value: String? = nil) -> NSView {
 }
 
 /// Stacks views top to bottom, each as wide as the stack minus its insets.
-private func column(_ views: [NSView], spacing: CGFloat, inset: CGFloat) -> NSStackView {
+@MainActor private func column(_ views: [NSView], spacing: CGFloat, inset: CGFloat) -> NSStackView {
   let s = NSStackView(views: views)
   s.orientation = .vertical
   s.alignment = .leading
@@ -327,7 +413,7 @@ private func column(_ views: [NSView], spacing: CGFloat, inset: CGFloat) -> NSSt
   return s
 }
 
-private func fill(_ child: NSView, in parent: NSView) {
+@MainActor private func fill(_ child: NSView, in parent: NSView) {
   parent.addSubview(child)
   child.translatesAutoresizingMaskIntoConstraints = false
   NSLayoutConstraint.activate([

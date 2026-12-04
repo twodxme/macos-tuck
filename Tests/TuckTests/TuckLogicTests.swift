@@ -1,0 +1,113 @@
+import Foundation
+import Testing
+@testable import Tuck
+
+@Suite struct TuckLogicTests {
+  @Test func toggling() {
+    #expect(TuckLogic.toggled(.collapsed) == .open)
+    #expect(TuckLogic.toggled(.open) == .collapsed)
+    #expect(TuckLogic.toggled(.all) == .collapsed)
+  }
+
+  @Test func optionClick() {
+    #expect(TuckLogic.toggledAll(.collapsed, hasHiddenSection: true) == .all)
+    #expect(TuckLogic.toggledAll(.open, hasHiddenSection: true) == .all)
+    #expect(TuckLogic.toggledAll(.all, hasHiddenSection: true) == .open)
+    // No hidden section: a plain toggle.
+    #expect(TuckLogic.toggledAll(.collapsed, hasHiddenSection: false) == .open)
+    #expect(TuckLogic.toggledAll(.open, hasHiddenSection: false) == .collapsed)
+  }
+
+  @Test func expandKeepsAllShowing() {
+    #expect(TuckLogic.expanded(from: .collapsed) == .open)
+    #expect(TuckLogic.expanded(from: .open) == .open)
+    #expect(TuckLogic.expanded(from: .all) == .all)
+  }
+
+  @Test func dividerLengths() {
+    #expect(TuckLogic.lengths(.collapsed, hiddenSectionOK: true) == (.stretch, .fit))
+    #expect(TuckLogic.lengths(.open, hiddenSectionOK: true) == (.fit, .stretch))
+    // Hidden divider on the wrong side: never stretched.
+    #expect(TuckLogic.lengths(.open, hiddenSectionOK: false) == (.fit, .fit))
+    #expect(TuckLogic.lengths(.all, hiddenSectionOK: true) == (.fit, .fit))
+  }
+
+  @Test func peekOnlyFromTuckedAndOnlyWhenHeld() {
+    #expect(TuckLogic.peekEnds(wasCollapsed: true, heldFor: 0.6))
+    #expect(!TuckLogic.peekEnds(wasCollapsed: true, heldFor: 0.1))  // a tap: stays open
+    #expect(!TuckLogic.peekEnds(wasCollapsed: false, heldFor: 2))   // closing tap, held: stays closed
+  }
+
+  @Test func autoHideWaits() {
+    #expect(TuckLogic.autoHideShouldWait(pointerInBar: true, menuOpen: false))
+    #expect(TuckLogic.autoHideShouldWait(pointerInBar: false, menuOpen: true))
+    #expect(!TuckLogic.autoHideShouldWait(pointerInBar: false, menuOpen: false))
+  }
+
+  @Test func hoverSteps() {
+    #expect(TuckLogic.hoverStep(pointerInBar: true, menuOpen: false, sinceInBar: 0) == .check(after: 0.15))
+    #expect(TuckLogic.hoverStep(pointerInBar: false, menuOpen: true, sinceInBar: 5) == .check(after: 0.6))
+    #expect(TuckLogic.hoverStep(pointerInBar: false, menuOpen: false, sinceInBar: 0.2) == .check(after: 0.15))
+    #expect(TuckLogic.hoverStep(pointerInBar: false, menuOpen: false, sinceInBar: 0.5) == .collapse)
+  }
+
+  @Test func stayOpenWithoutANotch() {
+    #expect(TuckLogic.mayCollapseOnItsOwn(keepOpenWithoutNotch: false, screenHasNotch: false))
+    #expect(TuckLogic.mayCollapseOnItsOwn(keepOpenWithoutNotch: true, screenHasNotch: true))
+    #expect(!TuckLogic.mayCollapseOnItsOwn(keepOpenWithoutNotch: true, screenHasNotch: false))
+  }
+
+  @Test func placementWorksLeftOfTheMainDisplay() {
+    let main = CGRect(x: 0, y: 0, width: 2048, height: 1330)
+    let left = CGRect(x: -1920, y: 0, width: 1920, height: 1080)
+    // Not placed yet: the x = 0 placeholder, or no width.
+    #expect(!TuckLogic.isPlaced(CGRect(x: 0, y: 1300, width: 30, height: 24), screens: [main, left]))
+    #expect(!TuckLogic.isPlaced(CGRect(x: 1500, y: 1300, width: 0, height: 24), screens: [main]))
+    // On the main display, and on one with negative x (the old x > 0 check failed here).
+    #expect(TuckLogic.isPlaced(CGRect(x: 1500, y: 1300, width: 30, height: 24), screens: [main, left]))
+    #expect(TuckLogic.isPlaced(CGRect(x: -400, y: 1050, width: 30, height: 24), screens: [main, left]))
+    // Pushed off every screen: not placed.
+    #expect(!TuckLogic.isPlaced(CGRect(x: -5000, y: 1050, width: 30, height: 24), screens: [main, left]))
+  }
+
+  @Test func newIconPeeksOnlyForUnknownMenuBarApps() {
+    #expect(TuckLogic.shouldRevealNewIcon(isAccessoryApp: true, bundleID: "com.new", known: ["com.old"]))
+    #expect(!TuckLogic.shouldRevealNewIcon(isAccessoryApp: true, bundleID: "com.old", known: ["com.old"]))
+    #expect(!TuckLogic.shouldRevealNewIcon(isAccessoryApp: false, bundleID: "com.safari", known: []))
+    #expect(!TuckLogic.shouldRevealNewIcon(isAccessoryApp: true, bundleID: nil, known: []))
+  }
+
+  @Test func usageSuggestions() {
+    let now = Date()
+    var log = UsageLog()
+    for i in 0..<5 { log.record("tailscale", at: now.addingTimeInterval(Double(-i) * 3600)) }
+    for i in 0..<2 { log.record("dropbox", at: now.addingTimeInterval(Double(-i) * 3600)) }
+    #expect(log.suggestion(among: ["tailscale", "dropbox"], now: now) == "tailscale")
+    // Only tucked icons are candidates; dismissed ones never come back.
+    #expect(log.suggestion(among: ["dropbox"], now: now) == nil)
+    log.dismissed.insert("tailscale")
+    #expect(log.suggestion(among: ["tailscale"], now: now) == nil)
+  }
+
+  @Test func usageForgetsAfterAWeek() {
+    let now = Date()
+    var log = UsageLog()
+    for _ in 0..<6 { log.record("old", at: now.addingTimeInterval(-8 * 24 * 3600)) }
+    log.trim(now: now)
+    #expect(log.opens["old"] == nil)
+    #expect(log.suggestion(among: ["old"], now: now) == nil)
+  }
+
+  @Test func usageRoundTrips() {
+    let name = "tuck-tests-\(UUID().uuidString)"
+    let d = UserDefaults(suiteName: name)!
+    defer { d.removePersistentDomain(forName: name) }
+    var log = UsageLog()
+    log.record("a")
+    log.dismissed = ["b"]
+    log.save(to: d)
+    let back = UsageLog.load(from: d)
+    #expect(back.opens["a"]?.count == 1)
+    #expect(back.dismissed == ["b"])
+  }
+}

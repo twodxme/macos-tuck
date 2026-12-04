@@ -25,15 +25,28 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin" "$app/Contents/MacOS/Tuck"
 cp Resources/Info.plist "$app/Contents/Info.plist"
 cp Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
-# CI passes the tag's version (VERSION=1.2.0) so the app matches its release.
+# CI passes the tag's version (VERSION=1.2.0) so the app matches its release,
+# and a build number that only grows (BUILD_NUMBER=123, the commit count).
 if [[ -n "${VERSION:-}" ]]; then
   plutil -replace CFBundleShortVersionString -string "$VERSION" "$app/Contents/Info.plist"
 fi
+if [[ -n "${BUILD_NUMBER:-}" ]]; then
+  plutil -replace CFBundleVersion -string "$BUILD_NUMBER" "$app/Contents/Info.plist"
+fi
 
-# Ad-hoc signature: enough to run locally. Downloads of an ad-hoc build are
-# quarantined by Gatekeeper; see README for the one-time "Open" step.
-codesign --force --deep --sign - "$app"
-codesign --verify --verbose=2 "$app"
+# Signed ad-hoc by default: enough to run locally. With SIGN_IDENTITY set
+# (CI sets it when the signing secrets exist; see scripts/make-signing-cert.sh)
+# it's signed with Tuck's own self-signed certificate instead. That doesn't
+# satisfy Gatekeeper either, but it gives every build the same designated
+# requirement, so macOS keeps Tuck's Accessibility permission across updates.
+# Hardened runtime either way: no code injection (DYLD_INSERT_LIBRARIES) into
+# a process that may hold Accessibility. Tuck needs no entitlements.
+identity="${SIGN_IDENTITY:--}"
+sign_args=(--force --options runtime --identifier com.twodxme.tuck --sign "$identity")
+[[ -n "${SIGN_KEYCHAIN:-}" ]] && sign_args+=(--keychain "$SIGN_KEYCHAIN")
+codesign "${sign_args[@]}" "$app"
+codesign --verify --strict --verbose=2 "$app"
+codesign --display --requirements - "$app" 2>&1 | grep designated || true
 
 if [[ "${1:-}" == "--zip" ]]; then
   rm -f build/Tuck.zip

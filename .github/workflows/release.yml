@@ -12,11 +12,46 @@ jobs:
   release:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0   # the commit count is the build number
       - name: Test
         run: swift test
+      # Tuck's own self-signed certificate, if its secrets are set (see
+      # scripts/make-signing-cert.sh): the same signature identity every
+      # release, so Accessibility permission survives updates. Without the
+      # secrets the build is ad-hoc signed, as before.
+      - name: Import signing certificate
+        id: cert
+        env:
+          P12: ${{ secrets.SIGNING_CERT_P12 }}
+          P12_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+        run: |
+          if [[ -z "$P12" ]]; then echo "No signing secrets: ad-hoc signing."; exit 0; fi
+          kc="$RUNNER_TEMP/tuck.keychain-db"
+          kc_pass=$(openssl rand -base64 24)
+          security create-keychain -p "$kc_pass" "$kc"
+          security set-keychain-settings -lut 900 "$kc"
+          security unlock-keychain -p "$kc_pass" "$kc"
+          echo "$P12" | base64 --decode > "$RUNNER_TEMP/tuck.p12"
+          security import "$RUNNER_TEMP/tuck.p12" -k "$kc" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/tuck.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$kc_pass" "$kc" >/dev/null
+          # On the search list too, which some codesign versions need.
+          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
+          # The certificate's SHA-1 names the identity; it's untrusted (self-signed), so -v won't list it.
+          id=$(security find-identity -p codesigning "$kc" | awk '/\)/ {print $2; exit}')
+          # Secrets set but no identity: fail rather than quietly ship an ad-hoc build.
+          if [[ -z "$id" ]]; then echo "::error::No code signing identity in SIGNING_CERT_P12"; exit 1; fi
+          echo "identity=$id" >> "$GITHUB_OUTPUT"
+          echo "keychain=$kc" >> "$GITHUB_OUTPUT"
       - name: Build Tuck.zip
-        run: VERSION="${GITHUB_REF_NAME#v}" scripts/build-app.sh --zip
+        env:
+          SIGN_IDENTITY: ${{ steps.cert.outputs.identity }}
+          SIGN_KEYCHAIN: ${{ steps.cert.outputs.keychain }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}" BUILD_NUMBER="$(git rev-list --count HEAD)" \
+            SIGN_IDENTITY="${SIGN_IDENTITY:--}" scripts/build-app.sh --zip
       # Signed proof that this zip was built here, from this commit, by this
       # workflow. Check a download with:
       #   gh attestation verify Tuck.zip -R twodxme/macos-tuck
@@ -32,3 +67,25 @@ jobs:
           (cd build && shasum -a 256 Tuck.zip | tee Tuck.zip.sha256)
           gh release create "$GITHUB_REF_NAME" build/Tuck.zip build/Tuck.zip.sha256 \
             --title "Tuck $GITHUB_REF_NAME" --generate-notes
+      # Opens a pull request on the tap bumping the cask's version and
+      # checksum. Needs TAP_TOKEN: a fine-grained token with Contents and
+      # Pull requests write access to twodxme/homebrew-tap only. Skipped
+      # without it.
+      - name: Bump the Homebrew cask
+        env:
+          TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
+        run: |
+          if [[ -z "$TAP_TOKEN" ]]; then echo "No TAP_TOKEN: bump the cask by hand."; exit 0; fi
+          version="${GITHUB_REF_NAME#v}"
+          sha=$(cut -d' ' -f1 build/Tuck.zip.sha256)
+          branch="tuck-$version"
+          git clone --depth 1 "https://x-access-token:${TAP_TOKEN}@github.com/twodxme/homebrew-tap.git" "$RUNNER_TEMP/tap"
+          cd "$RUNNER_TEMP/tap"
+          sed -i '' -E "/^cask \"tuck\"/,/^end/ { s/^  version \".*\"/  version \"$version\"/; s/^  sha256 \".*\"/  sha256 \"$sha\"/; }" Casks/tuck.rb
+          git diff --quiet && { echo "Cask already at $version."; exit 0; }
+          git switch -c "$branch"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -am "tuck $version"
+          git push origin "$branch"
+          GH_TOKEN="$TAP_TOKEN" gh pr create -R twodxme/homebrew-tap --head "$branch" \
+            --title "tuck $version" --body "Bumps the Tuck cask to [$GITHUB_REF_NAME](https://github.com/twodxme/macos-tuck/releases/tag/$GITHUB_REF_NAME)."

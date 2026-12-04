@@ -21,6 +21,8 @@ import Testing
     s.iconStyle = .triangle; s.showDivider = false; s.showTooltip = false; s.hotKey = .ctrlOptCmdT
     s.collapseOnAppSwitch = false; s.openWhileDragging = true; s.alwaysHidden = true
     s.trackTucked = true; s.showCount = false; s.quickOpenHotKey = .optCmdSlash; s.spacing = .tight
+    s.keepOpenWithoutNotch = true; s.revealNewIcons = false; s.iconShortcuts = ["com.x|Wi-Fi|0": 3]
+    s.suggestUntuck = false; s.warnAboutNotch = false
     s.save(to: d)
     #expect(TuckSettings.load(from: d) == s)
   }
@@ -64,6 +66,62 @@ import Testing
     #expect(HotKeyPreset.optCmdBackslash.combo?.modifiers == (1 << 11 | 1 << 8))
   }
 
+  @Test func saveWritesOnlyWhatDiffers() {
+    let d = defaults()
+    var s = TuckSettings()
+    s.save(to: d)
+    for key in TuckSettings.Key.all { #expect(d.object(forKey: key) == nil, "\(key) written at its default") }
+    s.autoHideSeconds = 30
+    s.save(to: d)
+    #expect(d.integer(forKey: TuckSettings.Key.autoHideSeconds) == 30)
+    #expect(d.object(forKey: TuckSettings.Key.autoHide) == nil)
+    // Back to the default: the key goes, so a future default can apply.
+    s.autoHideSeconds = 10
+    s.save(to: d)
+    #expect(d.object(forKey: TuckSettings.Key.autoHideSeconds) == nil)
+  }
+
+  @Test func customHotKeyParsing() {
+    let c = HotKeyCombo(parsing: "ctrl+opt+space")
+    #expect(c == HotKeyCombo(keyCode: 0x31, modifiers: HotKeyCombo.ctrl | HotKeyCombo.opt))
+    #expect(HotKeyCombo(parsing: " Command + Shift + K ") == HotKeyCombo(keyCode: 0x28, modifiers: HotKeyCombo.cmd | HotKeyCombo.shift))
+    #expect(HotKeyCombo(parsing: "cmd+f12")?.keyCode == 0x6F)
+    #expect(HotKeyCombo(parsing: "cmd+backslash")?.keyCode == 0x2A)
+    // Would swallow typing, or isn't a key: refused.
+    #expect(HotKeyCombo(parsing: "space") == nil)
+    #expect(HotKeyCombo(parsing: "shift+a") == nil)
+    #expect(HotKeyCombo(parsing: "hyper+a") == nil)
+    #expect(HotKeyCombo(parsing: "cmd+banana") == nil)
+  }
+
+  @Test func customHotKeyIsAnExpertKey() {
+    let d = defaults()
+    d.set("ctrl+opt+space", forKey: TuckSettings.Key.customHotKey)
+    var s = TuckSettings.load(from: d)
+    #expect(s.toggleCombo == HotKeyCombo(parsing: "ctrl+opt+space"))
+    #expect(s.hotKeyLabel == "Custom")
+    s.autoHide = false
+    s.save(to: d)
+    #expect(d.string(forKey: TuckSettings.Key.customHotKey) == "ctrl+opt+space") // left alone
+    d.set("nonsense", forKey: TuckSettings.Key.customHotKey)
+    #expect(TuckSettings.load(from: d).toggleCombo == HotKeyPreset.optCmdBackslash.combo)
+  }
+
+  @Test func quickOpenClashesWithCustomShortcutToo() {
+    var s = TuckSettings()
+    s.customHotKey = HotKeyPreset.optCmdSlash.combo
+    s.quickOpenHotKey = .optCmdSlash
+    #expect(s.effectiveQuickOpenHotKey == .none)
+  }
+
+  @Test func iconShortcutsAreValidated() {
+    let raw: [String: Any] = ["a": 1, "b": 1, "c": 12, "d": "x", "e": 9]
+    let valid = TuckSettings.validIconShortcuts(raw)
+    #expect(valid == ["a": 1, "e": 9]) // one icon per slot, 1–9 only
+    #expect(HotKeyCombo.iconSlot(3) == HotKeyCombo(keyCode: 0x14, modifiers: HotKeyCombo.ctrl | HotKeyCombo.opt))
+    #expect(HotKeyCombo.iconSlot(0) == nil)
+  }
+
   @Test func tooltipDescribesMode() {
     var s = TuckSettings()
     #expect(s.tooltip(open: false).hasPrefix("Show tucked icons\nTucks itself away after 10 seconds"))
@@ -95,6 +153,35 @@ import Testing
     #expect(TuckSettings.load(from: d).collapsedLengthOverride == 0)
     d.set(1200.0, forKey: TuckSettings.Key.collapsedLength)
     #expect(TuckSettings.load(from: d).collapsedLengthOverride == 1200)
+  }
+
+  @Test func siblingsAreToldApart() {
+    func item(_ x: CGFloat, label: String = "", pid: pid_t = 7) -> BarItem {
+      BarItem(app: "MenuBarAgent", label: label, frame: CGRect(x: x, y: 0, width: 24, height: 24), pid: pid)
+    }
+    // Two unlabeled icons from one app, listed right to left.
+    let scan1 = numberSiblings([item(300), item(200), item(250, label: "Wi-Fi")])
+    #expect(scan1.map(\.ordinal) == [1, 0, 0])
+    // Next scan, everything shifted: the second unlabeled icon is still found.
+    let scan2 = numberSiblings([item(120), item(220), item(170, label: "Wi-Fi")])
+    let target = scan1[0]
+    #expect(matchItem(target, in: scan2) == 1)
+    #expect(matchKey(target.key, in: scan2) == 1)
+    #expect(scan1[0].key != scan1[1].key)
+  }
+
+  @Test func namesForSavedIconKeys() {
+    #expect(displayName(forKey: "com.tailscale.ipn.macsys|Tailscale|0") == "Tailscale")
+    #expect(displayName(forKey: "com.example.helper||0") == "helper")   // unlabeled: the bundle's last part
+    #expect(displayName(forKey: "com.example.helper||1") == "helper (2)") // its second icon
+    #expect(displayName(forKey: "garbage") == "garbage")
+  }
+
+  @Test func notchHidesWhatSitsUnderIt() {
+    func item(_ x: CGFloat) -> BarItem { BarItem(app: "A", label: "", frame: CGRect(x: x, y: 0, width: 24, height: 24), pid: 1) }
+    let notch = CGRect(x: 900, y: 0, width: 200, height: 38)
+    #expect(itemsUnderNotch([item(850), item(950), item(1150)], notch: notch).map(\.frame.minX) == [950])
+    #expect(itemsUnderNotch([item(950)], notch: nil).isEmpty)
   }
 
   @Test func overrideWinsAndIsNeverSaved() {

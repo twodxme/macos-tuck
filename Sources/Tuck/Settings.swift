@@ -54,18 +54,17 @@ enum HotKeyPreset: String, CaseIterable, Identifiable {
     }
   }
 
-  /// (virtual key code, Carbon modifier mask)
-  var combo: (keyCode: UInt32, modifiers: UInt32)? {
-    let cmd: UInt32 = 1 << 8, shift: UInt32 = 1 << 9, opt: UInt32 = 1 << 11, ctrl: UInt32 = 1 << 12
+  var combo: HotKeyCombo? {
+    let cmd = HotKeyCombo.cmd, shift = HotKeyCombo.shift, opt = HotKeyCombo.opt, ctrl = HotKeyCombo.ctrl
     let backslash: UInt32 = 0x2A, t: UInt32 = 0x11, slash: UInt32 = 0x2C, o: UInt32 = 0x1F
     switch self {
     case .none: return nil
-    case .optCmdBackslash: return (backslash, opt | cmd)
-    case .ctrlOptCmdT: return (t, ctrl | opt | cmd)
-    case .shiftCmdBackslash: return (backslash, shift | cmd)
-    case .ctrlOptBackslash: return (backslash, ctrl | opt)
-    case .optCmdSlash: return (slash, opt | cmd)
-    case .ctrlOptCmdO: return (o, ctrl | opt | cmd)
+    case .optCmdBackslash: return HotKeyCombo(keyCode: backslash, modifiers: opt | cmd)
+    case .ctrlOptCmdT: return HotKeyCombo(keyCode: t, modifiers: ctrl | opt | cmd)
+    case .shiftCmdBackslash: return HotKeyCombo(keyCode: backslash, modifiers: shift | cmd)
+    case .ctrlOptBackslash: return HotKeyCombo(keyCode: backslash, modifiers: ctrl | opt)
+    case .optCmdSlash: return HotKeyCombo(keyCode: slash, modifiers: opt | cmd)
+    case .ctrlOptCmdO: return HotKeyCombo(keyCode: o, modifiers: ctrl | opt | cmd)
     }
   }
 }
@@ -94,6 +93,62 @@ enum IconSpacing: String, CaseIterable, Identifiable {
   }
 }
 
+/// A key and Carbon modifier mask: a global shortcut.
+struct HotKeyCombo: Equatable, Sendable {
+  var keyCode: UInt32
+  var modifiers: UInt32
+
+  static let cmd: UInt32 = 1 << 8, shift: UInt32 = 1 << 9, opt: UInt32 = 1 << 11, ctrl: UInt32 = 1 << 12
+
+  /// Virtual key codes (ANSI layout) for the names a custom shortcut may use.
+  static let keyCodes: [String: UInt32] = {
+    var k: [String: UInt32] = [
+      "a": 0x00, "s": 0x01, "d": 0x02, "f": 0x03, "h": 0x04, "g": 0x05, "z": 0x06, "x": 0x07, "c": 0x08, "v": 0x09,
+      "b": 0x0B, "q": 0x0C, "w": 0x0D, "e": 0x0E, "r": 0x0F, "y": 0x10, "t": 0x11, "o": 0x1F, "u": 0x20, "i": 0x22,
+      "p": 0x23, "l": 0x25, "j": 0x26, "k": 0x28, "n": 0x2D, "m": 0x2E,
+      "1": 0x12, "2": 0x13, "3": 0x14, "4": 0x15, "5": 0x17, "6": 0x16, "7": 0x1A, "8": 0x1C, "9": 0x19, "0": 0x1D,
+      "-": 0x1B, "=": 0x18, "[": 0x21, "]": 0x1E, "'": 0x27, ";": 0x29, "\\": 0x2A, ",": 0x2B, "/": 0x2C, ".": 0x2F, "`": 0x32,
+      "space": 0x31, "return": 0x24, "tab": 0x30, "escape": 0x35, "delete": 0x33,
+      "left": 0x7B, "right": 0x7C, "down": 0x7D, "up": 0x7E,
+    ]
+    let f: [UInt32] = [0x7A, 0x78, 0x63, 0x76, 0x60, 0x61, 0x62, 0x64, 0x65, 0x6D, 0x67, 0x6F]
+    for (i, code) in f.enumerated() { k["f\(i + 1)"] = code }
+    k["backslash"] = 0x2A; k["slash"] = 0x2C; k["comma"] = 0x2B; k["period"] = 0x2F
+    return k
+  }()
+
+  /// Parses "ctrl+opt+space" style text (also cmd/command, opt/option/alt,
+  /// ctrl/control, shift). Needs at least one of ⌘, ⌥ or ⌃: a bare key or
+  /// ⇧-key would swallow ordinary typing system-wide.
+  init?(parsing text: String) {
+    let parts = text.lowercased().split(separator: "+").map { $0.trimmingCharacters(in: .whitespaces) }
+    guard let keyName = parts.last, let code = HotKeyCombo.keyCodes[keyName] else { return nil }
+    var mods: UInt32 = 0
+    for m in parts.dropLast() {
+      switch m {
+      case "cmd", "command": mods |= HotKeyCombo.cmd
+      case "opt", "option", "alt": mods |= HotKeyCombo.opt
+      case "ctrl", "control": mods |= HotKeyCombo.ctrl
+      case "shift": mods |= HotKeyCombo.shift
+      default: return nil
+      }
+    }
+    guard mods & (HotKeyCombo.cmd | HotKeyCombo.opt | HotKeyCombo.ctrl) != 0 else { return nil }
+    self.init(keyCode: code, modifiers: mods)
+  }
+
+  init(keyCode: UInt32, modifiers: UInt32) {
+    self.keyCode = keyCode
+    self.modifiers = modifiers
+  }
+
+  /// ⌃⌥1 … ⌃⌥9: the shortcuts that open a single tucked icon.
+  static func iconSlot(_ n: Int) -> HotKeyCombo? {
+    guard TuckSettings.iconSlots.contains(n), let code = keyCodes[String(n)] else { return nil }
+    return HotKeyCombo(keyCode: code, modifiers: ctrl | opt)
+  }
+}
+
 /// Every setting, read from and written to UserDefaults, validated so a bad
 /// value written with `defaults write` lands on the default instead of
 /// breaking the app. Pure logic lives here so tests can cover it.
@@ -119,12 +174,29 @@ struct TuckSettings: Equatable {
   var showCount = true
   var quickOpenHotKey: HotKeyPreset = .none
   var spacing: IconSpacing = .system
+  /// Don't tuck away by itself (at launch, on a timer, on app switch) while
+  /// the menu bar is on a display without a notch, where there's room.
+  var keepOpenWithoutNotch = false
+  /// When an app Tuck hasn't seen add an icon launches, peek so its new
+  /// icon (which macOS puts at the far left, behind the divider) is seen.
+  /// Needs tracking.
+  var revealNewIcons = true
+  /// Offer to untuck an icon opened often (counts stay on this Mac).
+  var suggestUntuck = true
+  /// Say in the menu when icons are hidden behind the notch.
+  var warnAboutNotch = true
+  /// Tucked icons with a shortcut of their own: `BarItem.key` → n, for ⌃⌥n.
+  var iconShortcuts: [String: Int] = [:]
   /// Expert override for the collapsed divider width (points; 0 = automatic),
   /// for displays where the automatic width doesn't hide everything. Only
   /// settable with `defaults write`, never from the UI.
   var collapsedLengthOverride: Double = 0
+  /// Expert override for the main shortcut ("ctrl+opt+space"), beyond the
+  /// presets. Only settable with `defaults write`.
+  var customHotKey: HotKeyCombo?
 
   static let secondsRange = 1...300
+  static let iconSlots = 1...9
 
   enum Key {
     static let openOn = "openOn", autoHide = "autoHide", autoHideSeconds = "autoHideSeconds"
@@ -133,7 +205,15 @@ struct TuckSettings: Equatable {
     static let collapseOnAppSwitch = "collapseOnAppSwitch", openWhileDragging = "openWhileDragging"
     static let alwaysHidden = "alwaysHidden", trackTucked = "trackTucked", showCount = "showCount"
     static let quickOpenHotKey = "quickOpenHotKey", spacing = "spacing"
-    static let collapsedLength = "collapsedLength"
+    static let keepOpenWithoutNotch = "keepOpenWithoutNotch", revealNewIcons = "revealNewIcons"
+    static let iconShortcuts = "iconShortcuts", suggestUntuck = "suggestUntuck", warnAboutNotch = "warnAboutNotch"
+    static let collapsedLength = "collapsedLength", customHotKey = "customHotKey"
+    /// Every key a setting is loaded from, for watching `defaults write`.
+    static let all = [openOn, autoHide, autoHideSeconds, startOpen, iconStyle, showDivider, showTooltip, hotKey,
+                      collapseOnAppSwitch, openWhileDragging, alwaysHidden, trackTucked, showCount,
+                      quickOpenHotKey, spacing, keepOpenWithoutNotch, revealNewIcons, iconShortcuts,
+                      suggestUntuck, warnAboutNotch,
+                      collapsedLength, customHotKey]
   }
 
   static func clampSeconds(_ value: Int) -> Int {
@@ -142,17 +222,17 @@ struct TuckSettings: Equatable {
 
   static func load(from d: UserDefaults) -> TuckSettings {
     var s = TuckSettings()
+    func bool(_ key: String, _ fallback: Bool) -> Bool { d.object(forKey: key) == nil ? fallback : d.bool(forKey: key) }
     s.openOn = OpenOn(rawValue: d.string(forKey: Key.openOn) ?? "") ?? s.openOn
-    if d.object(forKey: Key.autoHide) != nil { s.autoHide = d.bool(forKey: Key.autoHide) }
+    s.autoHide = bool(Key.autoHide, s.autoHide)
     if d.object(forKey: Key.autoHideSeconds) != nil {
       s.autoHideSeconds = clampSeconds(d.integer(forKey: Key.autoHideSeconds))
     }
-    if d.object(forKey: Key.startOpen) != nil { s.startOpen = d.bool(forKey: Key.startOpen) }
+    s.startOpen = bool(Key.startOpen, s.startOpen)
     s.iconStyle = IconStyle(rawValue: d.string(forKey: Key.iconStyle) ?? "") ?? s.iconStyle
-    if d.object(forKey: Key.showDivider) != nil { s.showDivider = d.bool(forKey: Key.showDivider) }
-    if d.object(forKey: Key.showTooltip) != nil { s.showTooltip = d.bool(forKey: Key.showTooltip) }
+    s.showDivider = bool(Key.showDivider, s.showDivider)
+    s.showTooltip = bool(Key.showTooltip, s.showTooltip)
     s.hotKey = HotKeyPreset(rawValue: d.string(forKey: Key.hotKey) ?? "") ?? s.hotKey
-    func bool(_ key: String, _ fallback: Bool) -> Bool { d.object(forKey: key) == nil ? fallback : d.bool(forKey: key) }
     s.collapseOnAppSwitch = bool(Key.collapseOnAppSwitch, s.collapseOnAppSwitch)
     s.openWhileDragging = bool(Key.openWhileDragging, s.openWhileDragging)
     s.alwaysHidden = bool(Key.alwaysHidden, s.alwaysHidden)
@@ -160,33 +240,73 @@ struct TuckSettings: Equatable {
     s.showCount = bool(Key.showCount, s.showCount)
     s.quickOpenHotKey = HotKeyPreset(rawValue: d.string(forKey: Key.quickOpenHotKey) ?? "") ?? s.quickOpenHotKey
     s.spacing = IconSpacing(rawValue: d.string(forKey: Key.spacing) ?? "") ?? s.spacing
+    s.keepOpenWithoutNotch = bool(Key.keepOpenWithoutNotch, s.keepOpenWithoutNotch)
+    s.revealNewIcons = bool(Key.revealNewIcons, s.revealNewIcons)
+    s.suggestUntuck = bool(Key.suggestUntuck, s.suggestUntuck)
+    s.warnAboutNotch = bool(Key.warnAboutNotch, s.warnAboutNotch)
+    s.iconShortcuts = validIconShortcuts(d.dictionary(forKey: Key.iconShortcuts) ?? [:])
     let override = d.double(forKey: Key.collapsedLength)
     s.collapsedLengthOverride = (100...5000).contains(override) ? override : 0
+    s.customHotKey = d.string(forKey: Key.customHotKey).flatMap(HotKeyCombo.init(parsing:))
     return s
   }
 
-  func save(to d: UserDefaults) {
-    d.set(openOn.rawValue, forKey: Key.openOn)
-    d.set(autoHide, forKey: Key.autoHide)
-    d.set(TuckSettings.clampSeconds(autoHideSeconds), forKey: Key.autoHideSeconds)
-    d.set(startOpen, forKey: Key.startOpen)
-    d.set(iconStyle.rawValue, forKey: Key.iconStyle)
-    d.set(showDivider, forKey: Key.showDivider)
-    d.set(showTooltip, forKey: Key.showTooltip)
-    d.set(hotKey.rawValue, forKey: Key.hotKey)
-    d.set(collapseOnAppSwitch, forKey: Key.collapseOnAppSwitch)
-    d.set(openWhileDragging, forKey: Key.openWhileDragging)
-    d.set(alwaysHidden, forKey: Key.alwaysHidden)
-    d.set(trackTucked, forKey: Key.trackTucked)
-    d.set(showCount, forKey: Key.showCount)
-    d.set(quickOpenHotKey.rawValue, forKey: Key.quickOpenHotKey)
-    d.set(spacing.rawValue, forKey: Key.spacing)
-    // collapsedLengthOverride is never written: it stays a hand-set expert key.
+  /// Keeps entries whose slot is 1–9, one icon per slot.
+  static func validIconShortcuts(_ raw: [String: Any]) -> [String: Int] {
+    var out: [String: Int] = [:], taken = Set<Int>()
+    for (key, value) in raw.sorted(by: { $0.key < $1.key }) {
+      guard let n = value as? Int, iconSlots.contains(n), !taken.contains(n) else { continue }
+      out[key] = n
+      taken.insert(n)
+    }
+    return out
   }
 
-  /// The quick-open shortcut, unless it clashes with the toggle shortcut.
+  /// Writes only what differs from the defaults and removes the rest, so a
+  /// later version's better default still reaches people who once changed
+  /// some other setting. Expert keys are hand-set and never touched.
+  func save(to d: UserDefaults) {
+    let base = TuckSettings()
+    func put<T: Equatable>(_ value: T, _ fallback: T, _ key: String, _ stored: Any) {
+      if value == fallback { d.removeObject(forKey: key) } else { d.set(stored, forKey: key) }
+    }
+    put(openOn, base.openOn, Key.openOn, openOn.rawValue)
+    put(autoHide, base.autoHide, Key.autoHide, autoHide)
+    let seconds = TuckSettings.clampSeconds(autoHideSeconds)
+    put(seconds, base.autoHideSeconds, Key.autoHideSeconds, seconds)
+    put(startOpen, base.startOpen, Key.startOpen, startOpen)
+    put(iconStyle, base.iconStyle, Key.iconStyle, iconStyle.rawValue)
+    put(showDivider, base.showDivider, Key.showDivider, showDivider)
+    put(showTooltip, base.showTooltip, Key.showTooltip, showTooltip)
+    put(hotKey, base.hotKey, Key.hotKey, hotKey.rawValue)
+    put(collapseOnAppSwitch, base.collapseOnAppSwitch, Key.collapseOnAppSwitch, collapseOnAppSwitch)
+    put(openWhileDragging, base.openWhileDragging, Key.openWhileDragging, openWhileDragging)
+    put(alwaysHidden, base.alwaysHidden, Key.alwaysHidden, alwaysHidden)
+    put(trackTucked, base.trackTucked, Key.trackTucked, trackTucked)
+    put(showCount, base.showCount, Key.showCount, showCount)
+    put(quickOpenHotKey, base.quickOpenHotKey, Key.quickOpenHotKey, quickOpenHotKey.rawValue)
+    put(spacing, base.spacing, Key.spacing, spacing.rawValue)
+    put(keepOpenWithoutNotch, base.keepOpenWithoutNotch, Key.keepOpenWithoutNotch, keepOpenWithoutNotch)
+    put(revealNewIcons, base.revealNewIcons, Key.revealNewIcons, revealNewIcons)
+    put(suggestUntuck, base.suggestUntuck, Key.suggestUntuck, suggestUntuck)
+    put(warnAboutNotch, base.warnAboutNotch, Key.warnAboutNotch, warnAboutNotch)
+    put(iconShortcuts, base.iconShortcuts, Key.iconShortcuts, iconShortcuts)
+    // collapsedLengthOverride and customHotKey are never written: they stay
+    // hand-set expert keys.
+  }
+
+  /// The main shortcut: the expert override if set, else the preset.
+  var toggleCombo: HotKeyCombo? { customHotKey ?? hotKey.combo }
+
+  /// The quick-open shortcut, unless it clashes with the main one.
   var effectiveQuickOpenHotKey: HotKeyPreset {
-    quickOpenHotKey == hotKey ? .none : quickOpenHotKey
+    quickOpenHotKey.combo == nil || quickOpenHotKey.combo == toggleCombo ? .none : quickOpenHotKey
+  }
+
+  /// What the main shortcut is called in Settings and the menu.
+  var hotKeyLabel: String? {
+    if customHotKey != nil { return "Custom" }
+    return hotKey == .none ? nil : hotKey.label
   }
 
   func tooltip(open: Bool) -> String {
@@ -250,11 +370,18 @@ func dropdownOpen(_ windows: [WindowSnapshot], bars: [CGRect]) -> Bool {
 }
 
 /// A menu bar icon found through Accessibility.
-struct BarItem: Equatable {
+struct BarItem: Equatable, Sendable {
   var app: String
   var label: String
   var frame: CGRect
   var pid: pid_t
+  var bundleID: String? = nil
+  /// Its place, left to right, among icons of the same app with the same
+  /// label (an app may have several unlabeled icons). Set by `numberSiblings`.
+  var ordinal = 0
+
+  /// Names this icon across scans and launches (pids and positions change).
+  var key: String { "\(bundleID ?? app)|\(label)|\(ordinal)" }
 
   /// What to call it in lists: its own label when it has one, else its app.
   /// System items without a label get a plain name instead of "MenuBarAgent".
@@ -265,6 +392,49 @@ struct BarItem: Equatable {
     if short.isEmpty || short == app { return appName }
     return appName == "System item" ? short : "\(appName): \(short)"
   }
+}
+
+/// Numbers each icon among same-app, same-label siblings, left to right, so
+/// `BarItem.key` and `matchItem` can tell them apart.
+func numberSiblings(_ items: [BarItem]) -> [BarItem] {
+  var out = items
+  let groups = Dictionary(grouping: items.indices) { "\(items[$0].pid)|\(items[$0].label)" }
+  for (_, indices) in groups {
+    for (n, i) in indices.sorted(by: { items[$0].frame.minX < items[$1].frame.minX }).enumerated() {
+      out[i].ordinal = n
+    }
+  }
+  return out
+}
+
+/// The same icon in a fresh scan: same app, label and place among its
+/// siblings. Positions change between scans; those three don't.
+func matchItem(_ item: BarItem, in items: [BarItem]) -> Int? {
+  items.firstIndex { $0.pid == item.pid && $0.label == item.label && $0.ordinal == item.ordinal }
+}
+
+/// What to call an icon known only by its saved `BarItem.key`
+/// ("bundle.id|label|ordinal"), for icons not in the current scan.
+func displayName(forKey key: String) -> String {
+  let parts = key.split(separator: "|", maxSplits: 2, omittingEmptySubsequences: false).map(String.init)
+  guard parts.count == 3 else { return key }
+  let owner = parts[0].split(separator: ".").last.map(String.init) ?? parts[0]
+  let base = parts[1].isEmpty ? owner : parts[1]
+  let n = Int(parts[2]) ?? 0
+  return n > 0 ? "\(base) (\(n + 1))" : base
+}
+
+/// The icon a saved `BarItem.key` names, in a fresh scan.
+func matchKey(_ key: String, in items: [BarItem]) -> Int? {
+  items.firstIndex { $0.key == key }
+}
+
+/// Icons the notch hides: macOS still reports their place, under the
+/// camera housing, but draws nothing there. `notch` is in the same
+/// top-left-origin coordinates as Accessibility.
+func itemsUnderNotch(_ items: [BarItem], notch: CGRect?) -> [BarItem] {
+  guard let notch, notch.width > 0 else { return [] }
+  return items.filter { $0.frame.width > 0 && $0.frame.midX > notch.minX && $0.frame.midX < notch.maxX }
 }
 
 /// Icons sitting left of the divider (tucked), nearest the divider first.

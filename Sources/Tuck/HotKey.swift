@@ -6,7 +6,31 @@ import Carbon.HIToolbox
 /// or held (hold-to-peek).
 @MainActor
 final class HotKeys {
-  enum Slot: UInt32 { case toggle = 1, quickOpen = 2 }
+  enum Slot: Hashable {
+    case toggle, quickOpen
+    /// ⌃⌥n, opening one tucked icon.
+    case icon(Int)
+
+    var id: UInt32 {
+      switch self {
+      case .toggle: return 1
+      case .quickOpen: return 2
+      case .icon(let n): return 100 + UInt32(n)
+      }
+    }
+  }
+
+  /// What came of registering a shortcut. Carbon refuses a combination
+  /// only when this process holds it already; another app's ordinary hot
+  /// keys can't be seen at all. macOS's own shortcuts can be, and win.
+  enum Status: Equatable {
+    case off, active
+    /// One of Tuck's own shortcuts holds this combination already.
+    case taken
+    /// macOS uses it (System Settings → Keyboard → Keyboard Shortcuts), so
+    /// it never reaches Tuck while that shortcut is on.
+    case system
+  }
 
   struct Handlers {
     var pressed: () -> Void
@@ -14,24 +38,44 @@ final class HotKeys {
   }
 
   private var refs: [Slot: EventHotKeyRef] = [:]
-  fileprivate static var handlers: [UInt32: Handlers] = [:]
+  private static var handlers: [UInt32: Handlers] = [:]
   private static var handlerInstalled = false
 
-  func register(_ slot: Slot, _ preset: HotKeyPreset, _ handlers: Handlers) {
+  @discardableResult
+  func register(_ slot: Slot, _ combo: HotKeyCombo?, _ handlers: Handlers) -> Status {
     unregister(slot)
-    guard let combo = preset.combo else { return }
-    HotKeys.handlers[slot.rawValue] = handlers
+    guard let combo else { return .off }
     HotKeys.installHandlerOnce()
-    let id = EventHotKeyID(signature: OSType(0x5455_434B), id: slot.rawValue) // 'TUCK'
+    let id = EventHotKeyID(signature: OSType(0x5455_434B), id: slot.id) // 'TUCK'
     var ref: EventHotKeyRef?
-    if RegisterEventHotKey(combo.keyCode, combo.modifiers, id, GetApplicationEventTarget(), 0, &ref) == noErr, let ref {
-      refs[slot] = ref
+    let err = RegisterEventHotKey(combo.keyCode, combo.modifiers, id, GetApplicationEventTarget(), 0, &ref)
+    guard err == noErr, let ref else { return .taken }
+    refs[slot] = ref
+    HotKeys.handlers[slot.id] = handlers
+    return HotKeys.systemUses(combo) ? .system : .active
+  }
+
+  /// Is this one of macOS's own enabled shortcuts (Spotlight, screenshots,
+  /// Mission Control and the rest)?
+  static func systemUses(_ combo: HotKeyCombo) -> Bool {
+    var out: Unmanaged<CFArray>?
+    guard CopySymbolicHotKeys(&out) == noErr, let list = out?.takeRetainedValue() as? [[String: Any]] else { return false }
+    let mask = HotKeyCombo.cmd | HotKeyCombo.shift | HotKeyCombo.opt | HotKeyCombo.ctrl
+    return list.contains { d in
+      (d["kHISymbolicHotKeyEnabled"] as? Bool ?? false)
+        && (d["kHISymbolicHotKeyCode"] as? Int).map(UInt32.init) == combo.keyCode
+        && (d["kHISymbolicHotKeyModifiers"] as? Int).map { UInt32($0) & mask } == combo.modifiers
     }
   }
 
-  private func unregister(_ slot: Slot) {
+  func unregister(_ slot: Slot) {
     if let ref = refs.removeValue(forKey: slot) { UnregisterEventHotKey(ref) }
-    HotKeys.handlers[slot.rawValue] = nil
+    HotKeys.handlers[slot.id] = nil
+  }
+
+  /// Every icon slot, before registering the current set afresh.
+  func unregisterIcons() {
+    for slot in refs.keys { if case .icon = slot { unregister(slot) } }
   }
 
   private static func installHandlerOnce() {
@@ -46,6 +90,7 @@ final class HotKeys {
       var id = EventHotKeyID()
       GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
                         nil, MemoryLayout<EventHotKeyID>.size, nil, &id)
+      guard id.signature == OSType(0x5455_434B) else { return OSStatus(eventNotHandledErr) }
       let pressed = GetEventKind(event) == UInt32(kEventHotKeyPressed)
       let slot = id.id
       DispatchQueue.main.async {

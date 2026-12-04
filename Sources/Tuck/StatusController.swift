@@ -19,10 +19,11 @@ private let log = Logger(subsystem: "com.twodxme.tuck", category: "status")
 /// event-driven and installed only in the state that needs them.
 @MainActor
 final class StatusController: NSObject {
-  enum Mode { case collapsed, open, all }
+  typealias Mode = Tuck.Mode
 
-  private let arrow: NSStatusItem
-  private let divider: NSStatusItem
+  // Not constants: "Reset layout" removes and recreates them.
+  private var arrow: NSStatusItem
+  private var divider: NSStatusItem
   private var hiddenDivider: NSStatusItem?
 
   private var autoHideTimer: Timer?
@@ -33,20 +34,37 @@ final class StatusController: NSObject {
   private var lastPointerInBar = Date()
   private var appSwitchObserver: NSObjectProtocol?
   private var dragMonitor: Any?
+  private var launchObserver: NSObjectProtocol?
+  private var arrowScreenObserver: NSObjectProtocol?
   private var peek: (wasCollapsed: Bool, at: Date)?
+  /// Apps launched since the last new-icon check, checked together.
+  private var pendingIconChecks: Set<String> = []
+  private var iconCheck: DispatchWorkItem?
+  /// A new-icon peek is under way: nothing tucks away by itself meanwhile.
+  private var peeking = false
+  /// Found a new icon: hover mode stays open until then, so it's seen.
+  private var holdOpenUntil: Date?
 
   private(set) var mode: Mode = .open
   /// The divider sits right of the arrow, so Tuck can't collapse; the
   /// arrow's tooltip says how to fix it. Kept until a collapse works.
   private var misplaced = false
-  var expanded: Bool { mode != .collapsed }
+  var isMisplaced: Bool { misplaced }
+  var expanded: Bool { mode.expanded }
 
   /// Tucked icons from the last scan (only when `trackTucked` is on).
   private(set) var tucked: [TuckedScanner.Found] = []
+  /// Icons the last scan found under the notch, where macOS draws nothing.
+  private(set) var hiddenByNotch: [BarItem] = []
+  /// Keys of tucked icons that turned up after their app launched (see
+  /// `revealNewIcons`); marked as new until Tuck tucks away.
+  private(set) var newIconKeys: Set<String> = []
   var onTuckedChange: ([BarItem]) -> Void = { _ in }
+  /// A tucked icon was opened through Tuck (for the usage suggestions).
+  var onOpenedTucked: (BarItem) -> Void = { _ in }
 
   var settings: TuckSettings { didSet { apply(old: oldValue) } }
-  var onOpenSettings: () -> Void = {}
+  var onOpenSettings: (SettingsPane?) -> Void = { _ in }
   /// Tuck's menu panel: shown/hidden under the arrow, and whether it's up.
   var onToggleMenu: (NSStatusBarButton) -> Void = { _ in }
   var isMenuShown: () -> Bool = { false }
@@ -55,17 +73,34 @@ final class StatusController: NSObject {
   var hasHiddenSection: Bool { hiddenDivider != nil }
 
   private static let layoutOKKey = "layoutOK"
+  /// Bundle IDs Tuck has already checked for an icon (see `revealNewIcons`).
+  private static let knownOwnersKey = "knownIconOwners"
+  private static let autosaveNames = ["TuckArrow", "TuckDivider", "TuckHiddenDivider"]
 
   init(settings: TuckSettings) {
     self.settings = settings
-    // Created first, so it sits right of the divider. Autosave names keep
-    // wherever the user ⌘-drags them across launches.
-    arrow = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    arrow.autosaveName = "TuckArrow"
-    divider = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    divider.autosaveName = "TuckDivider"
+    (arrow, divider) = Self.makeItems()
     super.init()
+    configureItems()
 
+    syncHiddenDivider()
+    NotificationCenter.default.addObserver(self, selector: #selector(screensChanged),
+                                           name: NSApplication.didChangeScreenParametersNotification, object: nil)
+    apply(old: nil)
+    startUp()
+  }
+
+  /// The arrow is created first, so it sits right of the divider. Autosave
+  /// names keep wherever the user ⌘-drags them across launches.
+  private static func makeItems() -> (arrow: NSStatusItem, divider: NSStatusItem) {
+    let arrow = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    arrow.autosaveName = "TuckArrow"
+    let divider = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    divider.autosaveName = "TuckDivider"
+    return (arrow, divider)
+  }
+
+  private func configureItems() {
     if let button = arrow.button {
       button.target = self
       button.action = #selector(arrowClicked(_:))
@@ -80,12 +115,33 @@ final class StatusController: NSObject {
     // clicks on it simply do nothing.
     divider.button?.toolTip = "Tuck divider: ⌘-drag icons to its left to tuck them"
     divider.button?.setAccessibilityLabel("Tuck divider")
+    watchArrowScreen()
+  }
 
-    syncHiddenDivider()
-    NotificationCenter.default.addObserver(self, selector: #selector(screensChanged),
-                                           name: NSApplication.didChangeScreenParametersNotification, object: nil)
-    apply(old: nil)
-    startUp()
+  /// Puts Tuck's items back in their first-launch order (arrow, then the
+  /// divider just left of it), for when they've been dragged the wrong way
+  /// round. Forgetting the saved positions and recreating the items does
+  /// it without Accessibility: macOS places new items in creation order.
+  func resetLayout() {
+    log.info("reset layout")
+    let hadHidden = hiddenDivider != nil
+    if let h = hiddenDivider { NSStatusBar.system.removeStatusItem(h); hiddenDivider = nil }
+    NSStatusBar.system.removeStatusItem(divider)
+    NSStatusBar.system.removeStatusItem(arrow)
+    let d = UserDefaults.standard
+    for name in Self.autosaveNames {
+      d.removeObject(forKey: "NSStatusItem Preferred Position \(name)")
+      d.removeObject(forKey: "NSStatusItem Visible \(name)")
+    }
+    d.removeObject(forKey: Self.layoutOKKey)
+    (arrow, divider) = Self.makeItems()
+    configureItems()
+    if hadHidden { syncHiddenDivider() }
+    installHoverTracking()
+    mode = .open
+    misplaced = false
+    setMode(.open)
+    waitForLayout(tries: 50)
   }
 
   // MARK: - launch
@@ -94,7 +150,7 @@ final class StatusController: NSObject {
   /// flash at login. When the last session ended with a sound layout, the
   /// divider is stretched straight away and checked once laid out.
   private func startUp() {
-    guard !settings.startOpen else { setMode(.open); return }
+    guard !settings.startOpen, mayCollapseOnItsOwn else { setMode(.open); return }
     if UserDefaults.standard.bool(forKey: Self.layoutOKKey) {
       setMode(.collapsed)
     }
@@ -105,6 +161,7 @@ final class StatusController: NSObject {
     // Fresh items report x = 0 until the bar has placed them; wait for
     // real, distinct positions before judging the layout.
     let a = arrow.button?.window?.frame ?? .zero, d = divider.button?.window?.frame ?? .zero
+    let screens = NSScreen.screens.map(\.frame)
     func retry() {
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in self?.waitForLayout(tries: tries - 1) }
     }
@@ -112,8 +169,7 @@ final class StatusController: NSObject {
       // Collapsed from the first frame (the last layout was sound). A
       // stretched divider reports no useful position; what matters is that
       // the arrow landed on screen rather than being pushed off by it.
-      let onScreen = NSScreen.screens.contains { $0.frame.insetBy(dx: -1, dy: -1).contains(NSPoint(x: a.midX, y: a.midY)) }
-      if a.width > 0, a.minX > 0, onScreen { return }
+      if TuckLogic.isPlaced(a, screens: screens) { return }
       guard tries > 0 else {
         log.info("arrow never landed on screen: \(NSStringFromRect(a), privacy: .public)")
         UserDefaults.standard.set(false, forKey: Self.layoutOKKey)
@@ -123,8 +179,10 @@ final class StatusController: NSObject {
       retry()
       return
     }
-    if a.width > 0, d.width > 0, a.minX > 0, d.minX > 0, a.minX != d.minX {
-      layoutOK() ? setMode(.collapsed, misplaced: false) : expand(misplaced: true)
+    if TuckLogic.isPlaced(a, screens: screens), TuckLogic.isPlaced(d, screens: screens), a.minX != d.minX {
+      if !layoutOK() { expand(misplaced: true) }
+      else if !settings.startOpen, mayCollapseOnItsOwn { setMode(.collapsed, misplaced: false) }
+      else { setMode(mode, misplaced: false) }
       return
     }
     guard tries > 0 else { expand(misplaced: true); return }
@@ -145,19 +203,35 @@ final class StatusController: NSObject {
 
   // MARK: - state
 
-  func toggle() { expanded ? collapse() : expand() }
+  func toggle() { TuckLogic.toggled(mode) == .collapsed ? collapse() : expand() }
 
   /// ⌥-click: show the always-hidden icons too, or back to plain open.
   func toggleAll() {
-    guard hiddenDivider != nil else { toggle(); return }
-    mode == .all ? setMode(.open) : setMode(.all)
+    let next = TuckLogic.toggledAll(mode, hasHiddenSection: hiddenDivider != nil)
+    next == .collapsed ? collapse() : setMode(next)
   }
 
   func expand() { expand(misplaced: false) }
 
   private func expand(misplaced: Bool) {
-    setMode(mode == .all ? .all : .open, misplaced: misplaced)
+    setMode(TuckLogic.expanded(from: mode), misplaced: misplaced)
   }
+
+  /// Tucks away for a reason other than a click or the shortcut (timer,
+  /// app switch, hover), unless this display is one to stay open on.
+  private func autoCollapse() {
+    guard mayCollapseOnItsOwn, !peeking else { return }
+    collapse()
+  }
+
+  /// See `TuckSettings.keepOpenWithoutNotch`.
+  private var mayCollapseOnItsOwn: Bool {
+    TuckLogic.mayCollapseOnItsOwn(keepOpenWithoutNotch: settings.keepOpenWithoutNotch,
+                                  screenHasNotch: (menuBarScreen?.safeAreaInsets.top ?? 0) > 0)
+  }
+
+  /// The display whose menu bar holds Tuck's items right now.
+  private var menuBarScreen: NSScreen? { arrow.button?.window?.screen ?? NSScreen.main }
 
   func collapse() {
     guard layoutOK() else {
@@ -179,19 +253,18 @@ final class StatusController: NSObject {
     if let misplaced { self.misplaced = misplaced }
     log.info("mode \(String(describing: new), privacy: .public)\(self.misplaced ? " (misplaced)" : "", privacy: .public)")
     // Content first, then lengths, so the bar lays out once.
+    if !new.expanded { newIconKeys = []; holdOpenUntil = nil }
     refresh()
-    switch new {
-    case .collapsed:
-      if let h = hiddenDivider { h.length = NSStatusItem.variableLength }
-      divider.length = stretchLength()
-    case .open:
-      divider.length = NSStatusItem.variableLength
-      if let h = hiddenDivider {
-        h.length = hiddenSectionOK() ? stretchLength() : NSStatusItem.variableLength
-      }
-    case .all:
-      divider.length = NSStatusItem.variableLength
-      hiddenDivider?.length = NSStatusItem.variableLength
+    let lengths = TuckLogic.lengths(new, hiddenSectionOK: new == .open && hiddenSectionOK())
+    // Order matters: shrink before stretching, so the bar never holds two
+    // stretched dividers at once.
+    func length(_ l: TuckLogic.Length) -> CGFloat { l == .stretch ? stretchLength() : NSStatusItem.variableLength }
+    if new == .collapsed {
+      hiddenDivider?.length = length(lengths.hidden)
+      divider.length = length(lengths.divider)
+    } else {
+      divider.length = length(lengths.divider)
+      hiddenDivider?.length = length(lengths.hidden)
     }
 
     if expanded {
@@ -199,6 +272,7 @@ final class StatusController: NSObject {
       startHoverWatch()
       watchAppSwitches(true)
       watchDrags(false)
+      watchLaunches(false)
       if !wasExpanded || (new == .all && old != .all) { scheduleScan() }
     } else {
       autoHideTimer?.invalidate(); autoHideTimer = nil
@@ -206,13 +280,14 @@ final class StatusController: NSObject {
       stopHoverWatch()
       watchAppSwitches(false)
       watchDrags(true)
+      watchLaunches(true)
     }
     onStateChange()
   }
 
   /// How far a divider stretches, for the screen the items are on.
   private func stretchLength() -> CGFloat {
-    guard let screen = divider.button?.window?.screen ?? NSScreen.main else { return 900 }
+    guard let screen = menuBarScreen else { return 900 }
     return collapsedDividerLength(screenWidth: screen.frame.width,
                                   rightOfNotch: screen.auxiliaryTopRightArea?.width,
                                   override: settings.collapsedLengthOverride)
@@ -222,13 +297,27 @@ final class StatusController: NSObject {
   @objc private func screensChanged() {
     if mode == .collapsed { divider.length = stretchLength() }
     if mode == .open, let h = hiddenDivider, hiddenSectionOK() { h.length = stretchLength() }
+    // Moved to a display to stay open on (no notch, if asked).
+    if mode == .collapsed, !mayCollapseOnItsOwn { expand() }
+  }
+
+  /// The menu bar follows the active display, and Tuck's items move with
+  /// it; the width that hides icons there may differ. Watched on the
+  /// arrow's window, which is the one that moves.
+  private func watchArrowScreen() {
+    if let o = arrowScreenObserver { NotificationCenter.default.removeObserver(o) }
+    arrowScreenObserver = NotificationCenter.default.addObserver(
+      forName: NSWindow.didChangeScreenNotification, object: arrow.button?.window, queue: .main
+    ) { [weak self] _ in
+      MainActor.assumeIsolated { self?.screensChanged() }
+    }
   }
 
   private func apply(old: TuckSettings?) {
     if old?.alwaysHidden != settings.alwaysHidden { syncHiddenDivider() }
     if old?.openOn != settings.openOn { installHoverTracking() }
     if old?.trackTucked != settings.trackTucked {
-      if settings.trackTucked { TuckedScanner.requestTrust(); scheduleScan() } else { setTucked([]) }
+      if settings.trackTucked { TuckedScanner.requestTrust(); scheduleScan() } else { setTucked([]); hiddenByNotch = [] }
     }
     // Re-apply lengths, listeners and labels, but not for settings that
     // don't touch them (shortcuts, spacing, start open).
@@ -237,7 +326,13 @@ final class StatusController: NSObject {
       unrelated.quickOpenHotKey = settings.quickOpenHotKey
       unrelated.spacing = settings.spacing
       unrelated.startOpen = settings.startOpen
+      unrelated.iconShortcuts = settings.iconShortcuts
+      unrelated.keepOpenWithoutNotch = settings.keepOpenWithoutNotch
       if unrelated != settings { setMode(mode) }
+    }
+    // Just asked to stay open on this display: open now.
+    if let old, old.keepOpenWithoutNotch != settings.keepOpenWithoutNotch, mode == .collapsed, !mayCollapseOnItsOwn {
+      expand()
     }
   }
 
@@ -248,13 +343,15 @@ final class StatusController: NSObject {
       // Created after the divider, so a fresh one lands just left of it.
       let h = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
       h.autosaveName = "TuckHiddenDivider"
-      h.button?.toolTip = "Tuck hidden divider: icons left of it stay hidden until you ⌥-click the arrow"
-      h.button?.setAccessibilityLabel("Tuck always-hidden divider")
       hiddenDivider = h
     } else if !settings.alwaysHidden, let h = hiddenDivider {
       NSStatusBar.system.removeStatusItem(h)
       hiddenDivider = nil
       if mode == .all { mode = .open }
+    }
+    if let h = hiddenDivider {
+      h.button?.toolTip = "Tuck hidden divider: icons left of it stay hidden until you ⌥-click the arrow"
+      h.button?.setAccessibilityLabel("Tuck always-hidden divider")
     }
   }
 
@@ -361,11 +458,11 @@ final class StatusController: NSObject {
   private func autoHideFired() {
     // Never collapse under the pointer or out from under an open menu
     // (say, the dropdown of an icon that was just revealed).
-    if pointerInMenuBar() || menuOpen() {
+    if TuckLogic.autoHideShouldWait(pointerInBar: pointerInMenuBar(), menuOpen: menuOpen()) {
       autoHideTimer = timer(1, tolerance: 0.3) { $0.autoHideFired() }
       return
     }
-    collapse()
+    autoCollapse()
   }
 
   /// Checked only when a timer fires or an app switches, never polled.
@@ -409,7 +506,7 @@ final class StatusController: NSObject {
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
       guard let self, self.expanded, self.settings.openOn == .click,
             !self.pointerInMenuBar(), !self.menuOpen() else { return }
-      self.collapse()
+      self.autoCollapse()
     }
   }
 
@@ -443,7 +540,7 @@ final class StatusController: NSObject {
 
   func hotKeyReleased() {
     // Held past a tap: it was a peek, so put things back.
-    if let p = peek, p.wasCollapsed, Date().timeIntervalSince(p.at) > 0.35 { collapse() }
+    if let p = peek, TuckLogic.peekEnds(wasCollapsed: p.wasCollapsed, heldFor: Date().timeIntervalSince(p.at)) { collapse() }
     peek = nil
   }
 
@@ -494,10 +591,14 @@ final class StatusController: NSObject {
   private func hoverTick() {
     hoverWatch = nil
     guard settings.openOn == .hover, expanded else { return }
-    if pointerInMenuBar() { lastPointerInBar = Date(); scheduleHoverTick(after: 0.15); return }
-    if menuOpen() { lastPointerInBar = Date(); scheduleHoverTick(after: 0.6); return }
-    if Date().timeIntervalSince(lastPointerInBar) > 0.45 { collapse(); return }
-    scheduleHoverTick(after: 0.15)
+    if peeking || (holdOpenUntil ?? .distantPast) > Date() { scheduleHoverTick(after: 0.6); return }
+    let inBar = pointerInMenuBar()
+    let menu = !inBar && menuOpen()
+    if inBar || menu { lastPointerInBar = Date() }
+    switch TuckLogic.hoverStep(pointerInBar: inBar, menuOpen: menu, sinceInBar: Date().timeIntervalSince(lastPointerInBar)) {
+    case .check(let after): scheduleHoverTick(after: after)
+    case .collapse: autoCollapse()
+    }
   }
 
   private func pointerInMenuBar() -> Bool {
@@ -528,10 +629,13 @@ final class StatusController: NSObject {
     let dividerX = dividerFrame.minX
     let hiddenX = hiddenDivider?.button?.window?.frame.minX
     let includeHidden = mode == .all
+    let notch = notchRect()
     TuckedScanner.scan { [weak self] found in
       guard let self, self.expanded else { then?(); return }
-      let tuckedSet = tuckedItems(found.map(\.item), dividerMinX: dividerX,
-                                  hiddenDividerMinX: includeHidden ? nil : hiddenX)
+      let items = found.map(\.item)
+      self.rememberOwners(items)
+      self.hiddenByNotch = itemsUnderNotch(items, notch: notch)
+      let tuckedSet = tuckedItems(items, dividerMinX: dividerX, hiddenDividerMinX: includeHidden ? nil : hiddenX)
       self.setTucked(tuckedSet.compactMap { t in found.first { $0.item == t } })
       then?()
     }
@@ -546,23 +650,58 @@ final class StatusController: NSObject {
     onStateChange()
   }
 
-  /// Open, scan, then hand over the fresh list.
+  /// The notch on the menu bar's display, in Accessibility's top-left
+  /// coordinates; nil without one.
+  private func notchRect() -> CGRect? {
+    guard let screen = menuBarScreen, screen.safeAreaInsets.top > 0,
+          let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea,
+          let top = NSScreen.screens.first?.frame.maxY else { return nil }
+    let minX = screen.frame.minX + left.width, maxX = screen.frame.maxX - right.width
+    guard maxX > minX else { return nil }
+    return CGRect(x: minX, y: top - screen.frame.maxY, width: maxX - minX, height: Self.barHeight(screen))
+  }
+
+  /// Open, wait for the bar to settle, scan, then hand over the fresh list.
   func withFreshScan(_ body: @escaping ([TuckedScanner.Found]) -> Void) {
     guard canScan else { body([]); return }
-    let wasExpanded = expanded
-    if !wasExpanded { expand(); scanTimer?.invalidate(); scanTimer = nil }
-    let delay = wasExpanded ? 0.0 : 0.45
-    DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+    if expanded {
+      scan { [weak self] in body(self?.tucked ?? []) }
+      return
+    }
+    expand(); scanTimer?.invalidate(); scanTimer = nil
+    whenSettled { [weak self] in
       guard let self else { return }
       self.scan { body(self.tucked) }
     }
   }
 
+  /// Calls back once the divider's frame has stopped changing: the bar has
+  /// relaid out after a length change. At least 0.3 s (revealed icons take
+  /// that long to report positions), at most 0.8 s.
+  private func whenSettled(_ body: @escaping () -> Void) {
+    let start = Date()
+    var last = divider.button?.window?.frame
+    var steady = 0
+    func check() {
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+        guard let self else { return }
+        let now = self.divider.button?.window?.frame
+        steady = now == last ? steady + 1 : 0
+        last = now
+        let elapsed = Date().timeIntervalSince(start)
+        if (elapsed >= 0.3 && steady >= 2) || elapsed >= 0.8 { body() } else { check() }
+      }
+    }
+    check()
+  }
+
   /// Quick open: a menu of tucked icons under the arrow. Type to jump to
   /// one (menus do type-select natively), Return opens its own menu.
+  /// Dismissed without a choice, Tuck tucks away again if it was before.
   func quickOpen() {
-    guard settings.trackTucked else { onOpenSettings(); return }
+    guard settings.trackTucked else { onOpenSettings(.tucked); return }
     guard TuckedScanner.isTrusted else { TuckedScanner.requestTrust(); return }
+    let wasCollapsed = !expanded
     withFreshScan { [weak self] list in
       guard let self, let button = self.arrow.button else { return }
       let menu = NSMenu(title: "Tucked icons")
@@ -572,16 +711,25 @@ final class StatusController: NSObject {
       for f in list {
         let item = NSMenuItem(title: f.item.displayName, action: #selector(self.quickOpenChose(_:)), keyEquivalent: "")
         item.target = self
-        item.representedObject = f // not an index: a scan may replace the list while the menu is up
+        item.representedObject = Box(f) // not an index: a scan may replace the list while the menu is up
         menu.addItem(item)
       }
       NSApp.activate(ignoringOtherApps: true)
-      menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.maxY + 4), in: button)
+      // Runs the menu until it closes; true if something was chosen.
+      let chose = menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.maxY + 4), in: button)
+      if !chose, wasCollapsed, self.expanded { self.collapse() }
     }
   }
 
+  /// Carries a value through `representedObject`.
+  private final class Box<T>: NSObject {
+    let value: T
+    init(_ value: T) { self.value = value }
+  }
+
   @objc private func quickOpenChose(_ sender: NSMenuItem) {
-    guard let target = sender.representedObject as? TuckedScanner.Found else { return }
+    guard let target = (sender.representedObject as? Box<TuckedScanner.Found>)?.value else { return }
+    onOpenedTucked(target.item)
     // Let our menu finish closing before opening theirs.
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { TuckedScanner.press(target) }
   }
@@ -590,14 +738,114 @@ final class StatusController: NSObject {
   /// would use, then rescans.
   func untuck(_ item: BarItem) {
     withFreshScan { [weak self] list in
-      guard let self, let found = Self.find(item, in: list),
+      guard let self, let i = matchItem(item, in: list.map(\.item)),
             let arrowFrame = self.arrow.button?.window?.frame,
             let top = NSScreen.screens.first?.frame.maxY else { return }
+      let found = list[i]
       let from = CGPoint(x: found.item.frame.midX, y: found.item.frame.midY)
       // Accessibility and CGEvent use a top-left origin; window frames don't.
       let to = CGPoint(x: arrowFrame.maxX + 6, y: top - arrowFrame.midY)
       TuckedScanner.commandDrag(from: from, to: to) { [weak self] in
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self?.scan() }
+      }
+    }
+  }
+
+  /// Opens a tucked icon's own menu. It's re-found once Tuck is open:
+  /// positions from a scan made before collapsing are stale.
+  func openTucked(_ target: BarItem) {
+    withFreshScan { [weak self] list in
+      guard let i = matchItem(target, in: list.map(\.item)) else { return }
+      self?.onOpenedTucked(list[i].item)
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { TuckedScanner.press(list[i]) }
+    }
+  }
+
+  /// Opens the tucked icon a per-icon shortcut names (`BarItem.key`).
+  func openTucked(key: String) {
+    guard canScan else { return }
+    withFreshScan { [weak self] list in
+      guard let i = matchKey(key, in: list.map(\.item)) else { return }
+      self?.onOpenedTucked(list[i].item)
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { TuckedScanner.press(list[i]) }
+    }
+  }
+
+  // MARK: - new icons
+
+  /// macOS puts a new app's icon at the far left of the status area: behind
+  /// the divider while tucked away, never seen. So while tucked, a launch of
+  /// a menu bar app Tuck hasn't checked before makes it peek: if the app
+  /// added a tucked icon, Tuck stays open with it marked new; if not, it
+  /// tucks away again. Event-driven, and only while tucked.
+  private func watchLaunches(_ on: Bool) {
+    let want = on && settings.trackTucked && settings.revealNewIcons
+    if want, launchObserver == nil {
+      launchObserver = NSWorkspace.shared.notificationCenter.addObserver(
+        forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main
+      ) { [weak self] note in
+        let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+        let accessory = app?.activationPolicy == .accessory
+        let bundleID = app?.bundleIdentifier
+        MainActor.assumeIsolated { self?.appLaunched(bundleID: bundleID, accessory: accessory) }
+      }
+    } else if !want, let o = launchObserver {
+      NSWorkspace.shared.notificationCenter.removeObserver(o)
+      launchObserver = nil
+    }
+  }
+
+  private var knownOwners: Set<String> {
+    get { Set(UserDefaults.standard.stringArray(forKey: Self.knownOwnersKey) ?? []) }
+    set { UserDefaults.standard.set(newValue.sorted(), forKey: Self.knownOwnersKey) }
+  }
+
+  private func rememberOwners(_ items: [BarItem]) {
+    let ids = Set(items.compactMap(\.bundleID))
+    if !ids.isSubset(of: knownOwners) { knownOwners.formUnion(ids) }
+  }
+
+  private func appLaunched(bundleID: String?, accessory: Bool) {
+    guard canScan,
+          TuckLogic.shouldRevealNewIcon(isAccessoryApp: accessory, bundleID: bundleID, known: knownOwners),
+          let bundleID else { return }
+    // Apps launched close together (at login, say) are checked in one peek,
+    // a moment after the last, giving them time to create their icons.
+    pendingIconChecks.insert(bundleID)
+    iconCheck?.cancel()
+    let work = DispatchWorkItem { [weak self] in MainActor.assumeIsolated { self?.checkNewIcons() } }
+    iconCheck = work
+    DispatchQueue.main.asyncAfter(deadline: .now() + 2.5, execute: work)
+  }
+
+  private func checkNewIcons() {
+    let ids = pendingIconChecks
+    pendingIconChecks = []
+    guard canScan, !ids.isEmpty else { return }
+    // Checked once per app, icon or not, so a helper without one never
+    // makes Tuck peek again.
+    knownOwners.formUnion(ids)
+    let wasCollapsed = !expanded
+    if wasCollapsed {
+      log.info("peeking for new icons from \(ids.sorted().joined(separator: ", "), privacy: .public)")
+      // Open everything: an icon may have landed in the always-hidden section.
+      hiddenDivider != nil ? setMode(.all) : expand()
+      scanTimer?.invalidate(); scanTimer = nil
+    }
+    peeking = true
+    whenSettled { [weak self] in
+      self?.scan {
+        guard let self else { return }
+        self.peeking = false
+        let new = self.tucked.filter { $0.item.bundleID.map(ids.contains) ?? false }.map(\.item.key)
+        if new.isEmpty {
+          if wasCollapsed, self.expanded { self.collapse() }
+        } else {
+          self.newIconKeys.formUnion(new)
+          self.holdOpenUntil = Date().addingTimeInterval(TimeInterval(max(self.settings.autoHideSeconds, 5)))
+          self.restartAutoHide()
+          self.onStateChange()
+        }
       }
     }
   }
@@ -629,19 +877,5 @@ final class StatusController: NSObject {
   func showMenu() {
     guard let button = arrow.button else { return }
     onToggleMenu(button)
-  }
-
-  /// Opens a tucked icon's own menu. It's re-found once Tuck is open:
-  /// positions from a scan made before collapsing are stale.
-  func openTucked(_ target: BarItem) {
-    withFreshScan { list in
-      guard let f = Self.find(target, in: list) else { return }
-      DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { TuckedScanner.press(f) }
-    }
-  }
-
-  /// The same icon in a fresh scan (positions change, pid and label don't).
-  private static func find(_ item: BarItem, in list: [TuckedScanner.Found]) -> TuckedScanner.Found? {
-    list.first { $0.item.pid == item.pid && $0.item.label == item.label }
   }
 }

@@ -8,13 +8,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var panel: MenuPanel!
   private let panelModel = PanelModel()
   private let hotKeys = HotKeys()
+  private var usage = UsageLog.load(from: .standard)
+  private var defaultsReload: DispatchWorkItem?
+  /// A second copy, launched from another folder, asks this one to show
+  /// Settings before it quits.
+  private static let showSettingsNote = Notification.Name("com.twodxme.tuck.showSettings")
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     // One Tuck at a time: a second copy (say, a build folder next to the one
     // in /Applications) would add a second arrow and divider and fight it.
+    // Hand the running one a reason to show itself, then step aside.
     let me = NSRunningApplication.current
     if let id = Bundle.main.bundleIdentifier,
        NSRunningApplication.runningApplications(withBundleIdentifier: id).contains(where: { $0 != me }) {
+      DistributedNotificationCenter.default().postNotificationName(Self.showSettingsNote, object: nil,
+                                                                   userInfo: nil, deliverImmediately: true)
       NSApp.terminate(nil)
       return
     }
@@ -26,18 +34,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       guard let self else { return }
       let old = self.status.settings
       self.status.settings = new
-      if new.hotKey != old.hotKey || new.quickOpenHotKey != old.quickOpenHotKey { self.registerHotKeys(new) }
+      if new.toggleCombo != old.toggleCombo || new.quickOpenHotKey != old.quickOpenHotKey
+        || new.iconShortcuts != old.iconShortcuts || new.trackTucked != old.trackTucked {
+        self.registerHotKeys(new)
+      }
+      self.syncPanel()
     }
     model.untuck = { [weak self] item in self?.status.untuck(item) }
     model.refreshTucked = { [weak self] in self?.status.withFreshScan { _ in } }
+    model.resetLayout = { [weak self] in self?.status.resetLayout() }
+    model.forgetUsage = { [weak self] in self?.forgetUsage() }
     status.onTuckedChange = { [weak self] items in self?.model.tucked = items }
+    status.onOpenedTucked = { [weak self] item in self?.recordOpen(item) }
     settingsWindow = SettingsWindow(model: model)
-    status.onOpenSettings = { [weak self] in self?.settingsWindow.show() }
+    status.onOpenSettings = { [weak self] pane in self?.settingsWindow.show(pane: pane) }
 
     panel = MenuPanel(model: panelModel, settings: model)
     panelModel.toggle = { [weak self] in self?.status.toggle() }
     panelModel.toggleAll = { [weak self] in self?.status.toggleAll() }
     panelModel.openTucked = { [weak self] item in self?.status.openTucked(item) }
+    panelModel.untuck = { [weak self] item in self?.status.untuck(item) }
+    panelModel.dismissSuggestion = { [weak self] item in self?.dismissSuggestion(item) }
+    panelModel.resetLayout = { [weak self] in self?.status.resetLayout() }
     panelModel.openSettings = { [weak self] in self?.settingsWindow.show() }
     panelModel.showHelp = { [weak self] in self?.settingsWindow.show(pane: .hiding) }
     status.onToggleMenu = { [weak self] button in
@@ -49,6 +67,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     status.onStateChange = { [weak self] in self?.syncPanel() }
     syncPanel()
     registerHotKeys(settings)
+    watchDefaults()
+    DistributedNotificationCenter.default().addObserver(
+      forName: Self.showSettingsNote, object: nil, queue: .main
+    ) { [weak self] _ in
+      MainActor.assumeIsolated { self?.settingsWindow.show() }
+    }
 
     // Scriptable like the Omarchy version: `open "tuck://toggle"` and friends.
     NSAppleEventManager.shared().setEventHandler(
@@ -56,20 +80,103 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       forEventClass: AEEventClass(kInternetEventClass), andEventID: AEEventID(kAEGetURL))
   }
 
+  /// Opening Tuck again (Finder, Spotlight, Raycast) while it runs shows
+  /// Settings: the way back when the arrow is out of reach, say behind the
+  /// notch or with no shortcut set.
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+    settingsWindow?.show()
+    return false
+  }
+
   private func syncPanel() {
     panelModel.expanded = status.expanded
     panelModel.showingAll = status.mode == .all
     panelModel.hasHiddenSection = status.hasHiddenSection
+    panelModel.misplaced = status.isMisplaced
     panelModel.tucked = status.tucked.map(\.item)
+    panelModel.newIconKeys = status.newIconKeys
+    let s = status.settings
+    panelModel.hiddenByNotch = s.warnAboutNotch ? status.hiddenByNotch.count : 0
+    let tuckedKeys = panelModel.tucked.map(\.key)
+    panelModel.suggestion = s.suggestUntuck ? usage.suggestion(among: tuckedKeys).flatMap { key in
+      panelModel.tucked.first { $0.key == key }
+    } : nil
+    model?.misplaced = status.isMisplaced
     panel?.refresh()
   }
 
   private func registerHotKeys(_ s: TuckSettings) {
-    hotKeys.register(.toggle, s.hotKey, .init(
+    // Icon shortcuts first, so the main one never clashes with a stale one.
+    hotKeys.unregisterIcons()
+    model.hotKeyStatus = hotKeys.register(.toggle, s.toggleCombo, .init(
       pressed: { [weak self] in self?.status.hotKeyPressed() },
       released: { [weak self] in self?.status.hotKeyReleased() }))
-    hotKeys.register(.quickOpen, s.effectiveQuickOpenHotKey, .init(
+    model.quickOpenStatus = hotKeys.register(.quickOpen, s.effectiveQuickOpenHotKey.combo, .init(
       pressed: { [weak self] in self?.status.quickOpen() }))
+    let taken = [s.toggleCombo, s.effectiveQuickOpenHotKey.combo]
+    var iconStatus: [String: HotKeys.Status] = [:]
+    // They open tucked icons found through Accessibility: nothing to do
+    // without tracking, so not registered then.
+    for (key, n) in s.iconShortcuts where s.trackTucked {
+      let combo = HotKeyCombo.iconSlot(n)
+      guard !taken.contains(combo) else { iconStatus[key] = .taken; continue }
+      iconStatus[key] = hotKeys.register(.icon(n), combo, .init(
+        pressed: { [weak self] in self?.status.openTucked(key: key) }))
+    }
+    model.iconShortcutStatus = iconStatus
+  }
+
+  // MARK: - usage suggestions
+
+  private func recordOpen(_ item: BarItem) {
+    // Off means off: nothing is counted, not just nothing suggested.
+    guard status.settings.suggestUntuck else { return }
+    usage.record(item.key)
+    usage.save(to: .standard)
+    syncPanel()
+  }
+
+  private func forgetUsage() {
+    usage = UsageLog()
+    usage.save(to: .standard)
+    syncPanel()
+  }
+
+  private func dismissSuggestion(_ item: BarItem) {
+    usage.dismissed.insert(item.key)
+    usage.save(to: .standard)
+    syncPanel()
+  }
+
+  // MARK: - live `defaults write`
+
+  /// Settings written with `defaults write` apply at once, no restart.
+  /// Key-value observing on UserDefaults reports changes made by other
+  /// processes too; a burst of them reloads once.
+  private func watchDefaults() {
+    for key in TuckSettings.Key.all {
+      UserDefaults.standard.addObserver(self, forKeyPath: key, options: [], context: nil)
+    }
+  }
+
+  override nonisolated func observeValue(forKeyPath keyPath: String?, of object: Any?,
+                                         change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
+    DispatchQueue.main.async {
+      MainActor.assumeIsolated { self.scheduleDefaultsReload() }
+    }
+  }
+
+  private func scheduleDefaultsReload() {
+    defaultsReload?.cancel()
+    let work = DispatchWorkItem { [weak self] in
+      MainActor.assumeIsolated {
+        guard let self, let model = self.model else { return }
+        let fresh = TuckSettings.load(from: .standard)
+        if fresh != model.s { model.s = fresh }
+      }
+    }
+    defaultsReload = work
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: work)
   }
 
   /// tuck://toggle, expand, collapse, all, quickopen, settings, menu

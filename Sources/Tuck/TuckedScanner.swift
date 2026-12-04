@@ -8,7 +8,11 @@ import ApplicationServices
 /// not reported, so scans only run while Tuck is open. Apps are asked in
 /// parallel with a short timeout, so one frozen app can't stall a scan
 /// (a full scan takes ~0.3 s, on a background queue).
+///
+/// (The window list is no help here: on macOS 28 status items are no longer
+/// windows owned by their apps, so it can't count them without Accessibility.)
 enum TuckedScanner {
+  /// AXUIElement is a CF type that is safe to pass between threads.
   struct Found: @unchecked Sendable {
     var item: BarItem
     var element: AXUIElement
@@ -18,8 +22,24 @@ enum TuckedScanner {
 
   /// Shows macOS's "allow Accessibility" prompt if Tuck isn't trusted yet.
   static func requestTrust() {
-    let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-    _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
+    // kAXTrustedCheckOptionPrompt's value; the global itself isn't
+    // concurrency-safe to read under Swift 6.
+    _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+  }
+
+  /// Forgets Tuck's Accessibility entry so macOS asks afresh. For when an
+  /// update left a stale entry behind: switched on in System Settings, yet
+  /// not trusted. Only touches Tuck's own entry; needs no admin rights.
+  static func resetTrust(then: @escaping @MainActor () -> Void) {
+    let id = Bundle.main.bundleIdentifier ?? "com.twodxme.tuck"
+    DispatchQueue.global(qos: .userInitiated).async {
+      let p = Process()
+      p.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+      p.arguments = ["reset", "Accessibility", id]
+      try? p.run()
+      p.waitUntilExit()
+      DispatchQueue.main.async { MainActor.assumeIsolated { then() } }
+    }
   }
 
   /// Every menu bar icon on screen except Tuck's own, in screen coordinates
@@ -30,21 +50,40 @@ enum TuckedScanner {
       // Background-only processes can't own menu bar icons; skipping them
       // roughly halves the apps to ask.
       .filter { $0.processIdentifier != me && ($0.activationPolicy != .prohibited || $0.localizedName == "MenuBarAgent") }
-      .map { ($0.processIdentifier, $0.localizedName ?? "App") }
+      .map { AppRef(pid: $0.processIdentifier, name: $0.localizedName ?? "App", bundleID: $0.bundleIdentifier) }
     DispatchQueue.global(qos: .utility).async {
-      var results = [[Found]](repeating: [], count: apps.count)
-      let lock = NSLock()
+      let results = Results(count: apps.count)
       DispatchQueue.concurrentPerform(iterations: apps.count) { i in
-        let found = items(pid: apps[i].0, app: apps[i].1)
-        lock.lock(); results[i] = found; lock.unlock()
+        results.set(i, items(apps[i]))
       }
-      let all = results.flatMap { $0 }
+      let all = numbered(results.all)
       DispatchQueue.main.async { MainActor.assumeIsolated { completion(all) } }
     }
   }
 
-  private static func items(pid: pid_t, app: String) -> [Found] {
-    let el = AXUIElementCreateApplication(pid)
+  private struct AppRef: Sendable {
+    var pid: pid_t
+    var name: String
+    var bundleID: String?
+  }
+
+  /// Per-app results, filled in from several threads at once.
+  private final class Results: @unchecked Sendable {
+    private var slots: [[Found]]
+    private let lock = NSLock()
+    init(count: Int) { slots = Array(repeating: [], count: count) }
+    func set(_ i: Int, _ found: [Found]) { lock.lock(); slots[i] = found; lock.unlock() }
+    var all: [Found] { lock.lock(); defer { lock.unlock() }; return slots.flatMap { $0 } }
+  }
+
+  /// Gives each icon its place among same-named siblings (see `BarItem.ordinal`).
+  private static func numbered(_ found: [Found]) -> [Found] {
+    let items = numberSiblings(found.map(\.item))
+    return zip(found, items).map { f, item in Found(item: item, element: f.element) }
+  }
+
+  private static func items(_ app: AppRef) -> [Found] {
+    let el = AXUIElementCreateApplication(app.pid)
     AXUIElementSetMessagingTimeout(el, 0.3)
     guard let bar: AXUIElement = attribute(el, "AXExtrasMenuBar"),
           let kids: [AXUIElement] = attribute(bar, kAXChildrenAttribute) else { return [] }
@@ -55,7 +94,8 @@ enum TuckedScanner {
       let desc: String = attribute(k, kAXDescriptionAttribute) ?? ""
       let title: String = attribute(k, kAXTitleAttribute) ?? ""
       let label = desc.isEmpty ? title : desc
-      return Found(item: BarItem(app: app, label: label, frame: CGRect(origin: p, size: s), pid: pid), element: k)
+      let item = BarItem(app: app.name, label: label, frame: CGRect(origin: p, size: s), pid: app.pid, bundleID: app.bundleID)
+      return Found(item: item, element: k)
     }
   }
 
@@ -82,6 +122,11 @@ enum TuckedScanner {
   /// ⌘-drags an icon from one point to another, the same gesture a person
   /// uses to rearrange the menu bar. Runs off the main thread (it paces the
   /// drag with short sleeps) and puts the pointer back afterwards.
+  ///
+  /// The mouse events carry the ⌘ flag; a real ⌘ key-down is posted too,
+  /// since the menu bar has been seen to check the keyboard state rather
+  /// than the event. Its key-up is posted from a `defer`, so ⌘ is released
+  /// on every way out of the drag and never left stuck system-wide.
   static func commandDrag(from: CGPoint, to: CGPoint, done: @escaping @MainActor () -> Void) {
     let back = CGEvent(source: nil)?.location ?? from
     DispatchQueue.global(qos: .userInitiated).async {
@@ -95,6 +140,11 @@ enum TuckedScanner {
       let cmdDown = CGEvent(keyboardEventSource: src, virtualKey: 0x37, keyDown: true)
       cmdDown?.flags = .maskCommand
       cmdDown?.post(tap: .cghidEventTap)
+      defer {
+        CGEvent(keyboardEventSource: src, virtualKey: 0x37, keyDown: false)?.post(tap: .cghidEventTap)
+        CGEvent(mouseEventSource: src, mouseType: .mouseMoved, mouseCursorPosition: back, mouseButton: .left)?.post(tap: .cghidEventTap)
+        DispatchQueue.main.async { MainActor.assumeIsolated { done() } }
+      }
       post(.mouseMoved, from)
       post(.leftMouseDown, from)
       usleep(250_000)
@@ -104,9 +154,6 @@ enum TuckedScanner {
       }
       usleep(150_000)
       post(.leftMouseUp, to)
-      CGEvent(keyboardEventSource: src, virtualKey: 0x37, keyDown: false)?.post(tap: .cghidEventTap)
-      CGEvent(mouseEventSource: src, mouseType: .mouseMoved, mouseCursorPosition: back, mouseButton: .left)?.post(tap: .cghidEventTap)
-      DispatchQueue.main.async { MainActor.assumeIsolated { done() } }
     }
   }
 }
