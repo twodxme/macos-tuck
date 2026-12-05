@@ -96,7 +96,7 @@
 "No tucked icons yet. Open Tuck once to list them." = "まだしまったアイコンはありません。一度 Tuck を開くと一覧表示されます。";
 "None" = "なし";
 "Nothing tucked, or Tuck hasn't looked yet." = "何もしまっていないか、まだ確認していません。";
-"Only updates signed with Tuck's update key install by themselves" = "Tuck のアップデート鍵で署名されたものだけが自動でインストールされます";
+"Only updates Tuck can verify install by themselves" = "Tuck が検証できたアップデートだけが自動でインストールされます";
 "Open %@" = "%@ を開く";
 "Open Settings…" = "設定を開く…";
 "Open on" = "開き方";

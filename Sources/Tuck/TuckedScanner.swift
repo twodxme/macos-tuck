@@ -49,7 +49,9 @@ enum TuckedScanner {
     let apps = NSWorkspace.shared.runningApplications
       // Background-only processes can't own menu bar icons; skipping them
       // roughly halves the apps to ask.
-      .filter { $0.processIdentifier != me && ($0.activationPolicy != .prohibited || $0.localizedName == "MenuBarAgent") }
+      // Not Tuck itself, nor another copy of it (release next to Tuck Dev).
+      .filter { $0.processIdentifier != me && !($0.bundleIdentifier ?? "").hasPrefix("com.twodxme.tuck") }
+      .filter { $0.activationPolicy != .prohibited || $0.localizedName == "MenuBarAgent" }
       .map { AppRef(pid: $0.processIdentifier, name: $0.localizedName ?? "App", bundleID: $0.bundleIdentifier) }
     DispatchQueue.global(qos: .utility).async {
       let results = Results(count: apps.count)

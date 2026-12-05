@@ -158,7 +158,9 @@ final class StatusController: NSObject {
   /// flash at login. When the last session ended with a sound layout, the
   /// divider is stretched straight away and checked once laid out.
   private func startUp() {
-    guard !settings.startOpen, mayCollapseOnItsOwn else { setMode(.open); return }
+    // Staying open (Start open, the first-run guide, a display without a
+    // notch) still checks the layout, so a misplaced divider is noticed.
+    guard !settings.startOpen, mayCollapseOnItsOwn else { setMode(.open); waitForLayout(tries: 50); return }
     if UserDefaults.standard.bool(forKey: Self.layoutOKKey) {
       setMode(.collapsed)
     }

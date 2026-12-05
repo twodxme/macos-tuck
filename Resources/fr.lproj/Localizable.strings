@@ -96,7 +96,7 @@
 "No tucked icons yet. Open Tuck once to list them." = "Aucune icône rangée pour l’instant. Ouvrez Tuck une fois pour les lister.";
 "None" = "Aucun";
 "Nothing tucked, or Tuck hasn't looked yet." = "Rien de rangé, ou Tuck n’a pas encore regardé.";
-"Only updates signed with Tuck's update key install by themselves" = "Seules les mises à jour signées avec la clé de Tuck s’installent d’elles-mêmes";
+"Only updates Tuck can verify install by themselves" = "Seules les mises à jour que Tuck peut vérifier s’installent d’elles-mêmes";
 "Open %@" = "Ouvrir %@";
 "Open Settings…" = "Ouvrir les Réglages…";
 "Open on" = "Ouvrir au";

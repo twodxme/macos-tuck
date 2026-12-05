@@ -96,7 +96,7 @@
 "No tucked icons yet. Open Tuck once to list them." = "还没有收起的图标。打开一次 Tuck 即可列出。";
 "None" = "无";
 "Nothing tucked, or Tuck hasn't looked yet." = "没有收起的图标，或 Tuck 还没查看。";
-"Only updates signed with Tuck's update key install by themselves" = "只有使用 Tuck 更新密钥签名的更新才会自动安装";
+"Only updates Tuck can verify install by themselves" = "只有 Tuck 能验证的更新才会自动安装";
 "Open %@" = "打开 %@";
 "Open Settings…" = "打开设置…";
 "Open on" = "打开方式";

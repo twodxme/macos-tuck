@@ -10,10 +10,18 @@ extension StatusController {
   /// (an icon macOS won't move) can't loop.
   private static let maxLayoutMoves = 24
 
+  /// A fresh scan with only the tucked section out: in `.all` mode the
+  /// tucked list would include the always-hidden icons, which a layout
+  /// never moves.
+  func withPlainOpenScan(_ body: @escaping ([TuckedScanner.Found]) -> Void) {
+    if mode == .all { setMode(.open) }
+    withFreshScan(body)
+  }
+
   func applyLayout(_ want: Set<String>, move: Int = 0) {
     guard canScan else { return }
     guard move < Self.maxLayoutMoves else { log.info("layout: gave up after \(move) moves"); return }
-    withFreshScan { [weak self] _ in
+    withPlainOpenScan { [weak self] _ in
       guard let self,
             let arrowFrame = self.arrow.button?.window?.frame,
             let dividerFrame = self.divider.button?.window?.frame,

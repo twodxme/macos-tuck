@@ -179,7 +179,7 @@ T = {
 "No tucked icons yet. Open Tuck once to list them.": ("Noch keine verstauten Symbole. Öffne Tuck einmal, um sie aufzulisten.", "Aucune icône rangée pour l’instant. Ouvrez Tuck une fois pour les lister.", "Aún no hay iconos guardados. Abre Tuck una vez para listarlos.", "まだしまったアイコンはありません。一度 Tuck を開くと一覧表示されます。", "还没有收起的图标。打开一次 Tuck 即可列出。"),
 "None": ("Keiner", "Aucun", "Ninguno", "なし", "无"),
 "Nothing tucked, or Tuck hasn't looked yet.": ("Nichts verstaut, oder Tuck hat noch nicht nachgesehen.", "Rien de rangé, ou Tuck n’a pas encore regardé.", "Nada guardado, o Tuck aún no ha mirado.", "何もしまっていないか、まだ確認していません。", "没有收起的图标，或 Tuck 还没查看。"),
-"Only updates signed with Tuck's update key install by themselves": ("Nur mit Tucks Update-Schlüssel signierte Updates installieren sich selbst", "Seules les mises à jour signées avec la clé de Tuck s’installent d’elles-mêmes", "Solo las actualizaciones firmadas con la clave de Tuck se instalan solas", "Tuck のアップデート鍵で署名されたものだけが自動でインストールされます", "只有使用 Tuck 更新密钥签名的更新才会自动安装"),
+"Only updates Tuck can verify install by themselves": ("Nur Updates, die Tuck prüfen kann, installieren sich selbst", "Seules les mises à jour que Tuck peut vérifier s’installent d’elles-mêmes", "Solo se instalan solas las actualizaciones que Tuck puede verificar", "Tuck が検証できたアップデートだけが自動でインストールされます", "只有 Tuck 能验证的更新才会自动安装"),
 "Open %@": ("%@ öffnen", "Ouvrir %@", "Abrir %@", "%@ を開く", "打开 %@"),
 "Open Settings…": ("Einstellungen öffnen …", "Ouvrir les Réglages…", "Abrir Ajustes…", "設定を開く…", "打开设置…"),
 "Open on": ("Öffnen durch", "Ouvrir au", "Abrir con", "開き方", "打开方式"),

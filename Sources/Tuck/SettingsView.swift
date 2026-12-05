@@ -647,7 +647,7 @@ private struct UpdatesSection: View {
       Toggle(L("Check for updates automatically"), isOn: $model.s.autoCheckUpdates)
       Toggle(L("Install updates automatically"), isOn: $model.s.autoInstallUpdates)
         .disabled(!model.s.autoCheckUpdates || !Updater.canInstallInPlace)
-        .help(L("Only updates signed with Tuck's update key install by themselves"))
+        .help(L("Only updates Tuck can verify install by themselves"))
     } header: {
       SectionTitle(L("Updates"))
     } footer: {

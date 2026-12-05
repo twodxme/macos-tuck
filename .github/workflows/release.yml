@@ -76,7 +76,8 @@ jobs:
           (cd build && shasum -a 256 Tuck.zip | tee Tuck.zip.sha256)
           # Notes: this version's section of CHANGELOG.md, else GitHub's generated ones.
           version="${GITHUB_REF_NAME#v}"
-          awk -v v="$version" '$0 ~ "^## " { if (on) exit; on = ($2 == v) ; next } on' CHANGELOG.md > build/notes.md
+          # Heading "## 1.4.0", "## v1.4.0" or "## [1.4.0]", maybe with a date after.
+          awk -v v="$version" '$0 ~ "^## " { if (on) exit; h = $2; gsub(/^\[?v?|\]$/, "", h); on = (h == v); next } on' CHANGELOG.md > build/notes.md
           if [[ -s build/notes.md ]]; then notes=(--notes-file build/notes.md); else notes=(--generate-notes); fi
           gh release create "$GITHUB_REF_NAME" build/Tuck.zip build/Tuck.zip.sha256 build/Tuck.zip.sig \
             --title "Tuck $GITHUB_REF_NAME" "${notes[@]}"

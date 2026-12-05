@@ -52,8 +52,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     model.layouts = IconLayouts.load(from: .standard)
     model.saveLayout = { [weak self] name in
       guard let self, !name.isEmpty else { return }
-      self.model.layouts.layouts[name] = Set(self.status.tucked.map(\.item.key))
-      self.model.layouts.save(to: .standard)
+      // From a fresh scan with only the tucked section out, so the layout
+      // is what's tucked now, not a stale list or the always-hidden icons.
+      self.status.withPlainOpenScan { [weak self] list in
+        guard let self else { return }
+        self.model.layouts.layouts[name] = Set(list.map(\.item.key))
+        self.model.layouts.save(to: .standard)
+      }
     }
     model.deleteLayout = { [weak self] name in
       guard let self else { return }
@@ -171,8 +176,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     status.beginGuide()
     // After the bar has relaid out with the divider showing.
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-      guard let self, let button = self.status.dividerButton else { return }
-      self.guide.show(under: button)
+      guard let self else { return }
+      // No divider to point at: don't leave Tuck held open for nothing.
+      guard let button = self.status.dividerButton, self.guide.show(under: button) else {
+        self.status.endGuide()
+        return
+      }
     }
   }
 

@@ -31,9 +31,11 @@ final class Guide {
   var isShown: Bool { window != nil }
 
   /// Shows the card under `divider` (the divider's status bar button).
-  func show(under divider: NSStatusBarButton) {
+  /// False if it couldn't (no divider on screen).
+  @discardableResult
+  func show(under divider: NSStatusBarButton) -> Bool {
     close(finished: false)
-    guard let anchor = divider.window, let screen = anchor.screen ?? NSScreen.main else { return }
+    guard let anchor = divider.window, let screen = anchor.screen ?? NSScreen.main else { return false }
 
     let title = NSTextField(labelWithString: L("Tuck icons away"))
     title.font = .systemFont(ofSize: 13, weight: .semibold)
@@ -114,6 +116,7 @@ final class Guide {
         self.close(finished: true)
       }
     }
+    return true
   }
 
   /// `finished`: the person is done with it, so it's not shown again.

@@ -144,7 +144,7 @@ final class Updater: ObservableObject {
   /// True when this copy can install updates by itself (see the type's doc):
   /// it runs from a real, writable app bundle and has a way to verify one.
   static var canInstallInPlace: Bool {
-    Bundle.main.bundleURL.pathExtension == "app" && !isTranslocated
+    Bundle.main.bundleURL.pathExtension == "app" && !isTranslocated && !AppVariant.isDev
       && (!updatePublicKey.isEmpty || selfRequirement != nil)
   }
 
@@ -166,8 +166,9 @@ final class Updater: ObservableObject {
   func scheduleChecks(_ on: Bool, then found: @escaping @MainActor (Release) -> Void) {
     scheduler?.invalidate()
     scheduler = nil
-    guard on else { return }
-    let s = NSBackgroundActivityScheduler(identifier: "com.twodxme.tuck.updatecheck")
+    // Tuck Dev never updates itself (its bundle ID isn't the release's).
+    guard on, !AppVariant.isDev else { return }
+    let s = NSBackgroundActivityScheduler(identifier: AppVariant.bundleID + ".updatecheck")
     s.repeats = true
     s.interval = 24 * 3600
     s.tolerance = 6 * 3600
@@ -224,7 +225,10 @@ final class Updater: ObservableObject {
   /// Installs `release` in place and relaunches, or, when this copy can't
   /// verify a download (see the type's doc), opens it in the browser.
   func install(_ release: Release) {
-    guard Self.canInstallInPlace else {
+    if case .installing = state { return } // one at a time
+    // Decided before downloading anything: a release this copy has no way
+    // to verify (no signature, no certificate to match) is never unpacked.
+    guard Self.canInstallInPlace, release.signatureURL != nil || Self.selfRequirement != nil, !AppVariant.isDev else {
       if Self.installedWithHomebrew {
         // Homebrew installed this copy: let it do the update, so its record stays right.
         NSPasteboard.general.clearContents()
@@ -237,8 +241,10 @@ final class Updater: ObservableObject {
     }
     set(.installing(release))
     Task {
+      let dir = FileManager.default.temporaryDirectory.appendingPathComponent("tuck-update-\(UUID().uuidString)")
+      defer { try? FileManager.default.removeItem(at: dir) }
       do {
-        let app = try await downloadAndVerify(release)
+        let app = try await downloadAndVerify(release, into: dir)
         try replaceRunningApp(with: app)
         relaunch()
       } catch {
@@ -248,8 +254,7 @@ final class Updater: ObservableObject {
     }
   }
 
-  private func downloadAndVerify(_ release: Release) async throws -> URL {
-    let dir = FileManager.default.temporaryDirectory.appendingPathComponent("tuck-update-\(UUID().uuidString)")
+  private func downloadAndVerify(_ release: Release, into dir: URL) async throws -> URL {
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
     // 1. The zip, and the checksum published beside it.
