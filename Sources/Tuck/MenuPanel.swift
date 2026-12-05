@@ -265,11 +265,15 @@ final class MenuPanel {
         name.lineBreakMode = .byTruncatingTail
         let isNew = model.newIconKeys.contains(item.key)
         let badge = isNew ? label("New", size: 10, weight: .semibold, color: .controlAccentColor) : nil
-        rows.append(HoverButton(style: .plain, height: 24, inset: 6, views: [itemIcon(item), name], trailing: badge,
-                                help: "Open \(item.displayName)") { [weak self] in
+        let row = HoverButton(style: .plain, height: 24, inset: 6, views: [itemIcon(item), name], trailing: badge,
+                              help: "Open \(item.displayName)") { [weak self] in
           self?.close()
           self?.model.openTucked(item)
-        })
+        }
+        // VoiceOver: what it is, that it's new, and what pressing does.
+        row.setAccessibilityLabel(item.displayName + (isNew ? ", new" : ""))
+        row.setAccessibilityHelp("Opens its menu")
+        rows.append(row)
       }
     }
     if let item = model.suggestion {
@@ -304,12 +308,14 @@ final class MenuPanel {
       self?.model.untuck(item)
     }
     pin(untuck, width: 64)
+    untuck.setAccessibilityLabel("Untuck \(item.displayName)")
     let dismiss = HoverButton(style: .plain, height: 22, inset: 0, views: [symbol("xmark", size: 9, weight: .semibold, width: nil)],
                               centered: true, help: "Don't suggest this one again") { [weak self] in
       self?.model.dismissSuggestion(item)
     }
     dismiss.setAccessibilityLabel("Don't suggest this one again")
     pin(dismiss, width: 22)
+    text.setAccessibilityLabel("Suggestion: you often open \(item.displayName)")
     let row = NSStackView(views: [text, NSView(), untuck, dismiss])
     row.spacing = 4
     row.edgeInsets = NSEdgeInsets(top: 0, left: 2, bottom: 0, right: 0)

@@ -389,6 +389,7 @@ private struct TuckedPane: View {
             Spacer()
             Button("Forget") { model.forgetUsage() }
               .controlSize(.small)
+              .accessibilityLabel("Forget open counts")
               .help("Clear the open counts and the suggestions you turned down")
           }
           Picker("Quick open shortcut", selection: $model.s.quickOpenHotKey) {
@@ -419,6 +420,7 @@ private struct TuckedPane: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                   .foregroundStyle(.orange)
                   .help(st == .system ? "macOS uses this shortcut itself" : "Another of Tuck's shortcuts uses this combination")
+                  .accessibilityLabel(st == .system ? "Shortcut used by macOS" : "Shortcut clashes with another of Tuck's")
               }
               Picker("Shortcut", selection: Binding(
                 get: { model.s.iconShortcuts[item.key] ?? 0 },
@@ -430,9 +432,11 @@ private struct TuckedPane: View {
               .labelsHidden()
               .controlSize(.small)
               .frame(width: 112)
+              .accessibilityLabel("Shortcut for \(item.displayName)")
               .help("A shortcut that opens this icon's menu without untucking it")
               Button("Untuck") { model.untuck(item) }
                 .controlSize(.small)
+                .accessibilityLabel("Untuck \(item.displayName)")
             }
           }
         } header: {
@@ -463,6 +467,7 @@ private struct TuckedPane: View {
                 Spacer()
                 Button("Remove") { model.s.iconShortcuts[key] = nil }
                   .controlSize(.small)
+                  .accessibilityLabel("Remove shortcut ⌃⌥\(n)")
               }
             }
           } header: {
@@ -578,6 +583,7 @@ private struct UpdatesSection: View {
         if let r = updater.available, !isInstalling, updater.state != .checking {
           Button("Release Notes") { NSWorkspace.shared.open(r.pageURL) }
             .controlSize(.small)
+            .accessibilityLabel("Release notes for Tuck \(r.version)")
           Button(Updater.canInstallInPlace ? "Install and Restart"
                  : Updater.installedWithHomebrew ? "Copy brew Command" : "Download") { updater.install(r) }
             .controlSize(.small)
