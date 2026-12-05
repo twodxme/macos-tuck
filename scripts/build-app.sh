@@ -2,8 +2,19 @@
 # Build Tuck.app with only the Command Line Tools (no Xcode needed).
 #   scripts/build-app.sh            -> build/Tuck.app (ad-hoc signed)
 #   scripts/build-app.sh --zip      -> also build/Tuck.zip for a release
+#   scripts/build-app.sh --dev      -> build/Tuck Dev.app: runs next to an
+#                                      installed Tuck (own bundle ID, settings,
+#                                      menu bar items, tuck-dev:// links, orange arrow)
 set -euo pipefail
 cd "$(dirname "$0")/.."
+zip=false dev=false
+for arg in "$@"; do
+  case "$arg" in
+    --zip) zip=true ;;
+    --dev) dev=true ;;
+    *) echo "unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
 
 # One build per architecture, merged with lipo: a single multi-arch
 # `swift build` needs Xcode's build system, which the CLT lack.
@@ -20,6 +31,7 @@ lipo -create -output "$bin" \
 strip -x "$bin"   # local symbols only; nothing at runtime needs them
 
 app=build/Tuck.app
+$dev && app="build/Tuck Dev.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin" "$app/Contents/MacOS/Tuck"
@@ -33,6 +45,16 @@ fi
 if [[ -n "${BUILD_NUMBER:-}" ]]; then
   plutil -replace CFBundleVersion -string "$BUILD_NUMBER" "$app/Contents/Info.plist"
 fi
+bundle_id=com.twodxme.tuck
+if $dev; then
+  bundle_id=com.twodxme.tuck.dev
+  plist="$app/Contents/Info.plist"
+  plutil -replace CFBundleIdentifier -string "$bundle_id" "$plist"
+  plutil -replace CFBundleName -string "Tuck Dev" "$plist"
+  plutil -replace CFBundleDisplayName -string "Tuck Dev" "$plist"
+  plutil -replace CFBundleURLTypes.0.CFBundleURLName -string "$bundle_id" "$plist"
+  plutil -replace CFBundleURLTypes.0.CFBundleURLSchemes.0 -string "tuck-dev" "$plist"
+fi
 
 # Signed ad-hoc by default: enough to run locally. With SIGN_IDENTITY set
 # (CI sets it when the signing secrets exist; see scripts/make-signing-cert.sh)
@@ -42,13 +64,13 @@ fi
 # Hardened runtime either way: no code injection (DYLD_INSERT_LIBRARIES) into
 # a process that may hold Accessibility. Tuck needs no entitlements.
 identity="${SIGN_IDENTITY:--}"
-sign_args=(--force --options runtime --identifier com.twodxme.tuck --sign "$identity")
+sign_args=(--force --options runtime --identifier "$bundle_id" --sign "$identity")
 [[ -n "${SIGN_KEYCHAIN:-}" ]] && sign_args+=(--keychain "$SIGN_KEYCHAIN")
 codesign "${sign_args[@]}" "$app"
 codesign --verify --strict --verbose=2 "$app"
 codesign --display --requirements - "$app" 2>&1 | grep designated || true
 
-if [[ "${1:-}" == "--zip" ]]; then
+if $zip; then
   rm -f build/Tuck.zip
   ditto -c -k --keepParent "$app" build/Tuck.zip
   echo "built build/Tuck.zip"

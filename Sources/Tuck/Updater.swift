@@ -2,7 +2,7 @@ import AppKit
 import CryptoKit
 import os
 
-private let log = Logger(subsystem: "com.twodxme.tuck", category: "update")
+private let log = Logger(subsystem: AppVariant.bundleID, category: "update")
 
 /// A published release, as GitHub's API describes it.
 struct Release: Equatable, Sendable {

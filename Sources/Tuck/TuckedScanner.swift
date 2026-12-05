@@ -31,7 +31,7 @@ enum TuckedScanner {
   /// update left a stale entry behind: switched on in System Settings, yet
   /// not trusted. Only touches Tuck's own entry; needs no admin rights.
   static func resetTrust(then: @escaping @MainActor () -> Void) {
-    let id = Bundle.main.bundleIdentifier ?? "com.twodxme.tuck"
+    let id = AppVariant.bundleID
     DispatchQueue.global(qos: .userInitiated).async {
       let p = Process()
       p.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")

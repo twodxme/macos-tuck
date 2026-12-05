@@ -1,7 +1,7 @@
 import AppKit
 import os
 
-private let log = Logger(subsystem: "com.twodxme.tuck", category: "status")
+private let log = Logger(subsystem: AppVariant.bundleID, category: "status")
 
 /// Tuck's status items, right to left:
 ///
@@ -75,7 +75,7 @@ final class StatusController: NSObject {
   private static let layoutOKKey = "layoutOK"
   /// Bundle IDs Tuck has already checked for an icon (see `revealNewIcons`).
   private static let knownOwnersKey = "knownIconOwners"
-  private static let autosaveNames = ["TuckArrow", "TuckDivider", "TuckHiddenDivider"]
+  private static let autosaveNames = ["Arrow", "Divider", "HiddenDivider"].map { AppVariant.itemPrefix + $0 }
 
   init(settings: TuckSettings) {
     self.settings = settings
@@ -94,9 +94,9 @@ final class StatusController: NSObject {
   /// names keep wherever the user ⌘-drags them across launches.
   private static func makeItems() -> (arrow: NSStatusItem, divider: NSStatusItem) {
     let arrow = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    arrow.autosaveName = "TuckArrow"
+    arrow.autosaveName = AppVariant.itemPrefix + "Arrow"
     let divider = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    divider.autosaveName = "TuckDivider"
+    divider.autosaveName = AppVariant.itemPrefix + "Divider"
     return (arrow, divider)
   }
 
@@ -110,6 +110,7 @@ final class StatusController: NSObject {
       // already eaten, and Tuck stopped answering (tuck:// links included).
       button.sendAction(on: [.leftMouseDown, .leftMouseUp, .rightMouseUp])
       button.imagePosition = .imageLeading
+      button.contentTintColor = AppVariant.arrowTint
     }
     // Not disabled: macOS dims a disabled status button. With no action,
     // clicks on it simply do nothing.
@@ -342,7 +343,7 @@ final class StatusController: NSObject {
     if settings.alwaysHidden, hiddenDivider == nil {
       // Created after the divider, so a fresh one lands just left of it.
       let h = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-      h.autosaveName = "TuckHiddenDivider"
+      h.autosaveName = AppVariant.itemPrefix + "HiddenDivider"
       hiddenDivider = h
     } else if !settings.alwaysHidden, let h = hiddenDivider {
       NSStatusBar.system.removeStatusItem(h)

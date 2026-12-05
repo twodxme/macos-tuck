@@ -13,7 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var defaultsReload: DispatchWorkItem?
   /// A second copy, launched from another folder, asks this one to show
   /// Settings before it quits.
-  private static let showSettingsNote = Notification.Name("com.twodxme.tuck.showSettings")
+  private static let showSettingsNote = Notification.Name(AppVariant.bundleID + ".showSettings")
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     // One Tuck at a time: a second copy (say, a build folder next to the one

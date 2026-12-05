@@ -259,6 +259,8 @@ A few macOS 27 details Tuck works around: clicks on menu bar icons arrive withou
 swift build
 scripts/test.sh                 # swift-testing (Swift 6 language mode), works with only the CLT installed
 scripts/make-signing-cert.sh    # once: the release signing certificate (see below)
+scripts/build-app.sh --dev      # "Tuck Dev": runs next to an installed Tuck (own settings,
+                                # own menu bar items, tuck-dev:// links, orange arrow)
 scripts/make-icon.sh            # redraw Resources/AppIcon.icns from scripts/make-icon.swift
 scripts/make-trust-card.sh      # redraw the privacy card in docs/
 /usr/bin/log stream --level info --predicate 'subsystem == "com.twodxme.tuck"'
