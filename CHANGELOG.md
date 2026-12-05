@@ -4,6 +4,11 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- Updating no longer leaves a copy of the download in the temporary folder.
+- Layouts: one applies at a time, and Tuck tucks away again afterwards if it was tucked before.
+
 ## 1.4.0
 
 - **Updates.** Settings → General → Updates: Check Now, plus automatic checks and installs, both off by default. Tuck stays off the network unless you ask, and checks GitHub's releases page rather than its rate-limited API. Updates install in place only if signed with Tuck's update key (Ed25519), on top of the published checksum. Copies installed with Homebrew update in place too. This is the first release that later versions can install by themselves.

@@ -20,12 +20,17 @@ extension StatusController {
 
   func applyLayout(_ want: Set<String>, move: Int = 0) {
     guard canScan else { return }
-    guard move < Self.maxLayoutMoves else { log.info("layout: gave up after \(move) moves"); return }
+    if move == 0 {
+      // One at a time: two interleaved would drag icons back and forth.
+      guard layoutRun == nil else { log.info("layout: already applying one"); return }
+      layoutRun = LayoutRun(wasCollapsed: !expanded)
+    }
+    guard move < Self.maxLayoutMoves else { log.info("layout: gave up after \(move) moves"); finishLayout(); return }
     withPlainOpenScan { [weak self] _ in
-      guard let self,
-            let arrowFrame = self.arrow.button?.window?.frame,
+      guard let self else { return }
+      guard let arrowFrame = self.arrow.button?.window?.frame,
             let dividerFrame = self.divider.button?.window?.frame,
-            let top = NSScreen.screens.first?.frame.maxY else { return }
+            let top = NSScreen.screens.first?.frame.maxY else { self.finishLayout(); return }
       // Horizontal positions read the same in both coordinate systems.
       let visible = self.lastFound.filter { $0.item.frame.minX >= arrowFrame.maxX - 2 }
       let moves = IconLayouts.moves(tucked: self.tucked.map(\.item), visible: visible.map(\.item), want: want)
@@ -40,6 +45,7 @@ extension StatusController {
       }
       guard let (found, to) = step else {
         log.info("layout applied in \(move) moves")
+        self.finishLayout()
         return
       }
       let from = CGPoint(x: found.item.frame.midX, y: found.item.frame.midY)
@@ -47,5 +53,12 @@ extension StatusController {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self?.applyLayout(want, move: move + 1) }
       }
     }
+  }
+
+  /// Done (or given up): tucked away again if it was before.
+  private func finishLayout() {
+    let wasCollapsed = layoutRun?.wasCollapsed ?? false
+    layoutRun = nil
+    if wasCollapsed { collapse() }
   }
 }

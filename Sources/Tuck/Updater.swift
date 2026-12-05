@@ -267,6 +267,8 @@ final class Updater: ObservableObject {
       do {
         let app = try await downloadAndVerify(release, into: dir)
         try replaceRunningApp(with: app)
+        // Now, not in the defer: relaunching quits Tuck before that runs.
+        try? FileManager.default.removeItem(at: dir)
         relaunch()
       } catch {
         log.error("update failed: \(error.localizedDescription, privacy: .public)")
