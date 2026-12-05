@@ -573,12 +573,13 @@ private struct UpdatesSection: View {
       Toggle("Check for updates automatically", isOn: $model.s.autoCheckUpdates)
       Toggle("Install updates automatically", isOn: $model.s.autoInstallUpdates)
         .disabled(!model.s.autoCheckUpdates || !Updater.canInstallInPlace)
+        .help("Only updates signed with Tuck's update key install by themselves")
     } header: {
       SectionTitle("Updates")
     } footer: {
       Caption(Updater.canInstallInPlace
-        ? "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. Updates install only if they're signed by the same certificate as this copy."
-        : "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. This copy isn't signed with Tuck's release certificate, so it can't verify an update to install it itself. " + (Updater.installedWithHomebrew ? "Update it with Homebrew: \(Updater.brewCommand)." : "Download opens it in your browser."))
+        ? "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. An update installs only if it's signed with Tuck's update key."
+        : "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. This copy can't replace itself (it isn't running from an app in a folder it can write to). " + (Updater.installedWithHomebrew ? "Update it with Homebrew: \(Updater.brewCommand)." : "Download opens it in your browser."))
     }
   }
 

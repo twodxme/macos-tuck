@@ -52,6 +52,15 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}" BUILD_NUMBER="$(git rev-list --count HEAD)" \
             SIGN_IDENTITY="${SIGN_IDENTITY:--}" scripts/build-app.sh --zip
+      # Ed25519 signature Tuck checks before installing an update in place
+      # (scripts/update-key.swift). Required: without it, no copy could
+      # install this release by itself.
+      - name: Sign the update
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if [[ -z "$UPDATE_SIGNING_KEY" ]]; then echo "::error::UPDATE_SIGNING_KEY secret missing"; exit 1; fi
+          swift scripts/update-key.swift sign build/Tuck.zip
       # Signed proof that this zip was built here, from this commit, by this
       # workflow. Check a download with:
       #   gh attestation verify Tuck.zip -R twodxme/macos-tuck
@@ -65,7 +74,7 @@ jobs:
         run: |
           # Bare file name inside, so `shasum -a 256 -c Tuck.zip.sha256` works next to a download.
           (cd build && shasum -a 256 Tuck.zip | tee Tuck.zip.sha256)
-          gh release create "$GITHUB_REF_NAME" build/Tuck.zip build/Tuck.zip.sha256 \
+          gh release create "$GITHUB_REF_NAME" build/Tuck.zip build/Tuck.zip.sha256 build/Tuck.zip.sig \
             --title "Tuck $GITHUB_REF_NAME" --generate-notes
       # Opens a pull request on the tap bumping the cask's version and
       # checksum. Needs TAP_TOKEN: a fine-grained token with Contents and

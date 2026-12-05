@@ -163,11 +163,16 @@ Settings → General → **Updates**. Nothing here runs unless you use it.
 - **Check for updates automatically** (off by default) checks once a day. macOS schedules the check around its own work, so it costs no wakeups of Tuck's own.
 - **Install updates automatically** (off by default) installs a newer version as soon as a check finds it, then restarts Tuck.
 
-Installing in place is careful about what it runs, because an update Tuck installs itself skips macOS's [first-launch check](#opening-it-the-first-time). Tuck downloads `Tuck.zip`, checks it against the release's published SHA-256, unpacks it, checks it's Tuck at the version the release names, and then installs it only if it's **signed with the same certificate as the copy that's running**. If any check fails, nothing is replaced.
+Installing in place is careful about what it runs, because an update Tuck installs itself skips macOS's [first-launch check](#opening-it-the-first-time). Tuck downloads `Tuck.zip` and installs it only if all of these hold, replacing nothing otherwise:
 
-Tuck 1.3.0 is ad-hoc signed (see [Privacy and trust](#privacy-and-trust)), so it has no certificate to compare against and can't vouch for an update. Copies like that offer **Download** instead, which opens the new version in your browser; install it by hand and approve it as usual. Once releases are signed with Tuck's certificate, install that first signed release by hand; from then on updates can install themselves.
+1. It matches the SHA-256 published with the release.
+2. It carries a valid **Ed25519 signature made with Tuck's update key**, checked against the public key built into Tuck (the scheme Sparkle uses). The private key lives only in the release workflow's secrets, so a file swapped on GitHub, or anywhere between, fails here.
+3. It unpacks to Tuck, at the version the release names, with its code signature intact.
+4. If your copy is signed with Tuck's release certificate, the download is signed with the same one.
 
-Installed with Homebrew? Until releases are signed, update with `brew upgrade --cask tuck`; Tuck's button copies that command for you. Once releases are signed, Tuck updates itself in place there too, and the cask will be marked as updating itself so `brew upgrade` leaves it to Tuck.
+Updating in place starts with the version after 1.3.0: copies from before have no updater, so install that one by hand (or with Homebrew). From then on Tuck can update itself.
+
+Installed with Homebrew? Tuck updates itself in place there too. `brew upgrade` still works as well; if Tuck already updated itself, it just installs the same version again.
 
 ## Settings
 
@@ -270,11 +275,12 @@ The log shows every state change (`mode open`, `mode collapsed`, `mode all`) and
 
 Push a `v*` tag and GitHub Actions tests, builds, signs, and publishes a release with `Tuck.zip` and its SHA-256, then opens a pull request on the [tap's cask](https://github.com/twodxme/homebrew-tap/blob/main/Casks/tuck.rb) with the new version and checksum.
 
-Repository secrets the release uses (each optional; the step is skipped without it):
+Repository secrets the release uses:
 
 | Secret | What for |
 |---|---|
 | `SIGNING_CERT_P12`, `SIGNING_CERT_PASSWORD` | Tuck's self-signed certificate, from `scripts/make-signing-cert.sh` (run once, keep the .p12 offline). Same signature every release, so Accessibility permission survives updates. Without it, builds are ad-hoc signed. |
+| `UPDATE_SIGNING_KEY` | **Required.** Tuck's Ed25519 update key, from `swift scripts/update-key.swift generate`; its public half is `Updater.updatePublicKey`. Each release zip is signed with it, and Tuck installs an update in place only if the signature checks out. Keep a copy offline: a new key means installed copies stop accepting updates until people install one by hand. |
 | `TAP_TOKEN` | A fine-grained token with Contents and Pull requests write access to `twodxme/homebrew-tap` only, for the cask pull request. Without it, bump the cask by hand. |
 
 Actions are pinned by commit SHA; Dependabot proposes updates monthly.

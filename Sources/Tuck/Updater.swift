@@ -10,7 +10,18 @@ struct Release: Equatable, Sendable {
   var pageURL: URL
   var zipURL: URL
   var checksumURL: URL?
+  /// Tuck.zip.sig: the zip's Ed25519 signature (see scripts/update-key.swift).
+  var signatureURL: URL? = nil
   var notes: String
+}
+
+/// Checks a release zip's Ed25519 signature (base64, as Tuck.zip.sig holds
+/// it) against a public key (base64, raw 32 bytes).
+func verifyUpdateSignature(_ data: Data, signature: String, publicKey: String) -> Bool {
+  guard let sig = Data(base64Encoded: signature.trimmingCharacters(in: .whitespacesAndNewlines)),
+        let raw = Data(base64Encoded: publicKey),
+        let key = try? Curve25519.Signing.PublicKey(rawRepresentation: raw) else { return false }
+  return key.isValidSignature(sig, for: data)
 }
 
 /// Is `candidate` a later version than `current`? Numeric, part by part
@@ -54,7 +65,7 @@ func parseRelease(_ data: Data) -> Release? {
   guard let zip = asset("Tuck.zip") else { return nil }
   let version = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
   return Release(version: version, pageURL: page, zipURL: zip, checksumURL: asset("Tuck.zip.sha256"),
-                 notes: json["body"] as? String ?? "")
+                 signatureURL: asset("Tuck.zip.sig"), notes: json["body"] as? String ?? "")
 }
 
 /// The hex digest in a `shasum -a 256` line ("<hex>  Tuck.zip").
@@ -68,12 +79,14 @@ func checksum(fromShasumLine text: String) -> String? {
 /// touches the network unless someone clicks Check for Updates or turns
 /// on automatic checks.
 ///
-/// Installing in place is allowed only when the running Tuck is signed
-/// with a certificate and the download is signed with the same one, so a
-/// tampered release can't install itself. An ad-hoc signed Tuck (the
-/// default until the release certificate is set up) has nothing stable to
-/// compare against; it opens the download in the browser instead, where
-/// macOS's usual first-launch check applies.
+/// An update installed in place skips macOS's first-launch check, so it
+/// must prove it comes from Tuck's releases: the zip carries an Ed25519
+/// signature made with Tuck's update key, checked against the public key
+/// built into this copy (as Sparkle does). If this copy is also signed with
+/// a certificate, the download must be signed with the same one. A release
+/// without a signature installs only on the certificate check; a copy that
+/// can do neither opens the download in the browser, where macOS's usual
+/// first-launch check applies.
 @MainActor
 final class Updater: ObservableObject {
   enum State: Equatable {
@@ -96,6 +109,9 @@ final class Updater: ObservableObject {
     }
   }
   var onChange: () -> Void = {}
+
+  /// The public half of Tuck's update key (scripts/update-key.swift).
+  static let updatePublicKey = "zzutOSN8/kW6CwnWafGMEXuWu0WJi+m+w9mAbWSgRd0="
 
   static let latestURL = URL(string: "https://api.github.com/repos/twodxme/macos-tuck/releases/latest")!
   static let currentVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
@@ -128,9 +144,11 @@ final class Updater: ObservableObject {
     return req
   }()
 
-  /// True when this copy can install updates by itself (see the type's doc).
+  /// True when this copy can install updates by itself (see the type's doc):
+  /// it runs from a real, writable app bundle and has a way to verify one.
   static var canInstallInPlace: Bool {
-    selfRequirement != nil && Bundle.main.bundleURL.pathExtension == "app" && !isTranslocated
+    Bundle.main.bundleURL.pathExtension == "app" && !isTranslocated
+      && (!updatePublicKey.isEmpty || selfRequirement != nil)
   }
 
   /// Installed by Homebrew's cask (it keeps a record in its Caskroom).
@@ -244,14 +262,26 @@ final class Updater: ObservableObject {
     let (tmp, _) = try await session.download(from: release.zipURL)
     let zip = dir.appendingPathComponent("Tuck.zip")
     try FileManager.default.moveItem(at: tmp, to: zip)
-    let digest = SHA256.hash(data: try Data(contentsOf: zip)).map { String(format: "%02x", $0) }.joined()
+    let zipData = try Data(contentsOf: zip)
+    let digest = SHA256.hash(data: zipData).map { String(format: "%02x", $0) }.joined()
     guard digest == expected else { throw UpdateError("The download doesn't match its checksum.") }
 
-    // 2. Unpacked with the same tool that packed it.
+    // 2. Signed with Tuck's update key, when the release carries a signature.
+    var signed = false
+    if let sigURL = release.signatureURL {
+      let (sigData, _) = try await session.data(from: sigURL)
+      guard verifyUpdateSignature(zipData, signature: String(decoding: sigData, as: UTF8.self),
+                                  publicKey: Self.updatePublicKey) else {
+        throw UpdateError("The download isn't signed with Tuck's update key.")
+      }
+      signed = true
+    }
+
+    // 3. Unpacked with the same tool that packed it.
     try await run("/usr/bin/ditto", ["-x", "-k", zip.path, dir.path])
     let app = dir.appendingPathComponent("Tuck.app")
 
-    // 3. Really Tuck, really that version.
+    // 4. Really Tuck, really that version.
     let info = Bundle(url: app)?.infoDictionary
     guard info?["CFBundleIdentifier"] as? String == Bundle.main.bundleIdentifier else {
       throw UpdateError("The download isn't Tuck.")
@@ -260,15 +290,20 @@ final class Updater: ObservableObject {
       throw UpdateError("The download's version doesn't match the release.")
     }
 
-    // 4. Intact, and signed with the same certificate as this copy.
-    guard let requirement = Self.selfRequirement else { throw UpdateError("This copy can't verify updates.") }
+    // 5. Its code signature intact, and, if this copy is signed with a
+    //    certificate, signed with the same one.
     var code: SecStaticCode?
     guard SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code else {
       throw UpdateError("The download's signature is unreadable.")
     }
     let flags = SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures | kSecCSCheckNestedCode)
-    guard SecStaticCodeCheckValidity(code, flags, requirement) == errSecSuccess else {
-      throw UpdateError("The download isn't signed by Tuck's certificate.")
+    guard SecStaticCodeCheckValidity(code, flags, Self.selfRequirement) == errSecSuccess else {
+      throw UpdateError(Self.selfRequirement == nil ? "The download's code signature is broken."
+                                                    : "The download isn't signed by Tuck's certificate.")
+    }
+    // Neither the update key nor a certificate vouched for it: don't install.
+    guard signed || Self.selfRequirement != nil else {
+      throw UpdateError("This release isn't signed, so Tuck can't verify it. Download it instead.")
     }
     return app
   }

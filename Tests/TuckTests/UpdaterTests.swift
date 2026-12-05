@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Testing
 @testable import Tuck
@@ -30,6 +31,33 @@ import Testing
     #expect(r.zipURL.lastPathComponent == "Tuck.zip")
     #expect(r.checksumURL?.lastPathComponent == "Tuck.zip.sha256")
     #expect(r.pageURL.absoluteString.hasSuffix("/v1.3.0"))
+  }
+
+  @Test func readsTheSignatureAsset() throws {
+    let json = Self.latest.replacingOccurrences(of: #"{"name": "Tuck.zip.sha256""#, with:
+      #"{"name": "Tuck.zip.sig", "browser_download_url": "https://example.com/Tuck.zip.sig"}, {"name": "Tuck.zip.sha256""#)
+    let r = try #require(parseRelease(Data(json.utf8)))
+    #expect(r.signatureURL?.lastPathComponent == "Tuck.zip.sig")
+    #expect(parseRelease(Data(Self.latest.utf8))?.signatureURL == nil)
+  }
+
+  @Test func updateSignatures() throws {
+    let key = Curve25519.Signing.PrivateKey()
+    let pub = key.publicKey.rawRepresentation.base64EncodedString()
+    let zip = Data("pretend this is Tuck.zip".utf8)
+    let sig = try key.signature(for: zip).base64EncodedString() + "\n" // as the .sig file holds it
+    #expect(verifyUpdateSignature(zip, signature: sig, publicKey: pub))
+    // Tampered zip, someone else's key, or junk: refused.
+    #expect(!verifyUpdateSignature(Data("tampered".utf8), signature: sig, publicKey: pub))
+    let other = Curve25519.Signing.PrivateKey().publicKey.rawRepresentation.base64EncodedString()
+    #expect(!verifyUpdateSignature(zip, signature: sig, publicKey: other))
+    #expect(!verifyUpdateSignature(zip, signature: "not base64!", publicKey: pub))
+  }
+
+  @MainActor @Test func theBuiltInKeyIsUsable() {
+    let raw = Data(base64Encoded: Updater.updatePublicKey)
+    #expect(raw?.count == 32)
+    #expect((try? Curve25519.Signing.PublicKey(rawRepresentation: raw ?? Data())) != nil)
   }
 
   @Test func refusesAReleaseWithoutTheZip() {
