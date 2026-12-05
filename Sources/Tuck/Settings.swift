@@ -7,11 +7,11 @@ enum IconStyle: String, CaseIterable, Identifiable {
 
   var label: String {
     switch self {
-    case .chevron: return "Chevron"
-    case .arrow: return "Arrow"
-    case .triangle: return "Triangle"
-    case .double: return "Double chevron"
-    case .dots: return "Dots"
+    case .chevron: return L("Chevron")
+    case .arrow: return L("Arrow")
+    case .triangle: return L("Triangle")
+    case .double: return L("Double chevron")
+    case .dots: return L("Dots")
     }
   }
 
@@ -33,7 +33,7 @@ enum IconStyle: String, CaseIterable, Identifiable {
 enum OpenOn: String, CaseIterable, Identifiable {
   case click, hover
   var id: String { rawValue }
-  var label: String { self == .click ? "Click" : "Hover" }
+  var label: String { self == .click ? L("Click") : L("Hover") }
 }
 
 /// Global shortcut presets. A free-form recorder would need a lot of UI for
@@ -44,7 +44,7 @@ enum HotKeyPreset: String, CaseIterable, Identifiable {
 
   var label: String {
     switch self {
-    case .none: return "None"
+    case .none: return L("None")
     case .optCmdBackslash: return "⌥⌘\\"
     case .ctrlOptCmdT: return "⌃⌥⌘T"
     case .shiftCmdBackslash: return "⇧⌘\\"
@@ -78,9 +78,9 @@ enum IconSpacing: String, CaseIterable, Identifiable {
   var id: String { rawValue }
   var label: String {
     switch self {
-    case .system: return "macOS default"
-    case .compact: return "Compact"
-    case .tight: return "Tight"
+    case .system: return L("macOS default")
+    case .compact: return L("Compact")
+    case .tight: return L("Tight")
     }
   }
   /// (spacing, selection padding), or nil to remove the override.
@@ -316,20 +316,21 @@ struct TuckSettings: Equatable {
 
   /// What the main shortcut is called in Settings and the menu.
   var hotKeyLabel: String? {
-    if customHotKey != nil { return "Custom" }
+    if customHotKey != nil { return L("Custom") }
     return hotKey == .none ? nil : hotKey.label
   }
 
   func tooltip(open: Bool) -> String {
-    let first = open ? "Tuck icons away" : "Show tucked icons"
+    let first = open ? L("Tuck icons away") : L("Show tucked icons")
     let second: String
     switch (openOn, autoHide) {
-    case (.hover, _): second = "Opens while the pointer is over it"
-    case (.click, true): second = "Tucks itself away after \(autoHideSeconds) second\(autoHideSeconds == 1 ? "" : "s")"
-    case (.click, false): second = "Stays open until you close it"
+    case (.hover, _): second = L("Opens while the pointer is over it")
+    case (.click, true): second = autoHideSeconds == 1 ? L("Tucks itself away after 1 second")
+                                                       : L("Tucks itself away after %d seconds", autoHideSeconds)
+    case (.click, false): second = L("Stays open until you close it")
     }
-    let third = alwaysHidden ? "⌥-click to show hidden icons too\n" : ""
-    return "\(first)\n\(second)\n\(third)Right-click for settings"
+    let third = alwaysHidden ? L("⌥-click to show hidden icons too") + "\n" : ""
+    return "\(first)\n\(second)\n\(third)" + L("Right-click for settings")
   }
 }
 
@@ -399,9 +400,10 @@ struct BarItem: Equatable, Sendable {
   var displayName: String {
     let l = label.trimmingCharacters(in: .whitespacesAndNewlines)
     let short = l.count > 40 ? String(l.prefix(39)) + "…" : l
-    let appName = ["MenuBarAgent", "SystemUIServer", "ControlCenter", "Control Center"].contains(app) ? "System item" : app
+    let isSystem = ["MenuBarAgent", "SystemUIServer", "ControlCenter", "Control Center"].contains(app)
+    let appName = isSystem ? L("System item") : app
     if short.isEmpty || short == app { return appName }
-    return appName == "System item" ? short : "\(appName): \(short)"
+    return isSystem ? short : "\(appName): \(short)"
   }
 }
 

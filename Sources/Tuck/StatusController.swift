@@ -119,8 +119,8 @@ final class StatusController: NSObject {
     }
     // Not disabled: macOS dims a disabled status button. With no action,
     // clicks on it simply do nothing.
-    divider.button?.toolTip = "Tuck divider: ⌘-drag icons to its left to tuck them"
-    divider.button?.setAccessibilityLabel("Tuck divider")
+    divider.button?.toolTip = L("Tuck divider: ⌘-drag icons to its left to tuck them")
+    divider.button?.setAccessibilityLabel(L("Tuck divider"))
     watchArrowScreen()
   }
 
@@ -371,8 +371,8 @@ final class StatusController: NSObject {
       if mode == .all { mode = .open }
     }
     if let h = hiddenDivider {
-      h.button?.toolTip = "Tuck hidden divider: icons left of it stay hidden until you ⌥-click the arrow"
-      h.button?.setAccessibilityLabel("Tuck always-hidden divider")
+      h.button?.toolTip = L("Tuck hidden divider: icons left of it stay hidden until you ⌥-click the arrow")
+      h.button?.setAccessibilityLabel(L("Tuck always-hidden divider"))
     }
   }
 
@@ -390,16 +390,16 @@ final class StatusController: NSObject {
     if let button = arrow.button {
       button.image = arrowImage(open: expanded)
       button.toolTip = misplaced
-        ? "Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away."
+        ? L("Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away.")
         : (settings.showTooltip ? settings.tooltip(open: expanded) : nil)
-      button.setAccessibilityLabel(expanded ? "Tuck icons away" : "Show tucked icons")
+      button.setAccessibilityLabel(expanded ? L("Tuck icons away") : L("Show tucked icons"))
       let count = tucked.count
       if !expanded, settings.trackTucked, settings.showCount, count > 0 {
         button.attributedTitle = NSAttributedString(string: "\(count)", attributes: [
           .font: Self.countFont,
           .baselineOffset: 1,
         ])
-        button.setAccessibilityValue("\(count) tucked")
+        button.setAccessibilityValue(L("%d tucked", count))
       } else {
         button.title = ""
         button.setAccessibilityValue(nil)
@@ -424,7 +424,7 @@ final class StatusController: NSObject {
   private func arrowImage(open: Bool) -> NSImage? {
     let name = settings.iconStyle.symbol(open: open)
     if let cached = imageCache[name] { return cached }
-    let image = NSImage(systemSymbolName: name, accessibilityDescription: open ? "Tuck icons away" : "Show tucked icons")
+    let image = NSImage(systemSymbolName: name, accessibilityDescription: open ? L("Tuck icons away") : L("Show tucked icons"))
     image?.isTemplate = true
     imageCache[name] = image
     return image

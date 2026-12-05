@@ -35,14 +35,14 @@ final class Guide {
     close(finished: false)
     guard let anchor = divider.window, let screen = anchor.screen ?? NSScreen.main else { return }
 
-    let title = NSTextField(labelWithString: "Tuck icons away")
+    let title = NSTextField(labelWithString: L("Tuck icons away"))
     title.font = .systemFont(ofSize: 13, weight: .semibold)
     let body = NSTextField(wrappingLabelWithString:
-      "Hold ⌘ and drag menu bar icons to the left of this line. Click the arrow to show or hide them.")
+      L("Hold ⌘ and drag menu bar icons to the left of this line. Click the arrow to show or hide them."))
     body.font = .systemFont(ofSize: 12)
     body.textColor = .secondaryLabelColor
     body.preferredMaxLayoutWidth = 236
-    let button = FirstClickButton(title: "Got it", target: nil, action: nil)
+    let button = FirstClickButton(title: L("Got it"), target: nil, action: nil)
     button.bezelStyle = .rounded
     button.keyEquivalent = "\r"
     let close = ClosureTarget { [weak self] in self?.close(finished: true) }
@@ -95,13 +95,13 @@ final class Guide {
     w.contentView = content
     content.addSubview(card)
     card.frame = NSRect(x: 0, y: 0, width: size.width, height: size.height)
-    w.setAccessibilityLabel("Tuck guide")
+    w.setAccessibilityLabel(L("Tuck guide"))
     w.orderFrontRegardless()
     window = w
 
     pulse(divider)
     NSAccessibility.post(element: w, notification: .announcementRequested, userInfo: [
-      .announcement: "Tuck: hold Command and drag menu bar icons to the left of Tuck's divider to tuck them away.",
+      .announcement: L("Tuck: hold Command and drag menu bar icons to the left of Tuck's divider to tuck them away."),
       .priority: NSAccessibilityPriorityLevel.high.rawValue,
     ])
 

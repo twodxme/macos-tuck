@@ -45,7 +45,7 @@ final class SettingsModel: ObservableObject {
       if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
       loginError = nil
     } catch {
-      loginError = "Couldn't change it: \(error.localizedDescription). Move Tuck to /Applications and try again."
+      loginError = L("Couldn't change it: %@. Move Tuck to /Applications and try again.", error.localizedDescription)
     }
     launchAtLogin = SMAppService.mainApp.status == .enabled
   }
@@ -99,11 +99,11 @@ enum SettingsPane: String, CaseIterable, Identifiable {
 
   var title: String {
     switch self {
-    case .general: return "General"
-    case .hiding: return "Hiding"
-    case .tucked: return "Tucked Icons"
-    case .appearance: return "Appearance"
-    case .about: return "About"
+    case .general: return L("General")
+    case .hiding: return L("Hiding")
+    case .tucked: return L("Tucked Icons")
+    case .appearance: return L("Appearance")
+    case .about: return L("About")
     }
   }
 
@@ -156,8 +156,8 @@ private struct Sidebar: View {
       HStack(spacing: 10) {
         TuckLogo(size: 30)
         VStack(alignment: .leading, spacing: 1) {
-          Text("Tuck").font(.system(size: 14, weight: .semibold))
-          Text("Version \(appVersion)").font(.system(size: 11)).foregroundStyle(.secondary)
+          Text(L("Tuck")).font(.system(size: 14, weight: .semibold))
+          Text(L("Version %@", appVersion)).font(.system(size: 11)).foregroundStyle(.secondary)
         }
       }
       .padding(.horizontal, 10)
@@ -216,42 +216,42 @@ private struct GeneralPane: View {
   var body: some View {
     Form {
       Section {
-        Picker("Open on", selection: $model.s.openOn) {
+        Picker(L("Open on"), selection: $model.s.openOn) {
           ForEach(OpenOn.allCases) { Text($0.label).tag($0) }
         }
         .pickerStyle(.segmented)
         .frame(maxWidth: 260, alignment: .trailing)
-        Picker("Shortcut", selection: $model.s.hotKey) {
+        Picker(L("Shortcut"), selection: $model.s.hotKey) {
           ForEach(HotKeyPreset.allCases) { Text($0.label).tag($0) }
         }
         .disabled(model.s.customHotKey != nil)
         if model.s.customHotKey != nil {
           HStack {
-            Text("Using the custom shortcut set with defaults write (customHotKey).")
+            Text(L("Using the custom shortcut set with defaults write (customHotKey)."))
               .font(.caption).foregroundStyle(.secondary)
             Spacer()
-            Button("Use a Preset") { model.useHotKeyPresets() }
+            Button(L("Use a Preset")) { model.useHotKeyPresets() }
               .controlSize(.small)
           }
         }
         if model.hotKeyStatus == .system {
-          Text("macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another.")
+          Text(L("macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another."))
             .font(.caption).foregroundStyle(.red)
         } else if model.hotKeyStatus == .taken {
-          Text("Another of Tuck's shortcuts uses this combination. Pick another.")
+          Text(L("Another of Tuck's shortcuts uses this combination. Pick another."))
             .font(.caption).foregroundStyle(.red)
         }
       } header: {
-        SectionTitle("Opening")
+        SectionTitle(L("Opening"))
       } footer: {
-        Caption("Tap the shortcut to show or hide. Hold it to peek: icons tuck away again when you let go.")
+        Caption(L("Tap the shortcut to show or hide. Hold it to peek: icons tuck away again when you let go."))
       }
 
       UpdatesSection(model: model, updater: model.updater)
 
       Section {
-        Toggle("Start open", isOn: $model.s.startOpen)
-        Toggle("Launch at login", isOn: Binding(
+        Toggle(L("Start open"), isOn: $model.s.startOpen)
+        Toggle(L("Launch at login"), isOn: Binding(
           get: { model.launchAtLogin },
           set: { model.setLaunchAtLogin($0) }
         ))
@@ -259,7 +259,7 @@ private struct GeneralPane: View {
           Text(err).font(.caption).foregroundStyle(.red)
         }
       } header: {
-        SectionTitle("Startup")
+        SectionTitle(L("Startup"))
       }
     }
   }
@@ -276,62 +276,62 @@ private struct HidingPane: View {
           .frame(maxWidth: .infinity)
           .padding(.vertical, 4)
       } header: {
-        SectionTitle("How it works")
+        SectionTitle(L("How it works"))
       } footer: {
         HStack {
-          Caption("Hold ⌘ and drag a menu bar icon left of Tuck's divider ( | ) to tuck it, right of the arrow to bring it back.")
+          Caption(L("Hold ⌘ and drag a menu bar icon left of Tuck's divider ( | ) to tuck it, right of the arrow to bring it back."))
           Spacer()
-          Button("Show Me") { model.showGuide() }
+          Button(L("Show Me")) { model.showGuide() }
             .controlSize(.small)
-            .help("Point out the divider in the menu bar")
+            .help(L("Point out the divider in the menu bar"))
         }
       }
 
       Section {
-        Toggle("Tuck away automatically", isOn: $model.s.autoHide)
+        Toggle(L("Tuck away automatically"), isOn: $model.s.autoHide)
           .disabled(hover)
         if model.s.autoHide && !hover {
           Stepper(value: $model.s.autoHideSeconds, in: TuckSettings.secondsRange) {
             HStack {
-              Text("After")
+              Text(L("After"))
               Spacer()
-              Text("\(model.s.autoHideSeconds) second\(model.s.autoHideSeconds == 1 ? "" : "s")")
+              Text(model.s.autoHideSeconds == 1 ? L("1 second") : L("%d seconds", model.s.autoHideSeconds))
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
             }
           }
         }
-        Toggle("Tuck away when I switch apps", isOn: $model.s.collapseOnAppSwitch)
+        Toggle(L("Tuck away when I switch apps"), isOn: $model.s.collapseOnAppSwitch)
           .disabled(hover)
-        Toggle("Open while ⌘-dragging menu bar icons", isOn: $model.s.openWhileDragging)
-        Toggle("Stay open on displays without a notch", isOn: $model.s.keepOpenWithoutNotch)
+        Toggle(L("Open while ⌘-dragging menu bar icons"), isOn: $model.s.openWhileDragging)
+        Toggle(L("Stay open on displays without a notch"), isOn: $model.s.keepOpenWithoutNotch)
       } header: {
-        SectionTitle("Tucking away")
+        SectionTitle(L("Tucking away"))
       } footer: {
         Caption(hover
-                ? "In hover mode Tuck closes once the pointer leaves the menu bar."
-                : "Tuck never closes under the pointer or while a menu is open.")
+                ? L("In hover mode Tuck closes once the pointer leaves the menu bar.")
+                : L("Tuck never closes under the pointer or while a menu is open."))
       }
 
       Section {
-        Toggle("Add an always-hidden section", isOn: $model.s.alwaysHidden)
+        Toggle(L("Add an always-hidden section"), isOn: $model.s.alwaysHidden)
       } header: {
-        SectionTitle("Always hidden")
+        SectionTitle(L("Always hidden"))
       } footer: {
-        Caption("Icons left of the dashed divider stay hidden even when Tuck is open. ⌥-click the arrow to show them.")
+        Caption(L("Icons left of the dashed divider stay hidden even when Tuck is open. ⌥-click the arrow to show them."))
       }
 
       Section {
         HStack {
-          Text(model.misplaced ? "The divider is right of the arrow" : "Arrow and divider")
+          Text(model.misplaced ? L("The divider is right of the arrow") : L("Arrow and divider"))
             .foregroundStyle(model.misplaced ? Color.orange : Color.primary)
           Spacer()
-          Button("Reset Layout") { model.resetLayout() }
+          Button(L("Reset Layout")) { model.resetLayout() }
         }
       } header: {
-        SectionTitle("Layout")
+        SectionTitle(L("Layout"))
       } footer: {
-        Caption("Puts Tuck's arrow and divider back in order, divider on the left. Your other icons stay where they are.")
+        Caption(L("Puts Tuck's arrow and divider back in order, divider on the left. Your other icons stay where they are."))
       }
     }
   }
@@ -343,16 +343,16 @@ private struct TuckedPane: View {
   var body: some View {
     Form {
       Section {
-        Toggle("Count and list tucked icons", isOn: $model.s.trackTucked)
+        Toggle(L("Count and list tucked icons"), isOn: $model.s.trackTucked)
         if model.s.trackTucked {
           HStack(spacing: 8) {
             Circle()
               .fill(model.trusted ? Color.green : Color.orange)
               .frame(width: 8, height: 8)
-            Text(model.trusted ? "Accessibility allowed" : "Needs Accessibility permission")
+            Text(model.trusted ? L("Accessibility allowed") : L("Needs Accessibility permission"))
             Spacer()
             if !model.trusted {
-              Button("Open Settings…") {
+              Button(L("Open Settings…")) {
                 TuckedScanner.requestTrust()
                 SettingsModel.openSystemSettings("com.apple.preference.security?Privacy_Accessibility")
               }
@@ -362,53 +362,53 @@ private struct TuckedPane: View {
           .accessibilityElement(children: .combine)
           if !model.trusted {
             HStack {
-              Text("Already switched on, but still not working?")
+              Text(L("Already switched on, but still not working?"))
                 .font(.caption).foregroundStyle(.secondary)
               Spacer()
-              Button(model.repairing ? "Repairing…" : "Repair Permission") { model.repairTrust() }
+              Button(model.repairing ? L("Repairing…") : L("Repair Permission")) { model.repairTrust() }
                 .controlSize(.small)
                 .disabled(model.repairing)
-                .help("Removes Tuck's old Accessibility entry, left behind by an update, and asks again")
+                .help(L("Removes Tuck's old Accessibility entry, left behind by an update, and asks again"))
             }
           }
         }
       } header: {
-        SectionTitle("Tracking")
+        SectionTitle(L("Tracking"))
       } footer: {
-        Caption("Accessibility lets Tuck see which icons are tucked and move them for you. Nothing leaves your Mac.")
+        Caption(L("Accessibility lets Tuck see which icons are tucked and move them for you. Nothing leaves your Mac."))
       }
 
       if model.s.trackTucked && model.trusted {
         Section {
-          Toggle("Show count on the arrow", isOn: $model.s.showCount)
-          Toggle("Show new icons when apps add them", isOn: $model.s.revealNewIcons)
-            .help("macOS puts a new app's icon behind the divider; Tuck peeks so you see it")
-          Toggle("Warn about icons hidden behind the notch", isOn: $model.s.warnAboutNotch)
+          Toggle(L("Show count on the arrow"), isOn: $model.s.showCount)
+          Toggle(L("Show new icons when apps add them"), isOn: $model.s.revealNewIcons)
+            .help(L("macOS puts a new app's icon behind the divider; Tuck peeks so you see it"))
+          Toggle(L("Warn about icons hidden behind the notch"), isOn: $model.s.warnAboutNotch)
           HStack {
-            Toggle("Suggest untucking icons I open often", isOn: $model.s.suggestUntuck)
+            Toggle(L("Suggest untucking icons I open often"), isOn: $model.s.suggestUntuck)
             Spacer()
-            Button("Forget") { model.forgetUsage() }
+            Button(L("Forget")) { model.forgetUsage() }
               .controlSize(.small)
-              .accessibilityLabel("Forget open counts")
-              .help("Clear the open counts and the suggestions you turned down")
+              .accessibilityLabel(L("Forget open counts"))
+              .help(L("Clear the open counts and the suggestions you turned down"))
           }
-          Picker("Quick open shortcut", selection: $model.s.quickOpenHotKey) {
+          Picker(L("Quick open shortcut"), selection: $model.s.quickOpenHotKey) {
             ForEach(HotKeyPreset.allCases) { Text($0.label).tag($0) }
           }
           if model.s.quickOpenHotKey != .none && model.s.effectiveQuickOpenHotKey == .none {
-            Text("Same as the main shortcut, so it's off.").font(.caption).foregroundStyle(.red)
+            Text(L("Same as the main shortcut, so it's off.")).font(.caption).foregroundStyle(.red)
           } else if model.quickOpenStatus == .system {
-            Text("macOS uses this shortcut itself, so it won't reach Tuck.").font(.caption).foregroundStyle(.red)
+            Text(L("macOS uses this shortcut itself, so it won't reach Tuck.")).font(.caption).foregroundStyle(.red)
           } else if model.quickOpenStatus == .taken {
-            Text("Another of Tuck's shortcuts uses this combination.").font(.caption).foregroundStyle(.red)
+            Text(L("Another of Tuck's shortcuts uses this combination.")).font(.caption).foregroundStyle(.red)
           }
         } header: {
-          SectionTitle("Options")
+          SectionTitle(L("Options"))
         }
 
         Section {
           if model.tucked.isEmpty {
-            Text("Nothing tucked, or Tuck hasn't looked yet.")
+            Text(L("Nothing tucked, or Tuck hasn't looked yet."))
               .foregroundStyle(.secondary)
           }
           ForEach(Array(model.tucked.enumerated()), id: \.offset) { _, item in
@@ -419,29 +419,29 @@ private struct TuckedPane: View {
               if let st = model.iconShortcutStatus[item.key], st == .taken || st == .system {
                 Image(systemName: "exclamationmark.triangle.fill")
                   .foregroundStyle(.orange)
-                  .help(st == .system ? "macOS uses this shortcut itself" : "Another of Tuck's shortcuts uses this combination")
-                  .accessibilityLabel(st == .system ? "Shortcut used by macOS" : "Shortcut clashes with another of Tuck's")
+                  .help(st == .system ? L("macOS uses this shortcut itself") : L("Another of Tuck's shortcuts uses this combination"))
+                  .accessibilityLabel(st == .system ? L("Shortcut used by macOS") : L("Shortcut clashes with another of Tuck's"))
               }
-              Picker("Shortcut", selection: Binding(
+              Picker(L("Shortcut"), selection: Binding(
                 get: { model.s.iconShortcuts[item.key] ?? 0 },
                 set: { model.setShortcut($0 == 0 ? nil : $0, for: item) }
               )) {
-                Text("No shortcut").tag(0)
+                Text(L("No shortcut")).tag(0)
                 ForEach(Array(TuckSettings.iconSlots), id: \.self) { n in Text("⌃⌥\(n)").tag(n) }
               }
               .labelsHidden()
               .controlSize(.small)
               .frame(width: 112)
-              .accessibilityLabel("Shortcut for \(item.displayName)")
-              .help("A shortcut that opens this icon's menu without untucking it")
-              Button("Untuck") { model.untuck(item) }
+              .accessibilityLabel(L("Shortcut for %@", item.displayName))
+              .help(L("A shortcut that opens this icon's menu without untucking it"))
+              Button(L("Untuck")) { model.untuck(item) }
                 .controlSize(.small)
-                .accessibilityLabel("Untuck \(item.displayName)")
+                .accessibilityLabel(L("Untuck %@", item.displayName))
             }
           }
         } header: {
           HStack {
-            SectionTitle("Tucked now")
+            SectionTitle(L("Tucked now"))
             Spacer()
             Button {
               model.refreshTucked()
@@ -449,8 +449,8 @@ private struct TuckedPane: View {
               Image(systemName: "arrow.clockwise")
             }
             .buttonStyle(.borderless)
-            .help("Refresh the list")
-            .accessibilityLabel("Refresh the list")
+            .help(L("Refresh the list"))
+            .accessibilityLabel(L("Refresh the list"))
           }
         }
 
@@ -462,18 +462,18 @@ private struct TuckedPane: View {
                 Text(model.tucked.first { $0.key == key }?.displayName ?? displayName(forKey: key))
                   .lineLimit(1).truncationMode(.tail)
                 if !model.tucked.contains(where: { $0.key == key }) {
-                  Text("not tucked now").font(.caption).foregroundStyle(.secondary)
+                  Text(L("not tucked now")).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Remove") { model.s.iconShortcuts[key] = nil }
+                Button(L("Remove")) { model.s.iconShortcuts[key] = nil }
                   .controlSize(.small)
-                  .accessibilityLabel("Remove shortcut ⌃⌥\(n)")
+                  .accessibilityLabel(L("Remove shortcut %@", "⌃⌥\(n)"))
               }
             }
           } header: {
-            SectionTitle("Icon shortcuts")
+            SectionTitle(L("Icon shortcuts"))
           } footer: {
-            Caption("Each opens its icon's menu, tucked or not. Set them in the list above.")
+            Caption(L("Each opens its icon's menu, tucked or not. Set them in the list above."))
           }
         }
       }
@@ -495,27 +495,27 @@ private struct AppearancePane: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 2)
       } header: {
-        SectionTitle("Arrow")
+        SectionTitle(L("Arrow"))
       }
 
       Section {
-        Toggle("Show divider while open", isOn: $model.s.showDivider)
-        Toggle("Show tooltip on the arrow", isOn: $model.s.showTooltip)
+        Toggle(L("Show divider while open"), isOn: $model.s.showDivider)
+        Toggle(L("Show tooltip on the arrow"), isOn: $model.s.showTooltip)
       } header: {
-        SectionTitle("Menu bar")
+        SectionTitle(L("Menu bar"))
       }
 
       Section {
-        Picker("Icon spacing", selection: $model.s.spacing) {
+        Picker(L("Icon spacing"), selection: $model.s.spacing) {
           ForEach(IconSpacing.allCases) { Text($0.label).tag($0) }
         }
         .pickerStyle(.segmented)
         .labelsHidden()
         .frame(maxWidth: .infinity)
       } header: {
-        SectionTitle("Spacing")
+        SectionTitle(L("Spacing"))
       } footer: {
-        Caption("Changes spacing for every app's icon, so more fit beside the notch. Apps pick it up when they relaunch; log out to apply it everywhere.")
+        Caption(L("Changes spacing for every app's icon, so more fit beside the notch. Apps pick it up when they relaunch; log out to apply it everywhere."))
       }
     }
   }
@@ -529,28 +529,28 @@ private struct AboutPane: View {
     VStack(spacing: 10) {
       TuckLogo(size: 64)
         .padding(.top, 36)
-      Text("Tuck").font(.system(size: 22, weight: .semibold))
-      Text("Version \(appVersion)").foregroundStyle(.secondary)
-      Text("Tucks menu bar icons away behind an arrow.\nFree and open source, MIT License.")
+      Text(L("Tuck")).font(.system(size: 22, weight: .semibold))
+      Text(L("Version %@", appVersion)).foregroundStyle(.secondary)
+      Text(L("Tucks menu bar icons away behind an arrow.\nFree and open source, MIT License."))
         .multilineTextAlignment(.center)
         .font(.system(size: 12))
         .foregroundStyle(.secondary)
         .padding(.top, 4)
       HStack(spacing: 10) {
-        Button("GitHub") { open("https://github.com/twodxme/macos-tuck") }
-        Button("Report an Issue") { open("https://github.com/twodxme/macos-tuck/issues") }
-        Button(copied ? "Copied" : "Copy Diagnostics") {
+        Button(L("GitHub")) { open("https://github.com/twodxme/macos-tuck") }
+        Button(L("Report an Issue")) { open("https://github.com/twodxme/macos-tuck/issues") }
+        Button(copied ? L("Copied") : L("Copy Diagnostics")) {
           model.copyDiagnostics()
           copied = true
           DispatchQueue.main.asyncAfter(deadline: .now() + 2) { copied = false }
         }
-        .help("Copies versions, display setup, changed settings and Tuck's recent log, for a bug report. No icon or app names; nothing is sent.")
+        .help(L("Copies versions, display setup, changed settings and Tuck's recent log, for a bug report. No icon or app names; nothing is sent."))
       }
       .padding(.top, 8)
 
       VStack(alignment: .leading, spacing: 4) {
-        SectionTitle("Scripting")
-        Text("open \"tuck://toggle\"\nexpand · collapse · all · menu · quickopen · settings")
+        SectionTitle(L("Scripting"))
+        Text(verbatim: "open \"tuck://toggle\"\nexpand · collapse · all · menu · quickopen · settings · diagnostics")
           .font(.system(size: 11, design: .monospaced))
           .foregroundStyle(.secondary)
           .lineSpacing(3)
@@ -581,28 +581,28 @@ private struct UpdatesSection: View {
         status
         Spacer()
         if let r = updater.available, !isInstalling, updater.state != .checking {
-          Button("Release Notes") { NSWorkspace.shared.open(r.pageURL) }
+          Button(L("Release Notes")) { NSWorkspace.shared.open(r.pageURL) }
             .controlSize(.small)
-            .accessibilityLabel("Release notes for Tuck \(r.version)")
-          Button(Updater.canInstallInPlace ? "Install and Restart"
-                 : Updater.installedWithHomebrew ? "Copy brew Command" : "Download") { updater.install(r) }
+            .accessibilityLabel(L("Release notes for Tuck %@", r.version))
+          Button(Updater.canInstallInPlace ? L("Install and Restart")
+                 : Updater.installedWithHomebrew ? L("Copy brew Command") : L("Download")) { updater.install(r) }
             .controlSize(.small)
         } else {
-          Button("Check Now") { Task { await updater.check() } }
+          Button(L("Check Now")) { Task { await updater.check() } }
             .controlSize(.small)
             .disabled(updater.state == .checking || isInstalling)
         }
       }
-      Toggle("Check for updates automatically", isOn: $model.s.autoCheckUpdates)
-      Toggle("Install updates automatically", isOn: $model.s.autoInstallUpdates)
+      Toggle(L("Check for updates automatically"), isOn: $model.s.autoCheckUpdates)
+      Toggle(L("Install updates automatically"), isOn: $model.s.autoInstallUpdates)
         .disabled(!model.s.autoCheckUpdates || !Updater.canInstallInPlace)
-        .help("Only updates signed with Tuck's update key install by themselves")
+        .help(L("Only updates signed with Tuck's update key install by themselves"))
     } header: {
-      SectionTitle("Updates")
+      SectionTitle(L("Updates"))
     } footer: {
       Caption(Updater.canInstallInPlace
-        ? "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. An update installs only if it's signed with Tuck's update key."
-        : "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. This copy can't replace itself (it isn't running from an app in a folder it can write to). " + (Updater.installedWithHomebrew ? "Update it with Homebrew: \(Updater.brewCommand)." : "Download opens it in your browser."))
+        ? L("Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. An update installs only if it's signed with Tuck's update key.")
+        : L("Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. This copy can't replace itself (it isn't running from an app in a folder it can write to). ") + (Updater.installedWithHomebrew ? L("Update it with Homebrew: %@.", Updater.brewCommand) : L("Download opens it in your browser.")))
     }
   }
 
@@ -614,15 +614,15 @@ private struct UpdatesSection: View {
   @ViewBuilder private var status: some View {
     switch updater.state {
     case .idle:
-      Text("Version \(Updater.currentVersion)")
+      Text(L("Version %@", Updater.currentVersion))
     case .checking:
-      HStack(spacing: 6) { ProgressView().controlSize(.small); Text("Checking…") }
+      HStack(spacing: 6) { ProgressView().controlSize(.small); Text(L("Checking…")) }
     case .upToDate(let date):
-      Text("Up to date, checked \(date.formatted(date: .omitted, time: .shortened))")
+      Text(L("Up to date, checked %@", date.formatted(date: .omitted, time: .shortened)))
     case .available(let r):
-      Text("Tuck \(r.version) is available").foregroundStyle(Color.accentColor)
+      Text(L("Tuck %@ is available", r.version)).foregroundStyle(Color.accentColor)
     case .installing(let r):
-      HStack(spacing: 6) { ProgressView().controlSize(.small); Text("Installing \(r.version)…") }
+      HStack(spacing: 6) { ProgressView().controlSize(.small); Text(L("Installing %@…", r.version)) }
     case .failed(let message):
       Text(message).foregroundStyle(.red).lineLimit(2)
     case .note(let message):
@@ -671,7 +671,7 @@ private struct ArrowTile: View {
         Image(systemName: style.symbols.left)
           .font(.system(size: 15, weight: .semibold))
           .frame(height: 22)
-        Text(style == .double ? "Double" : style.label)
+        Text(style == .double ? L("Double") : style.label)
           .font(.system(size: 10))
           .lineLimit(1)
           .minimumScaleFactor(0.8)
@@ -699,22 +699,22 @@ private struct BarDiagram: View {
   var body: some View {
     HStack(spacing: 6) {
       if alwaysHidden {
-        Zone(label: "Always hidden", dots: 2, faded: true)
+        Zone(label: L("Always hidden"), dots: 2, faded: true)
         Glyph("⋮")
       }
-      Zone(label: "Tucked", dots: 3, faded: false)
+      Zone(label: L("Tucked"), dots: 3, faded: false)
       Glyph("|")
       Image(systemName: "chevron.left")
         .font(.system(size: 11, weight: .bold))
         .foregroundStyle(Color.accentColor)
         .frame(width: 22, height: 22)
         .background(RoundedRectangle(cornerRadius: 5).fill(Color.accentColor.opacity(0.15)))
-      Zone(label: "Always shown", dots: 3, faded: false)
+      Zone(label: L("Always shown"), dots: 3, faded: false)
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(alwaysHidden
-      ? "Menu bar, left to right: always-hidden icons, dashed divider, tucked icons, divider, Tuck's arrow, always-shown icons."
-      : "Menu bar, left to right: tucked icons, divider, Tuck's arrow, always-shown icons.")
+      ? L("Menu bar, left to right: always-hidden icons, dashed divider, tucked icons, divider, Tuck's arrow, always-shown icons.")
+      : L("Menu bar, left to right: tucked icons, divider, Tuck's arrow, always-shown icons."))
   }
 
   private struct Zone: View {
@@ -765,7 +765,7 @@ final class SettingsWindow {
       // bar's height under the full-size content view.
       host.sizingOptions = []
       let w = SettingsNSWindow(contentViewController: host)
-      w.title = "Tuck Settings"
+      w.title = L("Tuck Settings")
       // The sidebar runs up under the traffic lights.
       w.styleMask = [.titled, .closable, .fullSizeContentView]
       w.titlebarAppearsTransparent = true

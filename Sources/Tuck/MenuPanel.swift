@@ -77,7 +77,7 @@ final class MenuPanel {
     w.isReleasedWhenClosed = false
     w.onCancel = { [weak self] in self?.close() }
     w.autorecalculatesKeyViewLoop = true
-    w.setAccessibilityLabel("Tuck")
+    w.setAccessibilityLabel(L("Tuck"))
     let clip = NSView()
     clip.wantsLayer = true
     clip.layer?.masksToBounds = true
@@ -198,64 +198,64 @@ final class MenuPanel {
   }
 
   private var statusText: String {
-    if model.showingAll { return "All shown" }
-    if model.expanded { return "Showing" }
+    if model.showingAll { return L("All shown") }
+    if model.expanded { return L("Showing") }
     let n = model.tucked.count
-    return settings.s.trackTucked && n > 0 ? "\(n) tucked" : "Tucked"
+    return settings.s.trackTucked && n > 0 ? L("%d tucked", n) : L("Tucked")
   }
 
   private func header() -> NSView {
     let s = settings.s
-    var rows: [NSView] = [sectionTitle("Tuck", value: statusText)]
+    var rows: [NSView] = [sectionTitle(L("Tuck"), value: statusText)]
     let hotKey = s.hotKeyLabel.map { label($0, size: 11, weight: .medium, color: .secondaryLabelColor) }
     rows.append(HoverButton(
       style: .primary, height: 30, inset: 10,
       views: [symbol(s.iconStyle.symbol(open: model.expanded), size: 11, weight: .bold, width: 14),
-              label(model.expanded ? "Tuck Away" : "Show Tucked Icons", size: 13, weight: .medium)],
+              label(model.expanded ? L("Tuck Away") : L("Show Tucked Icons"), size: 13, weight: .medium)],
       trailing: hotKey,
-      help: model.expanded ? "Tuck the icons left of the divider away" : "Show the icons tucked left of the divider"
+      help: model.expanded ? L("Tuck the icons left of the divider away") : L("Show the icons tucked left of the divider")
     ) { [weak self] in self?.model.toggle(); self?.close() })
     if model.hasHiddenSection {
       rows.append(HoverButton(
         style: .plain, height: 24, inset: 10,
         views: [symbol(model.showingAll ? "eye.slash" : "eye", size: 12, weight: .regular, width: 16),
-                label(model.showingAll ? "Hide Always-Hidden Icons" : "Show Always-Hidden Icons Too", size: 12)],
-        help: "Same as ⌥-clicking the arrow"
+                label(model.showingAll ? L("Hide Always-Hidden Icons") : L("Show Always-Hidden Icons Too"), size: 12)],
+        help: L("Same as ⌥-clicking the arrow")
       ) { [weak self] in self?.model.toggleAll(); self?.close() })
     }
     if let version = model.update {
       rows.append(HoverButton(
         style: .plain, height: 24, inset: 10,
         views: [symbol("arrow.down.circle", size: 12, weight: .regular, width: 16),
-                label("Update to Tuck \(version)", size: 12)],
-        help: Updater.canInstallInPlace ? "Install it and restart Tuck"
-          : Updater.installedWithHomebrew ? "Copy the brew upgrade command" : "Download it in your browser"
+                label(L("Update to Tuck %@", version), size: 12)],
+        help: Updater.canInstallInPlace ? L("Install it and restart Tuck")
+          : Updater.installedWithHomebrew ? L("Copy the brew upgrade command") : L("Download it in your browser")
       ) { [weak self] in self?.close(); self?.model.installUpdate() })
     }
     if model.misplaced {
-      let note = label("Tuck's divider is right of its arrow, so nothing can be tucked away.",
+      let note = label(L("Tuck's divider is right of its arrow, so nothing can be tucked away."),
                        size: 11, color: .secondaryLabelColor)
       note.lineBreakMode = .byWordWrapping
       note.maximumNumberOfLines = 3
       rows.append(note)
       rows.append(HoverButton(
         style: .plain, height: 24, inset: 10,
-        views: [symbol("arrow.uturn.backward", size: 12, weight: .regular, width: 16), label("Reset Layout", size: 12)],
-        help: "Put the arrow and divider back in order"
+        views: [symbol("arrow.uturn.backward", size: 12, weight: .regular, width: 16), label(L("Reset Layout"), size: 12)],
+        help: L("Put the arrow and divider back in order")
       ) { [weak self] in self?.close(); self?.model.resetLayout() })
     }
     return CardView(rows: rows)
   }
 
   private func tuckedCard() -> NSView {
-    var rows: [NSView] = [sectionTitle("Tucked", value: model.tucked.isEmpty ? nil : "\(model.tucked.count)")]
+    var rows: [NSView] = [sectionTitle(L("Tucked"), value: model.tucked.isEmpty ? nil : "\(model.tucked.count)")]
     if !TuckedScanner.isTrusted {
       rows.append(HoverButton(
         style: .plain, height: 24, inset: 6,
-        views: [symbol("lock", size: 12, weight: .regular, width: 16), label("Allow Accessibility to list icons", size: 12)]
+        views: [symbol("lock", size: 12, weight: .regular, width: 16), label(L("Allow Accessibility to list icons"), size: 12)]
       ) { [weak self] in TuckedScanner.requestTrust(); self?.close() })
     } else if model.tucked.isEmpty {
-      let note = label("No tucked icons yet. Open Tuck once to list them.", size: 11, color: .secondaryLabelColor)
+      let note = label(L("No tucked icons yet. Open Tuck once to list them."), size: 11, color: .secondaryLabelColor)
       note.lineBreakMode = .byWordWrapping
       note.maximumNumberOfLines = 2
       rows.append(note)
@@ -264,15 +264,15 @@ final class MenuPanel {
         let name = label(item.displayName, size: 12)
         name.lineBreakMode = .byTruncatingTail
         let isNew = model.newIconKeys.contains(item.key)
-        let badge = isNew ? label("New", size: 10, weight: .semibold, color: .controlAccentColor) : nil
+        let badge = isNew ? label(L("New"), size: 10, weight: .semibold, color: .controlAccentColor) : nil
         let row = HoverButton(style: .plain, height: 24, inset: 6, views: [itemIcon(item), name], trailing: badge,
-                              help: "Open \(item.displayName)") { [weak self] in
+                              help: L("Open %@", item.displayName)) { [weak self] in
           self?.close()
           self?.model.openTucked(item)
         }
         // VoiceOver: what it is, that it's new, and what pressing does.
-        row.setAccessibilityLabel(item.displayName + (isNew ? ", new" : ""))
-        row.setAccessibilityHelp("Opens its menu")
+        row.setAccessibilityLabel(item.displayName + (isNew ? L(", new") : ""))
+        row.setAccessibilityHelp(L("Opens its menu"))
         rows.append(row)
       }
     }
@@ -281,7 +281,8 @@ final class MenuPanel {
     }
     if model.hiddenByNotch > 0 {
       let n = model.hiddenByNotch
-      let note = label("\(n) icon\(n == 1 ? " is" : "s are") hidden behind the notch. Tuck some away to make room.",
+      let note = label(n == 1 ? L("1 icon is hidden behind the notch. Tuck some away to make room.")
+                              : L("%d icons are hidden behind the notch. Tuck some away to make room.", n),
                        size: 11, color: .secondaryLabelColor)
       note.lineBreakMode = .byWordWrapping
       note.maximumNumberOfLines = 2
@@ -300,22 +301,22 @@ final class MenuPanel {
 
   /// "You open this a lot: untuck it?", with a way to say no for good.
   private func suggestionRow(_ item: BarItem) -> NSView {
-    let text = label("You often open \(item.displayName).", size: 11, color: .secondaryLabelColor)
+    let text = label(L("You often open %@.", item.displayName), size: 11, color: .secondaryLabelColor)
     text.lineBreakMode = .byTruncatingTail
-    let untuck = HoverButton(style: .primary, height: 22, inset: 8, views: [label("Untuck", size: 11, weight: .medium)],
-                             centered: true, help: "Move it right of the arrow, always in view") { [weak self] in
+    let untuck = HoverButton(style: .primary, height: 22, inset: 8, views: [label(L("Untuck"), size: 11, weight: .medium)],
+                             centered: true, help: L("Move it right of the arrow, always in view")) { [weak self] in
       self?.close()
       self?.model.untuck(item)
     }
     pin(untuck, width: 64)
-    untuck.setAccessibilityLabel("Untuck \(item.displayName)")
+    untuck.setAccessibilityLabel(L("Untuck %@", item.displayName))
     let dismiss = HoverButton(style: .plain, height: 22, inset: 0, views: [symbol("xmark", size: 9, weight: .semibold, width: nil)],
-                              centered: true, help: "Don't suggest this one again") { [weak self] in
+                              centered: true, help: L("Don't suggest this one again")) { [weak self] in
       self?.model.dismissSuggestion(item)
     }
-    dismiss.setAccessibilityLabel("Don't suggest this one again")
+    dismiss.setAccessibilityLabel(L("Don't suggest this one again"))
     pin(dismiss, width: 22)
-    text.setAccessibilityLabel("Suggestion: you often open \(item.displayName)")
+    text.setAccessibilityLabel(L("Suggestion: you often open %@", item.displayName))
     let row = NSStackView(views: [text, NSView(), untuck, dismiss])
     row.spacing = 4
     row.edgeInsets = NSEdgeInsets(top: 0, left: 2, bottom: 0, right: 0)
@@ -325,14 +326,14 @@ final class MenuPanel {
   private func optionsCard() -> NSView {
     let s = settings.s
     return CardView(rows: [
-      sectionTitle("Options"),
-      OptionRow(title: "Auto-hide", detail: s.autoHide ? "after \(s.autoHideSeconds)s" : nil, isOn: s.autoHide) { [weak self] on in
+      sectionTitle(L("Options")),
+      OptionRow(title: L("Auto-hide"), detail: s.autoHide ? L("after %ds", s.autoHideSeconds) : nil, isOn: s.autoHide) { [weak self] on in
         self?.settings.s.autoHide = on
       },
-      OptionRow(title: "Hide on app switch", isOn: s.collapseOnAppSwitch) { [weak self] on in
+      OptionRow(title: L("Hide on app switch"), isOn: s.collapseOnAppSwitch) { [weak self] on in
         self?.settings.s.collapseOnAppSwitch = on
       },
-      OptionRow(title: "Always-hidden section", isOn: s.alwaysHidden) { [weak self] on in
+      OptionRow(title: L("Always-hidden section"), isOn: s.alwaysHidden) { [weak self] on in
         self?.settings.s.alwaysHidden = on
       },
     ])
@@ -340,9 +341,9 @@ final class MenuPanel {
 
   private func footer() -> NSView {
     let items: [(String, String, () -> Void)] = [
-      ("gearshape", "Settings…", { [weak self] in self?.close(); self?.model.openSettings() }),
-      ("questionmark.circle", "How to Tuck Icons", { [weak self] in self?.close(); self?.model.showHelp() }),
-      ("power", "Quit Tuck", { NSApp.terminate(nil) }),
+      ("gearshape", L("Settings…"), { [weak self] in self?.close(); self?.model.openSettings() }),
+      ("questionmark.circle", L("How to Tuck Icons"), { [weak self] in self?.close(); self?.model.showHelp() }),
+      ("power", L("Quit Tuck"), { NSApp.terminate(nil) }),
     ]
     let buttons = items.map { name, help, action -> NSView in
       let b = HoverButton(style: .plain, height: 28, inset: 0, radius: 7,

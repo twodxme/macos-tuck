@@ -99,9 +99,9 @@ extension StatusController {
     let wasCollapsed = !expanded
     withFreshScan { [weak self] list in
       guard let self, let button = self.arrow.button else { return }
-      let menu = NSMenu(title: "Tucked icons")
+      let menu = NSMenu(title: L("Tucked icons"))
       if list.isEmpty {
-        menu.addItem(withTitle: "No tucked icons", action: nil, keyEquivalent: "")
+        menu.addItem(withTitle: L("No tucked icons"), action: nil, keyEquivalent: "")
       }
       for f in list {
         let item = NSMenuItem(title: f.item.displayName, action: #selector(self.quickOpenChose(_:)), keyEquivalent: "")

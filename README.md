@@ -176,6 +176,10 @@ Updating in place starts with the version after 1.3.0: copies from before have n
 
 Installed with Homebrew? Tuck updates itself in place there too. `brew upgrade` still works as well; if Tuck already updated itself, it just installs the same version again.
 
+## Languages
+
+Tuck speaks English, German, French, Spanish, Japanese and Simplified Chinese, following your Mac's language (System Settings → General → Language & Region, where you can also set it for Tuck alone). The translations are machine-assisted; corrections are welcome in `scripts/translations.py`.
+
 ## Settings
 
 Settings has five sections in a sidebar: General, Hiding, Tucked Icons, Appearance, and About. Hiding sketches how the menu bar is split up, so the divider trick explains itself.
@@ -270,6 +274,8 @@ A few macOS 27 details Tuck works around: clicks on menu bar icons arrive withou
 swift build
 scripts/test.sh                 # swift-testing (Swift 6 language mode), works with only the CLT installed
 scripts/make-signing-cert.sh    # once: the release signing certificate (see below)
+scripts/strings.py              # after changing UI text: regenerate Resources/*.lproj
+                                # from scripts/translations.py (--check: what's missing)
 scripts/build-app.sh --dev      # "Tuck Dev": runs next to an installed Tuck (own settings,
                                 # own menu bar items, tuck-dev:// links, orange arrow)
 scripts/make-icon.sh            # redraw Resources/AppIcon.icns from scripts/make-icon.swift

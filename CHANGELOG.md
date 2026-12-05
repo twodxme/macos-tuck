@@ -9,6 +9,8 @@ the release workflow publishes the section matching the tag.
 - **Updates.** Settings → General → Updates: Check Now, plus automatic checks and installs, both off by default. Tuck stays off the network unless you ask. Updates install in place only if signed with Tuck's update key (Ed25519), on top of the published checksum. Copies installed with Homebrew update in place too.
 - **First-run guide.** New installs get a card under the divider showing the ⌘-drag, with Tuck held open until you've got it. Settings → Hiding → Show Me brings it back.
 - **Copy Diagnostics** (Settings → About, or `tuck://diagnostics`) for bug reports: versions, displays, changed settings, recent log. No icon names, nothing sent.
+- **Languages.** German, French, Spanish, Japanese and Simplified Chinese, following the Mac's language.
+- **Accessibility.** VoiceOver hears which icon each row, button and shortcut picker is for.
 - **Tuck Dev** (`scripts/build-app.sh --dev`): a build that runs next to an installed Tuck.
 
 ## 1.3.0

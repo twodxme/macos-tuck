@@ -201,7 +201,7 @@ final class Updater: ObservableObject {
       request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
       let (data, response) = try await session.data(for: request)
       guard (response as? HTTPURLResponse)?.statusCode == 200, let release = parseRelease(data) else {
-        throw UpdateError("GitHub didn't describe a release Tuck can use.")
+        throw UpdateError(L("GitHub didn't describe a release Tuck can use."))
       }
       UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastCheckKey)
       log.info("latest release \(release.version, privacy: .public), running \(Self.currentVersion, privacy: .public)")
@@ -214,7 +214,7 @@ final class Updater: ObservableObject {
       set(.upToDate(checked: Date()))
       return nil
     } catch {
-      set(.failed("Couldn't check: \(error.localizedDescription)"))
+      set(.failed(L("Couldn't check: %@", error.localizedDescription)))
       return nil
     }
   }
@@ -229,7 +229,7 @@ final class Updater: ObservableObject {
         // Homebrew installed this copy: let it do the update, so its record stays right.
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(Self.brewCommand, forType: .string)
-        set(.note("Copied \"\(Self.brewCommand)\": paste it in Terminal to update."))
+        set(.note(L("Copied “%@”: paste it in Terminal to update.", Self.brewCommand)))
       } else {
         NSWorkspace.shared.open(release.zipURL)
       }
@@ -243,7 +243,7 @@ final class Updater: ObservableObject {
         relaunch()
       } catch {
         log.error("update failed: \(error.localizedDescription, privacy: .public)")
-        set(.failed("Couldn't install \(release.version): \(error.localizedDescription)"))
+        set(.failed(L("Couldn't install %@: %@", release.version, error.localizedDescription)))
       }
     }
   }
@@ -253,17 +253,17 @@ final class Updater: ObservableObject {
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
     // 1. The zip, and the checksum published beside it.
-    guard let sumURL = release.checksumURL else { throw UpdateError("The release has no checksum.") }
+    guard let sumURL = release.checksumURL else { throw UpdateError(L("The release has no checksum.")) }
     let (sumData, _) = try await session.data(from: sumURL)
     guard let expected = checksum(fromShasumLine: String(decoding: sumData, as: UTF8.self)) else {
-      throw UpdateError("The release's checksum is unreadable.")
+      throw UpdateError(L("The release's checksum is unreadable."))
     }
     let (tmp, _) = try await session.download(from: release.zipURL)
     let zip = dir.appendingPathComponent("Tuck.zip")
     try FileManager.default.moveItem(at: tmp, to: zip)
     let zipData = try Data(contentsOf: zip)
     let digest = SHA256.hash(data: zipData).map { String(format: "%02x", $0) }.joined()
-    guard digest == expected else { throw UpdateError("The download doesn't match its checksum.") }
+    guard digest == expected else { throw UpdateError(L("The download doesn't match its checksum.")) }
 
     // 2. Signed with Tuck's update key, when the release carries a signature.
     var signed = false
@@ -271,7 +271,7 @@ final class Updater: ObservableObject {
       let (sigData, _) = try await session.data(from: sigURL)
       guard verifyUpdateSignature(zipData, signature: String(decoding: sigData, as: UTF8.self),
                                   publicKey: Self.updatePublicKey) else {
-        throw UpdateError("The download isn't signed with Tuck's update key.")
+        throw UpdateError(L("The download isn't signed with Tuck's update key."))
       }
       signed = true
     }
@@ -283,26 +283,26 @@ final class Updater: ObservableObject {
     // 4. Really Tuck, really that version.
     let info = Bundle(url: app)?.infoDictionary
     guard info?["CFBundleIdentifier"] as? String == Bundle.main.bundleIdentifier else {
-      throw UpdateError("The download isn't Tuck.")
+      throw UpdateError(L("The download isn't Tuck."))
     }
     guard info?["CFBundleShortVersionString"] as? String == release.version else {
-      throw UpdateError("The download's version doesn't match the release.")
+      throw UpdateError(L("The download's version doesn't match the release."))
     }
 
     // 5. Its code signature intact, and, if this copy is signed with a
     //    certificate, signed with the same one.
     var code: SecStaticCode?
     guard SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code else {
-      throw UpdateError("The download's signature is unreadable.")
+      throw UpdateError(L("The download's signature is unreadable."))
     }
     let flags = SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures | kSecCSCheckNestedCode)
     guard SecStaticCodeCheckValidity(code, flags, Self.selfRequirement) == errSecSuccess else {
-      throw UpdateError(Self.selfRequirement == nil ? "The download's code signature is broken."
-                                                    : "The download isn't signed by Tuck's certificate.")
+      throw UpdateError(Self.selfRequirement == nil ? L("The download's code signature is broken.")
+                                                    : L("The download isn't signed by Tuck's certificate."))
     }
     // Neither the update key nor a certificate vouched for it: don't install.
     guard signed || Self.selfRequirement != nil else {
-      throw UpdateError("This release isn't signed, so Tuck can't verify it. Download it instead.")
+      throw UpdateError(L("This release isn't signed, so Tuck can't verify it. Download it instead."))
     }
     return app
   }
@@ -331,7 +331,7 @@ final class Updater: ObservableObject {
       p.executableURL = URL(fileURLWithPath: tool)
       p.arguments = args
       p.terminationHandler = { proc in
-        proc.terminationStatus == 0 ? cont.resume() : cont.resume(throwing: UpdateError("Couldn't unpack the download."))
+        proc.terminationStatus == 0 ? cont.resume() : cont.resume(throwing: UpdateError(L("Couldn't unpack the download.")))
       }
       do { try p.run() } catch { cont.resume(throwing: error) }
     }
