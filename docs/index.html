@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuck: tuck menu bar icons away on your Mac</title>
+<meta name="description" content="Tuck hides the Mac menu bar icons you rarely need behind a divider. Free, open source, no network unless you ask, no permissions unless you opt in.">
+<link rel="icon" href="icon.png">
+<meta property="og:title" content="Tuck for macOS">
+<meta property="og:description" content="Tuck the menu bar icons you rarely need behind a divider. Free and open source.">
+<meta property="og:image" content="icon.png">
+<!-- No fonts, scripts or trackers from anywhere else: like Tuck, this page asks nothing of you. -->
+<style>
+  :root {
+    --pink: #E0156B;
+    --ink: #17171a;
+    --sub: #5f6068;
+    --line: rgba(0, 0, 0, .08);
+    --card: #ffffff;
+    --page: #f6f5f3;
+    --code: #efeeeb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #f2f2f4;
+      --sub: #a2a3ab;
+      --line: rgba(255, 255, 255, .09);
+      --card: #1c1c1f;
+      --page: #111113;
+      --code: #232327;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--pink); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+
+  header { padding: 72px 0 40px; text-align: center; }
+  header img.icon { width: 112px; height: 112px; filter: drop-shadow(0 10px 24px rgba(224, 21, 107, .28)); }
+  h1 { font-size: clamp(40px, 7vw, 60px); line-height: 1.05; letter-spacing: -.025em; margin: 18px 0 12px; }
+  .lede { font-size: 21px; color: var(--sub); max-width: 34em; margin: 0 auto; }
+  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+  .button {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 22px; border-radius: 12px; font-weight: 600; font-size: 16px;
+    background: var(--pink); color: #fff;
+  }
+  .button.secondary { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+  .button:hover { text-decoration: none; filter: brightness(1.06); }
+  .fine { font-size: 14px; color: var(--sub); margin-top: 14px; }
+
+  .bar {
+    margin: 48px auto 0; max-width: 766px; border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--line); background: var(--card);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .12);
+  }
+  .bar figure { margin: 0; padding: 14px 18px; border-top: 1px solid var(--line); }
+  .bar figure:first-child { border-top: 0; }
+  .bar img { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .bar figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; }
+  .bar figcaption b { color: var(--ink); }
+
+  section { padding: 64px 0 8px; }
+  h2 { font-size: 30px; letter-spacing: -.015em; margin: 0 0 8px; }
+  .intro { color: var(--sub); margin: 0 0 28px; max-width: 40em; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .tile h3 { font-size: 17px; margin: 0 0 6px; }
+  .tile p { margin: 0; color: var(--sub); font-size: 15px; }
+  kbd {
+    font: 600 13px/1 -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--code);
+  }
+
+  .shots { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; align-items: start; }
+  .shots img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+  @media (max-width: 720px) { .shots { grid-template-columns: 1fr; } }
+
+  .privacy { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
+  .privacy picture img { width: 100%; height: auto; }
+  .privacy ul { margin: 0; padding-left: 20px; color: var(--sub); }
+  .privacy li { margin: 6px 0; }
+  .privacy li b { color: var(--ink); }
+  @media (max-width: 720px) { .privacy { grid-template-columns: 1fr; } }
+
+  pre {
+    background: var(--code); border-radius: 12px; padding: 16px 18px; overflow-x: auto;
+    font: 14px/1.6 ui-monospace, "SF Mono", Menlo, monospace; margin: 12px 0 0;
+  }
+  pre .c { color: var(--sub); }
+  ol.steps { padding-left: 22px; color: var(--sub); }
+  ol.steps li { margin: 8px 0; }
+  ol.steps b { color: var(--ink); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+
+  footer { padding: 64px 0 56px; color: var(--sub); font-size: 14px; text-align: center; }
+  footer a { color: var(--sub); text-decoration: underline; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <img class="icon" src="icon.png" alt="Tuck's icon: a white glass chevron on a pink rounded square" width="112" height="112">
+  <h1>Tuck</h1>
+  <p class="lede">Tuck the menu bar icons you rarely need behind a divider. Click the arrow, press a shortcut, or let it fold itself away again.</p>
+  <div class="actions">
+    <a class="button" href="https://github.com/twodxme/macos-tuck/releases/latest">Download for Mac</a>
+    <a class="button secondary" href="#install">Install with Homebrew</a>
+  </div>
+  <p class="fine">Free and open source · macOS 13 or later · about 2 MB</p>
+
+  <div class="bar" role="group" aria-label="Tuck in the menu bar">
+    <figure>
+      <img src="tucked.png" alt="Tucked away: an arrow with the number 5 sits left of the always-visible icons" width="766" height="44">
+      <figcaption><b>Tucked away.</b> One arrow, and a count of what's behind it.</figcaption>
+    </figure>
+    <figure>
+      <img src="open.png" alt="Open: five tucked icons appear left of a thin divider and the arrow" width="766" height="44">
+      <figcaption><b>Open.</b> The tucked icons slide out left of the divider.</figcaption>
+    </figure>
+    <figure>
+      <img src="all.png" alt="Showing everything: one more icon appears left of a dashed divider" width="766" height="44">
+      <figcaption><b>⌥-click.</b> The always-hidden section shows too.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>One gesture, then it looks after itself</h2>
+    <p class="intro">Hold <kbd>⌘</kbd> and drag the icons you want out of the way to the left of Tuck's divider. That's the setup. The first time you open Tuck, it shows you where.</p>
+    <div class="grid">
+      <div class="tile"><h3>Click, shortcut, or hover</h3><p>Click the arrow, press <kbd>⌥⌘\</kbd> from anywhere, or hold it to peek and let go to tuck everything back.</p></div>
+      <div class="tile"><h3>Folds itself away</h3><p>After a few seconds, or when you switch apps. Never under the pointer, never while a menu is open.</p></div>
+      <div class="tile"><h3>An always-hidden section</h3><p>A second divider for icons you need once a month. ⌥-click the arrow to see them.</p></div>
+      <div class="tile"><h3>Quick open</h3><p>A shortcut that lists tucked icons: type a few letters, press Return, and that icon's menu opens.</p></div>
+      <div class="tile"><h3>New icons don't get lost</h3><p>macOS puts a new app's icon behind the divider. Tuck notices, peeks, and marks it new.</p></div>
+      <div class="tile"><h3>Notch-aware</h3><p>Tells you when icons are hidden behind the notch, and can stay open on displays with room to spare.</p></div>
+      <div class="tile"><h3>Scriptable</h3><p><code>open tuck://toggle</code> and friends, for Raycast, scripts, or a Shortcuts automation that switches layouts with your Focus.</p></div>
+      <div class="tile"><h3>Speaks your language</h3><p>English, German, French, Spanish, Japanese and Simplified Chinese.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>A menu that slides out of the bar</h2>
+    <p class="intro">Right-click the arrow for Tuck's menu: show or tuck away, flip the everyday options, or open a tucked icon. Settings sketches how the menu bar is split, so the divider trick explains itself.</p>
+    <div class="shots">
+      <img src="settings.png" alt="Tuck's Settings, Hiding section: a sketch of the menu bar sections and the tuck-away options" width="772" height="612" loading="lazy">
+      <div>
+        <img src="menu.png" alt="Tuck's menu: a dark panel with a Show Tucked Icons button, options switches, and Settings, help and Quit" width="316" height="254" loading="lazy">
+        <img src="quick-open.png" alt="Quick open: a menu under the arrow lists the tucked icons by name" width="330" height="178" loading="lazy" style="margin-top:14px">
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Asks nothing of you</h2>
+    <div class="privacy">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="privacy-dark.png">
+        <img src="privacy-light.png" alt="Privacy at a glance. Data Not Collected. No network by default: update checks only if you ask. No tracking. No permissions: Accessibility only if you opt in. Open source: MIT, zero dependencies." width="1096" height="516">
+      </picture>
+      <ul>
+        <li><b>No network unless you ask.</b> Update checks happen only when you click Check Now or turn them on.</li>
+        <li><b>No permissions by default.</b> Accessibility only if you turn on icon tracking.</li>
+        <li><b>Asleep almost all the time:</b> 0% CPU and no wakeups while tucked away.</li>
+        <li><b>Built in public.</b> Every release is built by GitHub Actions with a signed provenance attestation, and updates are signed with Tuck's own key.</li>
+        <li><b>Small enough to read:</b> about 4,300 lines of Swift, no dependencies, MIT licensed.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <div class="two">
+      <div>
+        <p class="intro" style="margin-bottom:0">With <a href="https://brew.sh">Homebrew</a>:</p>
+        <pre>brew tap twodxme/tap
+brew trust twodxme/tap
+brew install --cask tuck</pre>
+        <p class="fine" style="text-align:left">Or <a href="https://github.com/twodxme/macos-tuck/releases/latest">download Tuck.zip</a>, unzip it, and move Tuck to Applications. Check a download came from Tuck's build:</p>
+        <pre>gh attestation verify Tuck.zip -R twodxme/macos-tuck</pre>
+      </div>
+      <div>
+        <p class="intro" style="margin-bottom:0">Tuck isn't notarized yet, so macOS asks once:</p>
+        <ol class="steps">
+          <li>Open Tuck. macOS says it can't check it; click <b>Done</b>.</li>
+          <li>Go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>.</li>
+          <li>Confirm with <b>Open Anyway</b>.</li>
+        </ol>
+        <p class="fine" style="text-align:left">Or build it yourself with only the Command Line Tools: <code>scripts/build-app.sh</code>. <a href="https://github.com/twodxme/macos-tuck#opening-it-the-first-time">More on why</a>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Tuck is free and open source under the MIT License. <a href="https://github.com/twodxme/macos-tuck">Source on GitHub</a> · <a href="https://github.com/twodxme/macos-tuck/issues">Report an issue</a> · <a href="https://github.com/twodxme/macos-tuck/blob/main/CHANGELOG.md">What's new</a></p>
+  <p>The macOS sibling of <a href="https://github.com/twodxme/omarchy-tuck">Tuck for Omarchy</a>.</p>
+</footer>
+</body>
+</html>

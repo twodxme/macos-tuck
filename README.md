@@ -12,7 +12,7 @@
   <img alt="Signed build provenance" src="https://img.shields.io/badge/build-attested-2EA44F?logo=sigstore&logoColor=white">
 </p>
 
-Tuck the menu bar icons you rarely need behind a divider. Click the arrow, press a shortcut, or let it fold itself away again. The macOS sibling of [Tuck for Omarchy](https://github.com/twodxme/omarchy-tuck).
+Tuck the menu bar icons you rarely need behind a divider. Click the arrow, press a shortcut, or let it fold itself away again. [twodxme.github.io/macos-tuck](https://twodxme.github.io/macos-tuck/). The macOS sibling of [Tuck for Omarchy](https://github.com/twodxme/omarchy-tuck).
 
 **Tucked away:** one arrow, and a count of what's behind it.
 
@@ -80,7 +80,7 @@ Tuck sits in your menu bar all day, so here is exactly what it does and doesn't 
 - **No network unless you ask.** Out of the box Tuck never connects to anything: no analytics, telemetry, crash reporting, or accounts. The one exception is updates, and only on request: clicking **Check Now** in Settings → General, or turning on *Check for updates automatically* (off by default), makes Tuck ask GitHub's API for the latest release, at most once a day, with no cookies or identifiers beyond the version in its User-Agent. See [Updates](#updates). The other web addresses in the code are the *GitHub* and *Report an Issue* buttons in Settings → About, which open your browser. Check: `grep -rn "http" Sources/` (all in `Updater.swift` and the About pane).
 - **No permissions by default.** Accessibility is asked for only if you turn on icon tracking, and only to see and move menu bar icons. See [Permissions](#permissions).
 - **Writes only its own settings,** to `com.twodxme.tuck` in your user defaults. That includes, only with tracking on, which apps it has already checked for new icons and how often you open each tucked icon (a week's worth, for the untuck suggestion; turn it off and nothing is counted). One exception, only if you choose *Compact* or *Tight* icon spacing: the two macOS-wide keys `NSStatusItemSpacing` and `NSStatusItemSelectionPadding`. Setting spacing back to *macOS default* removes them.
-- **Small enough to read.** About 3,200 lines of Swift with no third-party dependencies, only Apple's frameworks. MIT licensed.
+- **Small enough to read.** About 4,300 lines of Swift with no third-party dependencies, only Apple's frameworks. MIT licensed.
 - **Releases are built in public, and you can prove it.** Each release is built by [GitHub Actions](.github/workflows/release.yml) from the tagged commit, after the tests pass. Since 1.2.2 every `Tuck.zip` carries a signed [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations) (Sigstore), so you can check that a download came from this repository's workflow and which commit it was built from, and a SHA-256 checksum. Homebrew checks the checksum for you; for a manual download:
 
   ```bash
