@@ -89,7 +89,7 @@ Tuck sits in your menu bar all day, so here is exactly what it does and doesn't 
   ```
 
   Or skip the download and [build it yourself](#install).
-- **Honest about signing.** Tuck isn't notarized, because notarizing needs a paid Apple Developer account. That is why macOS asks you to approve it after every download (see [Opening it the first time](#opening-it-the-first-time)). Builds are ad-hoc signed, with the hardened runtime so nothing can be injected into Tuck. The release workflow can sign with Tuck's own self-signed certificate instead, so Accessibility permission carries over between updates, once that certificate is set up. A self-signed certificate doesn't satisfy Gatekeeper, so the approval step stays either way.
+- **Honest about signing.** Tuck isn't notarized, because notarizing needs a paid Apple Developer account. That is why macOS asks you to approve it after every download (see [Opening it the first time](#opening-it-the-first-time)). Since 1.4.0, releases are signed with Tuck's own self-signed certificate (your own builds are ad-hoc signed), always with the hardened runtime so nothing can be injected into Tuck. The certificate keeps the signature the same from release to release, so macOS keeps Tuck's Accessibility permission across updates. It doesn't satisfy Gatekeeper, so the approval step stays.
 
 ### Uninstall
 
@@ -178,7 +178,7 @@ Installing in place is careful about what it runs, because an update Tuck instal
 3. It unpacks to Tuck, at the version the release names, with its code signature intact.
 4. If your copy is signed with Tuck's release certificate, the download is signed with the same one.
 
-Updating in place starts with the version after 1.3.0: copies from before have no updater, so install that one by hand (or with Homebrew). From then on Tuck can update itself.
+Updating in place starts with 1.4.0: copies from before have no updater, so install 1.4.0 by hand (or with Homebrew). From then on Tuck can update itself.
 
 Installed with Homebrew? Tuck updates itself in place there too. `brew upgrade` still works as well; if Tuck already updated itself, it just installs the same version again.
 
@@ -246,7 +246,7 @@ If macOS itself uses a shortcut (Spotlight, screenshots, Mission Control), Setti
 
 **Accessibility**, only if you turn on *Count and list tucked icons*: macOS has no other way to see other apps' menu bar icons or move them.
 
-Tuck is ad-hoc signed, so macOS sees every new version as a different app: after an update the old Accessibility entry stays switched on but does nothing. (Once releases are signed with Tuck's own certificate, the permission will carry over instead.) Settings → Tucked Icons then shows **Repair Permission**, which removes Tuck's stale entry and asks again (the same as `tccutil reset Accessibility com.twodxme.tuck`).
+Since 1.4.0, releases are signed with Tuck's own certificate, so macOS keeps the permission across updates. Coming from 1.3.0 or earlier (ad-hoc signed, so macOS sees each version as a different app), or running your own build, the old entry can stay switched on but do nothing.
 
 ## Resource use
 
