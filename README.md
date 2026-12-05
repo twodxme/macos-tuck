@@ -154,6 +154,7 @@ open tuck://all         # show the always-hidden section too, or back
 open tuck://quickopen   # the quick open menu
 open tuck://menu        # Tuck's menu
 open tuck://settings
+open tuck://diagnostics # copy a diagnostics report, as Settings → About → Copy Diagnostics does
 ```
 
 ## Updates
@@ -258,6 +259,10 @@ macOS gives apps no way to hide another app's menu bar icon. Tuck adds a divider
 Recent macOS drops a menu bar item wider than about half the screen, so the divider is sized to just past the space right of the notch (or just under half the screen without one) instead of a fixed huge width, and resized when displays change. Tuck refuses to collapse if the divider ends up right of its arrow (that would push the arrow away too) and says so in the arrow's tooltip.
 
 A few macOS 27 details Tuck works around: clicks on menu bar icons arrive without their modifier keys (so ⌥-click reads the keyboard directly), freshly created icons report no position for about 0.3 s (so launch waits for real ones), and scroll events never reach menu bar icons.
+
+## Reporting a problem
+
+**Settings → About → Copy Diagnostics** copies a short report to paste into [an issue](https://github.com/twodxme/macos-tuck/issues): Tuck's and macOS's versions, your display setup, the settings you've changed, Tuck's state, and its log from the last ten minutes. It has no icon or app names and nothing personal, and Tuck sends nothing: you paste it yourself, so you can read it first.
 
 ## Develop
 

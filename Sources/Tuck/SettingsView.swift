@@ -30,6 +30,7 @@ final class SettingsModel: ObservableObject {
   var resetLayout: () -> Void = {}
   var forgetUsage: () -> Void = {}
   var showGuide: () -> Void = {}
+  var copyDiagnostics: () -> Void = {}
 
   let updater: Updater
 
@@ -131,7 +132,7 @@ struct SettingsView: View {
         case .hiding: HidingPane(model: model)
         case .tucked: TuckedPane(model: model)
         case .appearance: AppearancePane(model: model)
-        case .about: AboutPane()
+        case .about: AboutPane(model: model)
         }
       }
       .formStyle(.grouped)
@@ -516,6 +517,9 @@ private struct AppearancePane: View {
 }
 
 private struct AboutPane: View {
+  @ObservedObject var model: SettingsModel
+  @State private var copied = false
+
   var body: some View {
     VStack(spacing: 10) {
       TuckLogo(size: 64)
@@ -530,6 +534,12 @@ private struct AboutPane: View {
       HStack(spacing: 10) {
         Button("GitHub") { open("https://github.com/twodxme/macos-tuck") }
         Button("Report an Issue") { open("https://github.com/twodxme/macos-tuck/issues") }
+        Button(copied ? "Copied" : "Copy Diagnostics") {
+          model.copyDiagnostics()
+          copied = true
+          DispatchQueue.main.asyncAfter(deadline: .now() + 2) { copied = false }
+        }
+        .help("Copies versions, display setup, changed settings and Tuck's recent log, for a bug report. No icon or app names; nothing is sent.")
       }
       .padding(.top, 8)
 

@@ -49,6 +49,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     model.resetLayout = { [weak self] in self?.status.resetLayout() }
     model.forgetUsage = { [weak self] in self?.forgetUsage() }
     model.showGuide = { [weak self] in self?.showGuide() }
+    model.copyDiagnostics = { [weak self] in
+      guard let self else { return }
+      Diagnostics.copy(state: .init(mode: String(describing: self.status.mode), misplaced: self.status.isMisplaced,
+                                    tuckedCount: self.status.tucked.count, hiddenByNotch: self.status.hiddenByNotch.count))
+    }
     guide.onFinish = { [weak self] in self?.status.endGuide() }
     status.onTuckedChange = { [weak self] items in self?.model.tucked = items }
     status.onOpenedTucked = { [weak self] item in self?.recordOpen(item) }
@@ -214,7 +219,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: work)
   }
 
-  /// tuck://toggle, expand, collapse, all, quickopen, settings, menu
+  /// tuck://toggle, expand, collapse, all, quickopen, settings, menu, diagnostics
   @objc private func handleURL(_ event: NSAppleEventDescriptor, withReply reply: NSAppleEventDescriptor) {
     guard let s = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue,
           let host = URL(string: s)?.host else { return }
@@ -226,6 +231,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     case "quickopen": status.quickOpen()
     case "settings": settingsWindow.show()
     case "menu": status.showMenu()
+    case "diagnostics": model.copyDiagnostics()
     default: break
     }
   }
