@@ -22,6 +22,9 @@
 "Another of Tuck's shortcuts uses this combination." = "Tuck の別のショートカットがこの組み合わせを使っています。";
 "Another of Tuck's shortcuts uses this combination. Pick another." = "Tuck の別のショートカットがこの組み合わせを使っています。別のものを選んでください。";
 "Appearance" = "外観";
+"Apply" = "適用";
+"Apply %@" = "%@ を適用";
+"Apply moves icons across the divider for you. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "「適用」でアイコンを区切り線の反対側へ移動します。集中モードや時刻で切り替えるには、tuck://layout/Work を開くショートカットのオートメーションを作成します。";
 "Arrow" = "矢印";
 "Arrow and divider" = "矢印と区切り線";
 "Auto-hide" = "自動で隠す";
@@ -45,6 +48,8 @@
 "Couldn't unpack the download." = "ダウンロードを展開できませんでした。";
 "Count and list tucked icons" = "しまったアイコンを数えて一覧表示";
 "Custom" = "カスタム";
+"Delete" = "削除";
+"Delete %@" = "%@ を削除";
 "Don't suggest this one again" = "この提案を今後表示しない";
 "Dots" = "ドット";
 "Double" = "二重";
@@ -78,10 +83,12 @@
 "Installing %@…" = "%@ をインストール中…";
 "Launch at login" = "ログイン時に起動";
 "Layout" = "配置";
+"Layouts (experimental)" = "レイアウト（試験的）";
 "Menu bar" = "メニューバー";
 "Menu bar, left to right: always-hidden icons, dashed divider, tucked icons, divider, Tuck's arrow, always-shown icons." = "メニューバー（左から右）：常に隠すアイコン、破線の区切り線、しまったアイコン、区切り線、Tuck の矢印、常に表示するアイコン。";
 "Menu bar, left to right: tucked icons, divider, Tuck's arrow, always-shown icons." = "メニューバー（左から右）：しまったアイコン、区切り線、Tuck の矢印、常に表示するアイコン。";
 "Move it right of the arrow, always in view" = "矢印の右に移動して常に表示";
+"Name, like Work" = "名前（例：仕事）";
 "Needs Accessibility permission" = "アクセシビリティの許可が必要です";
 "New" = "新規";
 "No shortcut" = "ショートカットなし";
@@ -116,6 +123,8 @@
 "Right-click for settings" = "右クリックで設定";
 "Same as the main shortcut, so it's off." = "メインのショートカットと同じなのでオフです。";
 "Same as ⌥-clicking the arrow" = "矢印の ⌥-クリックと同じ";
+"Save Current" = "現在の状態を保存";
+"Saves which icons are tucked right now under this name" = "今しまっているアイコンをこの名前で保存します";
 "Scripting" = "スクリプト";
 "Settings…" = "設定…";
 "Shortcut" = "ショートカット";

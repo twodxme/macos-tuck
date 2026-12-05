@@ -22,6 +22,9 @@
 "Another of Tuck's shortcuts uses this combination." = "Un autre raccourci de Tuck utilise cette combinaison.";
 "Another of Tuck's shortcuts uses this combination. Pick another." = "Un autre raccourci de Tuck utilise cette combinaison. Choisissez-en une autre.";
 "Appearance" = "Apparence";
+"Apply" = "Appliquer";
+"Apply %@" = "Appliquer %@";
+"Apply moves icons across the divider for you. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "« Appliquer » déplace les icônes de part et d’autre du séparateur pour vous. Pour changer selon un mode de concentration ou l’heure, créez une automatisation Raccourcis qui ouvre tuck://layout/Work.";
 "Arrow" = "Flèche";
 "Arrow and divider" = "Flèche et séparateur";
 "Auto-hide" = "Masquage auto";
@@ -45,6 +48,8 @@
 "Couldn't unpack the download." = "Impossible de décompresser le téléchargement.";
 "Count and list tucked icons" = "Compter et lister les icônes rangées";
 "Custom" = "Personnalisé";
+"Delete" = "Supprimer";
+"Delete %@" = "Supprimer %@";
 "Don't suggest this one again" = "Ne plus suggérer celle-ci";
 "Dots" = "Points";
 "Double" = "Double";
@@ -78,10 +83,12 @@
 "Installing %@…" = "Installation de %@…";
 "Launch at login" = "Ouvrir à la connexion";
 "Layout" = "Disposition";
+"Layouts (experimental)" = "Dispositions (expérimental)";
 "Menu bar" = "Barre des menus";
 "Menu bar, left to right: always-hidden icons, dashed divider, tucked icons, divider, Tuck's arrow, always-shown icons." = "Barre des menus, de gauche à droite : icônes toujours masquées, séparateur en pointillés, icônes rangées, séparateur, flèche de Tuck, icônes toujours affichées.";
 "Menu bar, left to right: tucked icons, divider, Tuck's arrow, always-shown icons." = "Barre des menus, de gauche à droite : icônes rangées, séparateur, flèche de Tuck, icônes toujours affichées.";
 "Move it right of the arrow, always in view" = "La déplacer à droite de la flèche, toujours visible";
+"Name, like Work" = "Nom, par ex. Travail";
 "Needs Accessibility permission" = "Nécessite l’autorisation d’accessibilité";
 "New" = "Nouveau";
 "No shortcut" = "Aucun raccourci";
@@ -116,6 +123,8 @@
 "Right-click for settings" = "Clic droit pour les réglages";
 "Same as the main shortcut, so it's off." = "Identique au raccourci principal, donc désactivé.";
 "Same as ⌥-clicking the arrow" = "Comme un ⌥-clic sur la flèche";
+"Save Current" = "Enregistrer l’actuelle";
+"Saves which icons are tucked right now under this name" = "Enregistre sous ce nom les icônes rangées en ce moment";
 "Scripting" = "Scripts";
 "Settings…" = "Réglages…";
 "Shortcut" = "Raccourci";

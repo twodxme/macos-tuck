@@ -22,6 +22,9 @@
 "Another of Tuck's shortcuts uses this combination." = "Otro atajo de Tuck usa esta combinación.";
 "Another of Tuck's shortcuts uses this combination. Pick another." = "Otro atajo de Tuck usa esta combinación. Elige otra.";
 "Appearance" = "Apariencia";
+"Apply" = "Aplicar";
+"Apply %@" = "Aplicar %@";
+"Apply moves icons across the divider for you. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "«Aplicar» mueve los iconos al otro lado del separador por ti. Para cambiar con un modo de concentración o la hora, crea una automatización de Atajos que abra tuck://layout/Work.";
 "Arrow" = "Flecha";
 "Arrow and divider" = "Flecha y separador";
 "Auto-hide" = "Ocultar solo";
@@ -45,6 +48,8 @@
 "Couldn't unpack the download." = "No se pudo descomprimir la descarga.";
 "Count and list tucked icons" = "Contar y listar iconos guardados";
 "Custom" = "Personalizado";
+"Delete" = "Eliminar";
+"Delete %@" = "Eliminar %@";
 "Don't suggest this one again" = "No volver a sugerir este";
 "Dots" = "Puntos";
 "Double" = "Doble";
@@ -78,10 +83,12 @@
 "Installing %@…" = "Instalando %@…";
 "Launch at login" = "Abrir al iniciar sesión";
 "Layout" = "Disposición";
+"Layouts (experimental)" = "Disposiciones (experimental)";
 "Menu bar" = "Barra de menús";
 "Menu bar, left to right: always-hidden icons, dashed divider, tucked icons, divider, Tuck's arrow, always-shown icons." = "Barra de menús, de izquierda a derecha: iconos siempre ocultos, separador discontinuo, iconos guardados, separador, flecha de Tuck, iconos siempre visibles.";
 "Menu bar, left to right: tucked icons, divider, Tuck's arrow, always-shown icons." = "Barra de menús, de izquierda a derecha: iconos guardados, separador, flecha de Tuck, iconos siempre visibles.";
 "Move it right of the arrow, always in view" = "Moverlo a la derecha de la flecha, siempre a la vista";
+"Name, like Work" = "Nombre, como Trabajo";
 "Needs Accessibility permission" = "Necesita permiso de accesibilidad";
 "New" = "Nuevo";
 "No shortcut" = "Sin atajo";
@@ -116,6 +123,8 @@
 "Right-click for settings" = "Clic derecho para ajustes";
 "Same as the main shortcut, so it's off." = "Igual que el atajo principal, así que está desactivado.";
 "Same as ⌥-clicking the arrow" = "Igual que ⌥-clic en la flecha";
+"Save Current" = "Guardar actual";
+"Saves which icons are tucked right now under this name" = "Guarda con este nombre qué iconos están guardados ahora";
 "Scripting" = "Scripts";
 "Settings…" = "Ajustes…";
 "Shortcut" = "Atajo";

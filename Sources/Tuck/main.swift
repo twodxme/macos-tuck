@@ -49,6 +49,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     model.resetLayout = { [weak self] in self?.status.resetLayout() }
     model.forgetUsage = { [weak self] in self?.forgetUsage() }
     model.showGuide = { [weak self] in self?.showGuide() }
+    model.layouts = IconLayouts.load(from: .standard)
+    model.saveLayout = { [weak self] name in
+      guard let self, !name.isEmpty else { return }
+      self.model.layouts.layouts[name] = Set(self.status.tucked.map(\.item.key))
+      self.model.layouts.save(to: .standard)
+    }
+    model.deleteLayout = { [weak self] name in
+      guard let self else { return }
+      self.model.layouts.layouts[name] = nil
+      self.model.layouts.save(to: .standard)
+    }
+    model.applyLayout = { [weak self] name in self?.applyLayout(named: name) }
     model.copyDiagnostics = { [weak self] in
       guard let self else { return }
       Diagnostics.copy(state: .init(mode: String(describing: self.status.mode), misplaced: self.status.isMisplaced,
@@ -148,6 +160,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     model.iconShortcutStatus = iconStatus
   }
 
+  /// Applies a saved layout by name (Settings, or tuck://layout/<name>).
+  private func applyLayout(named name: String) {
+    guard let want = IconLayouts.load(from: .standard).layouts[name] else { return }
+    status.applyLayout(want)
+  }
+
   private func showGuide() {
     status.beginGuide()
     // After the bar has relaid out with the divider showing.
@@ -219,7 +237,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: work)
   }
 
-  /// tuck://toggle, expand, collapse, all, quickopen, settings, menu, diagnostics
+  /// tuck://toggle, expand, collapse, all, quickopen, settings, menu,
+  /// diagnostics, layout/<name>
   @objc private func handleURL(_ event: NSAppleEventDescriptor, withReply reply: NSAppleEventDescriptor) {
     guard let s = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue,
           let host = URL(string: s)?.host else { return }
@@ -232,6 +251,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     case "settings": settingsWindow.show()
     case "menu": status.showMenu()
     case "diagnostics": model.copyDiagnostics()
+    case "layout": if let name = IconLayouts.name(fromLinkPath: URL(string: s)?.path ?? "") { applyLayout(named: name) }
     default: break
     }
   }

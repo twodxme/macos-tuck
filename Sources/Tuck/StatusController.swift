@@ -54,6 +54,8 @@ final class StatusController: NSObject {
 
   /// Tucked icons from the last scan (only when `trackTucked` is on).
   var tucked: [TuckedScanner.Found] = []
+  /// Every icon the last scan found, tucked or not (for layouts).
+  var lastFound: [TuckedScanner.Found] = []
   /// Icons the last scan found under the notch, where macOS draws nothing.
   var hiddenByNotch: [BarItem] = []
   /// Keys of tucked icons that turned up after their app launched (see

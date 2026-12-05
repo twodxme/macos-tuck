@@ -30,6 +30,10 @@ final class SettingsModel: ObservableObject {
   var resetLayout: () -> Void = {}
   var forgetUsage: () -> Void = {}
   var showGuide: () -> Void = {}
+  @Published var layouts = IconLayouts()
+  var saveLayout: (String) -> Void = { _ in }
+  var deleteLayout: (String) -> Void = { _ in }
+  var applyLayout: (String) -> Void = { _ in }
   var copyDiagnostics: () -> Void = {}
 
   let updater: Updater
@@ -476,6 +480,8 @@ private struct TuckedPane: View {
             Caption(L("Each opens its icon's menu, tucked or not. Set them in the list above."))
           }
         }
+
+        LayoutsSection(model: model)
       }
     }
   }
@@ -567,6 +573,51 @@ private struct AboutPane: View {
 
   private func open(_ s: String) {
     if let url = URL(string: s) { NSWorkspace.shared.open(url) }
+  }
+}
+
+/// Saved layouts: which icons are tucked, by name, applied on demand or by
+/// tuck://layout/<name> (from a Shortcuts automation, say, on a Focus).
+private struct LayoutsSection: View {
+  @ObservedObject var model: SettingsModel
+  @State private var newName = ""
+
+  var body: some View {
+    Section {
+      ForEach(model.layouts.names, id: \.self) { name in
+        HStack {
+          Text(name)
+          Text(L("%d tucked", model.layouts.layouts[name]?.count ?? 0)).font(.caption).foregroundStyle(.secondary)
+          Spacer()
+          Button(L("Apply")) { model.applyLayout(name) }
+            .controlSize(.small)
+            .accessibilityLabel(L("Apply %@", name))
+          Button(L("Delete")) { model.deleteLayout(name) }
+            .controlSize(.small)
+            .accessibilityLabel(L("Delete %@", name))
+        }
+      }
+      HStack {
+        TextField(L("Name, like Work"), text: $newName)
+          .textFieldStyle(.roundedBorder)
+          .onSubmit(save)
+        Button(L("Save Current")) { save() }
+          .controlSize(.small)
+          .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
+          .help(L("Saves which icons are tucked right now under this name"))
+      }
+    } header: {
+      SectionTitle(L("Layouts (experimental)"))
+    } footer: {
+      Caption(L("Apply moves icons across the divider for you. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work."))
+    }
+  }
+
+  private func save() {
+    let name = newName.trimmingCharacters(in: .whitespaces)
+    guard !name.isEmpty else { return }
+    model.saveLayout(name)
+    newName = ""
   }
 }
 

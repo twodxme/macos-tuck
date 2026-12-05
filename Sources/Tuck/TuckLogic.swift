@@ -143,3 +143,43 @@ struct UsageLog: Equatable {
     }
   }
 }
+
+/// Saved arrangements of tucked icons ("Work", "Home"): each is the set of
+/// icon keys (`BarItem.key`) to keep tucked. Applying one moves icons
+/// across the divider with the same ⌘-drag as Untuck. Switching by Focus
+/// or time of day is a Shortcuts automation opening tuck://layout/<name>,
+/// so Tuck needs no extra permission for it.
+struct IconLayouts: Equatable {
+  var layouts: [String: Set<String>] = [:]
+
+  static let key = "iconLayouts"
+
+  var names: [String] { layouts.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending } }
+
+  static func load(from d: UserDefaults) -> IconLayouts {
+    var l = IconLayouts()
+    for (name, keys) in d.dictionary(forKey: key) ?? [:] {
+      if let keys = keys as? [String], !name.isEmpty { l.layouts[name] = Set(keys) }
+    }
+    return l
+  }
+
+  func save(to d: UserDefaults) {
+    if layouts.isEmpty { d.removeObject(forKey: Self.key) } else {
+      d.set(layouts.mapValues { $0.sorted() }, forKey: Self.key)
+    }
+  }
+
+  /// What applying `want` needs from here: icons to tuck (visible now, in
+  /// the layout) and icons to untuck (tucked now, not in it). Icons the
+  /// layout names that aren't in the menu bar are left alone.
+  static func moves(tucked: [BarItem], visible: [BarItem], want: Set<String>) -> (tuck: [BarItem], untuck: [BarItem]) {
+    (visible.filter { want.contains($0.key) }, tucked.filter { !want.contains($0.key) })
+  }
+
+  /// A layout name from a tuck://layout/<name> link (percent-decoded).
+  static func name(fromLinkPath path: String) -> String? {
+    let name = path.split(separator: "/", omittingEmptySubsequences: true).first.map(String.init)?.removingPercentEncoding
+    return (name?.isEmpty ?? true) ? nil : name
+  }
+}

@@ -22,6 +22,9 @@
 "Another of Tuck's shortcuts uses this combination." = "Tuck 的另一个快捷键已使用此组合。";
 "Another of Tuck's shortcuts uses this combination. Pick another." = "Tuck 的另一个快捷键已使用此组合。请另选一个。";
 "Appearance" = "外观";
+"Apply" = "应用";
+"Apply %@" = "应用 %@";
+"Apply moves icons across the divider for you. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "“应用”会替你把图标移到分隔线另一侧。要随专注模式或时间切换，请创建一个打开 tuck://layout/Work 的快捷指令自动化。";
 "Arrow" = "箭头";
 "Arrow and divider" = "箭头和分隔线";
 "Auto-hide" = "自动隐藏";
@@ -45,6 +48,8 @@
 "Couldn't unpack the download." = "无法解压下载内容。";
 "Count and list tucked icons" = "统计并列出收起的图标";
 "Custom" = "自定";
+"Delete" = "删除";
+"Delete %@" = "删除 %@";
 "Don't suggest this one again" = "不再建议此项";
 "Dots" = "圆点";
 "Double" = "双";
@@ -78,10 +83,12 @@
 "Installing %@…" = "正在安装 %@…";
 "Launch at login" = "登录时启动";
 "Layout" = "布局";
+"Layouts (experimental)" = "布局（实验性）";
 "Menu bar" = "菜单栏";
 "Menu bar, left to right: always-hidden icons, dashed divider, tucked icons, divider, Tuck's arrow, always-shown icons." = "菜单栏从左到右：始终隐藏的图标、虚线分隔线、收起的图标、分隔线、Tuck 的箭头、始终显示的图标。";
 "Menu bar, left to right: tucked icons, divider, Tuck's arrow, always-shown icons." = "菜单栏从左到右：收起的图标、分隔线、Tuck 的箭头、始终显示的图标。";
 "Move it right of the arrow, always in view" = "移到箭头右侧，始终可见";
+"Name, like Work" = "名称，例如“工作”";
 "Needs Accessibility permission" = "需要辅助功能权限";
 "New" = "新";
 "No shortcut" = "无快捷键";
@@ -116,6 +123,8 @@
 "Right-click for settings" = "右键点按打开设置";
 "Same as the main shortcut, so it's off." = "与主快捷键相同，因此已关闭。";
 "Same as ⌥-clicking the arrow" = "与按住 ⌥ 点按箭头相同";
+"Save Current" = "存储当前";
+"Saves which icons are tucked right now under this name" = "以此名称存储当前收起的图标";
 "Scripting" = "脚本";
 "Settings…" = "设置…";
 "Shortcut" = "快捷键";

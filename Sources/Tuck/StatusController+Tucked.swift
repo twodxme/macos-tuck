@@ -10,7 +10,7 @@ extension StatusController {
 
   /// Scan once the bar has settled after opening. Hidden icons only exist
   /// for Accessibility while on screen, so this never runs while collapsed.
-  private var canScan: Bool { settings.trackTucked && TuckedScanner.isTrusted }
+  var canScan: Bool { settings.trackTucked && TuckedScanner.isTrusted }
 
   func scheduleScan() {
     scanTimer?.invalidate(); scanTimer = nil
@@ -28,6 +28,7 @@ extension StatusController {
     TuckedScanner.scan { [weak self] found in
       guard let self, self.expanded else { then?(); return }
       let items = found.map(\.item)
+      self.lastFound = found
       self.rememberOwners(items)
       self.hiddenByNotch = itemsUnderNotch(items, notch: notch)
       let tuckedSet = tuckedItems(items, dividerMinX: dividerX, hiddenDividerMinX: includeHidden ? nil : hiddenX)

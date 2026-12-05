@@ -138,6 +138,7 @@ Turn on **Settings → Count and list tucked icons** (it asks for Accessibility;
 - **a shortcut per icon**: give a tucked icon ⌃⌥1 to ⌃⌥9 in Settings → Tucked Icons, and that shortcut opens its menu straight away
 - **show new icons**: macOS puts a newly launched menu bar app's icon at the far left, which is behind Tuck's divider. When a menu bar app Tuck hasn't seen before launches, Tuck peeks: if the app added an icon, Tuck stays open with it marked *New*; if not, it tucks away again and won't check that app again
 - **spot icons behind the notch**: the menu tells you when icons are hidden under the camera housing, where macOS draws nothing
+- **layouts** *(experimental)*: save which icons are tucked under a name (Work, Home) in Settings → Tucked Icons, and apply one later; Tuck moves the icons across the divider for you. To switch with a Focus or the time of day, make a Shortcuts personal automation that opens `tuck://layout/Work`
 - **suggest untucking**: if you open the same tucked icon five times in a week, the menu offers to move it back into view (or not to ask again). The counts stay on your Mac
 
 ![Quick open: a menu under the arrow lists the tucked icons by name](docs/quick-open.png)
@@ -155,7 +156,10 @@ open tuck://quickopen   # the quick open menu
 open tuck://menu        # Tuck's menu
 open tuck://settings
 open tuck://diagnostics # copy a diagnostics report, as Settings → About → Copy Diagnostics does
+open tuck://layout/Work # apply the saved layout named Work
 ```
+
+In the Shortcuts app, use the **Open URLs** action with any of these: that's how a Focus, a time of day or a location can drive Tuck.
 
 ## Updates
 

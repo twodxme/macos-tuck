@@ -22,6 +22,9 @@
 "Another of Tuck's shortcuts uses this combination." = "Ein anderer Tuck-Kurzbefehl nutzt diese Kombination.";
 "Another of Tuck's shortcuts uses this combination. Pick another." = "Ein anderer Tuck-Kurzbefehl nutzt diese Kombination. Wähle eine andere.";
 "Appearance" = "Darstellung";
+"Apply" = "Anwenden";
+"Apply %@" = "%@ anwenden";
+"Apply moves icons across the divider for you. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "„Anwenden“ verschiebt Symbole für dich über den Trenner. Um mit einem Fokus oder zu einer Tageszeit zu wechseln, erstelle eine Kurzbefehle-Automation, die tuck://layout/Work öffnet.";
 "Arrow" = "Pfeil";
 "Arrow and divider" = "Pfeil und Trenner";
 "Auto-hide" = "Automatisch ausblenden";
@@ -45,6 +48,8 @@
 "Couldn't unpack the download." = "Der Download konnte nicht entpackt werden.";
 "Count and list tucked icons" = "Verstaute Symbole zählen und auflisten";
 "Custom" = "Eigener";
+"Delete" = "Löschen";
+"Delete %@" = "%@ löschen";
 "Don't suggest this one again" = "Diesen nicht mehr vorschlagen";
 "Dots" = "Punkte";
 "Double" = "Doppelt";
@@ -78,10 +83,12 @@
 "Installing %@…" = "%@ wird installiert …";
 "Launch at login" = "Bei der Anmeldung starten";
 "Layout" = "Anordnung";
+"Layouts (experimental)" = "Anordnungen (experimentell)";
 "Menu bar" = "Menüleiste";
 "Menu bar, left to right: always-hidden icons, dashed divider, tucked icons, divider, Tuck's arrow, always-shown icons." = "Menüleiste von links nach rechts: immer versteckte Symbole, gestrichelter Trenner, verstaute Symbole, Trenner, Tucks Pfeil, immer sichtbare Symbole.";
 "Menu bar, left to right: tucked icons, divider, Tuck's arrow, always-shown icons." = "Menüleiste von links nach rechts: verstaute Symbole, Trenner, Tucks Pfeil, immer sichtbare Symbole.";
 "Move it right of the arrow, always in view" = "Rechts neben den Pfeil verschieben, immer sichtbar";
+"Name, like Work" = "Name, z. B. Arbeit";
 "Needs Accessibility permission" = "Braucht Bedienungshilfen-Erlaubnis";
 "New" = "Neu";
 "No shortcut" = "Kein Kurzbefehl";
@@ -116,6 +123,8 @@
 "Right-click for settings" = "Rechtsklick für Einstellungen";
 "Same as the main shortcut, so it's off." = "Gleich wie der Hauptkurzbefehl, daher aus.";
 "Same as ⌥-clicking the arrow" = "Wie ⌥-Klick auf den Pfeil";
+"Save Current" = "Aktuelle sichern";
+"Saves which icons are tucked right now under this name" = "Sichert unter diesem Namen, welche Symbole gerade verstaut sind";
 "Scripting" = "Skripte";
 "Settings…" = "Einstellungen …";
 "Shortcut" = "Kurzbefehl";

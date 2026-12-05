@@ -111,3 +111,39 @@ import Testing
     #expect(back.dismissed == ["b"])
   }
 }
+
+@Suite struct IconLayoutTests {
+  func item(_ name: String, _ x: CGFloat) -> BarItem {
+    BarItem(app: name, label: "", frame: CGRect(x: x, y: 0, width: 24, height: 24), pid: 1, bundleID: "com.\(name)")
+  }
+
+  @Test func movesToReachALayout() {
+    let tucked = [item("slack", 100), item("dropbox", 130)]
+    let visible = [item("zoom", 900), item("wifi", 930)]
+    // Work: keep Dropbox and Zoom tucked, Slack in view.
+    let want: Set = [item("dropbox", 0).key, item("zoom", 0).key, item("gone", 0).key]
+    let m = IconLayouts.moves(tucked: tucked, visible: visible, want: want)
+    #expect(m.tuck.map(\.app) == ["zoom"])
+    #expect(m.untuck.map(\.app) == ["slack"])
+    // Already there: nothing to do.
+    let done = IconLayouts.moves(tucked: [item("dropbox", 0), item("zoom", 0)], visible: [item("slack", 0)], want: want)
+    #expect(done.tuck.isEmpty && done.untuck.isEmpty)
+  }
+
+  @Test func layoutNamesFromLinks() {
+    #expect(IconLayouts.name(fromLinkPath: "/Work") == "Work")
+    #expect(IconLayouts.name(fromLinkPath: "/Deep%20Focus") == "Deep Focus")
+    #expect(IconLayouts.name(fromLinkPath: "/") == nil)
+  }
+
+  @Test func layoutsRoundTrip() {
+    let name = "tuck-tests-\(UUID().uuidString)"
+    let d = UserDefaults(suiteName: name)!
+    defer { d.removePersistentDomain(forName: name) }
+    var l = IconLayouts()
+    l.layouts = ["Work": ["a|b|0"], "Home": []]
+    l.save(to: d)
+    #expect(IconLayouts.load(from: d) == l)
+    #expect(l.names == ["Home", "Work"])
+  }
+}
