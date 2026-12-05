@@ -3,8 +3,8 @@ import AppKit
 /// The first-run guide: a small card under Tuck's divider that teaches the
 /// one gesture everything depends on (⌘-drag icons left of the divider),
 /// while the divider pulses. Shown once, to new installs only; Settings →
-/// Hiding can bring it back. It goes away with "Got it", or by itself once
-/// the person ⌘-drags something in the menu bar.
+/// Hiding (or tuck://guide) brings it back. It goes away with "Got it", or
+/// by itself once the person ⌘-drags something in the menu bar.
 @MainActor
 final class Guide {
   /// Set once the guide has been seen (or Tuck was already in use).
@@ -83,8 +83,9 @@ final class Guide {
     var x = anchor.frame.midX - size.width / 2
     x = min(max(x, screen.frame.minX + 8), screen.frame.maxX - 8 - size.width)
     let frame = NSRect(x: x, y: anchor.frame.minY - size.height - pointer - 4, width: size.width, height: size.height + pointer)
-    // Key-capable, so "Got it" takes the first click and Return or Escape
-    // work; non-activating, so the front app keeps focus.
+    // Key-capable, so "Got it" takes the first click (and, once clicked
+    // into, Return and Escape work); non-activating and never made key on
+    // its own, so the front app keeps the keyboard.
     let w = DrawerWindow(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     w.onCancel = { [weak self] in self?.close(finished: true) }
     w.isOpaque = false

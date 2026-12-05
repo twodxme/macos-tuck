@@ -157,6 +157,8 @@ open tuck://menu        # Tuck's menu
 open tuck://settings
 open tuck://diagnostics # copy a diagnostics report, as Settings → About → Copy Diagnostics does
 open tuck://layout/Work # apply the saved layout named Work
+open tuck://reset-layout # put the arrow and divider back in order
+open tuck://guide       # show the first-run guide again
 ```
 
 In the Shortcuts app, use the **Open URLs** action with any of these: that's how a Focus, a time of day or a location can drive Tuck.
