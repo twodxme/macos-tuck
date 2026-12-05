@@ -107,6 +107,7 @@ If you changed icon spacing, set it back to *macOS default* in Settings first, o
 ## Use
 
 1. Hold **⌘** and drag the menu bar icons you want out of the way to the **left of Tuck's divider** ( | ). Drag them right of the arrow to bring them back.
+   The first time Tuck runs, a small card under the divider shows where, and Tuck stays open until you've got it. **Settings → Hiding → Show Me** brings it back.
 2. **Click** the arrow to show or hide them, or press **⌥⌘\\** from anywhere.
 3. **Hold** the shortcut to peek: the icons tuck away again when you let go.
 4. **Right-click** (or ⌃-click) the arrow for Tuck's menu.

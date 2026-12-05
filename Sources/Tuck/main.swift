@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private let panelModel = PanelModel()
   private let hotKeys = HotKeys()
   private let updater = Updater()
+  private let guide = Guide()
   private var usage = UsageLog.load(from: .standard)
   private var defaultsReload: DispatchWorkItem?
   /// A second copy, launched from another folder, asks this one to show
@@ -28,7 +29,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       return
     }
     let settings = TuckSettings.load(from: .standard)
-    status = StatusController(settings: settings)
+    Guide.markDoneIfAlreadyUsed()
+    status = StatusController(settings: settings, guiding: !Guide.isDone)
 
     model = SettingsModel(settings: settings, updater: updater)
     model.onChange = { [weak self] new in
@@ -46,6 +48,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     model.refreshTucked = { [weak self] in self?.status.withFreshScan { _ in } }
     model.resetLayout = { [weak self] in self?.status.resetLayout() }
     model.forgetUsage = { [weak self] in self?.forgetUsage() }
+    model.showGuide = { [weak self] in self?.showGuide() }
+    guide.onFinish = { [weak self] in self?.status.endGuide() }
     status.onTuckedChange = { [weak self] items in self?.model.tucked = items }
     status.onOpenedTucked = { [weak self] item in self?.recordOpen(item) }
     settingsWindow = SettingsWindow(model: model)
@@ -76,6 +80,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     registerHotKeys(settings)
     watchDefaults()
     scheduleUpdateChecks()
+    // New here: once the items are laid out, show what the divider is for.
+    if !Guide.isDone {
+      DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in self?.showGuide() }
+    }
     DistributedNotificationCenter.default().addObserver(
       forName: Self.showSettingsNote, object: nil, queue: .main
     ) { [weak self] _ in
@@ -133,6 +141,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         pressed: { [weak self] in self?.status.openTucked(key: key) }))
     }
     model.iconShortcutStatus = iconStatus
+  }
+
+  private func showGuide() {
+    status.beginGuide()
+    // After the bar has relaid out with the divider showing.
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+      guard let self, let button = self.status.dividerButton else { return }
+      self.guide.show(under: button)
+    }
   }
 
   // MARK: - updates (opt-in)

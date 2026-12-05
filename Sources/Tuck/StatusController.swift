@@ -77,8 +77,13 @@ final class StatusController: NSObject {
   private static let knownOwnersKey = "knownIconOwners"
   private static let autosaveNames = ["Arrow", "Divider", "HiddenDivider"].map { AppVariant.itemPrefix + $0 }
 
-  init(settings: TuckSettings) {
+  /// The first-run guide is up: Tuck stays open, so the divider it points
+  /// at stays visible.
+  var guiding: Bool
+
+  init(settings: TuckSettings, guiding: Bool = false) {
     self.settings = settings
+    self.guiding = guiding
     (arrow, divider) = Self.makeItems()
     super.init()
     configureItems()
@@ -227,8 +232,23 @@ final class StatusController: NSObject {
 
   /// See `TuckSettings.keepOpenWithoutNotch`.
   private var mayCollapseOnItsOwn: Bool {
-    TuckLogic.mayCollapseOnItsOwn(keepOpenWithoutNotch: settings.keepOpenWithoutNotch,
+    !guiding && TuckLogic.mayCollapseOnItsOwn(keepOpenWithoutNotch: settings.keepOpenWithoutNotch,
                                   screenHasNotch: (menuBarScreen?.safeAreaInsets.top ?? 0) > 0)
+  }
+
+  /// The divider's button, for the first-run guide to point at.
+  var dividerButton: NSStatusBarButton? { divider.button }
+
+  /// Shows the guide's divider: open, and nothing tucks away meanwhile.
+  func beginGuide() {
+    guiding = true
+    expand()
+  }
+
+  /// The guide is done: auto-hide and the rest carry on as usual.
+  func endGuide() {
+    guiding = false
+    setMode(mode)
   }
 
   /// The display whose menu bar holds Tuck's items right now.

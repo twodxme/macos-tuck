@@ -29,6 +29,7 @@ final class SettingsModel: ObservableObject {
   var refreshTucked: () -> Void = {}
   var resetLayout: () -> Void = {}
   var forgetUsage: () -> Void = {}
+  var showGuide: () -> Void = {}
 
   let updater: Updater
 
@@ -276,7 +277,13 @@ private struct HidingPane: View {
       } header: {
         SectionTitle("How it works")
       } footer: {
-        Caption("Hold ⌘ and drag a menu bar icon left of Tuck's divider ( | ) to tuck it, right of the arrow to bring it back.")
+        HStack {
+          Caption("Hold ⌘ and drag a menu bar icon left of Tuck's divider ( | ) to tuck it, right of the arrow to bring it back.")
+          Spacer()
+          Button("Show Me") { model.showGuide() }
+            .controlSize(.small)
+            .help("Point out the divider in the menu bar")
+        }
       }
 
       Section {
