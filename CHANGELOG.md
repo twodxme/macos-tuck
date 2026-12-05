@@ -1,0 +1,23 @@
+# Changelog
+
+Each release's section here becomes its notes on GitHub (and in Tuck's
+update prompt, through Release Notes). Add to **Unreleased** as you go;
+the release workflow publishes the section matching the tag.
+
+## Unreleased
+
+- **Updates.** Settings → General → Updates: Check Now, plus automatic checks and installs, both off by default. Tuck stays off the network unless you ask. Updates install in place only if signed with Tuck's update key (Ed25519), on top of the published checksum. Copies installed with Homebrew update in place too.
+- **First-run guide.** New installs get a card under the divider showing the ⌘-drag, with Tuck held open until you've got it. Settings → Hiding → Show Me brings it back.
+- **Copy Diagnostics** (Settings → About, or `tuck://diagnostics`) for bug reports: versions, displays, changed settings, recent log. No icon names, nothing sent.
+- **Tuck Dev** (`scripts/build-app.sh --dev`): a build that runs next to an installed Tuck.
+
+## 1.3.0
+
+- Opening Tuck again shows Settings, the way back when the arrow is out of reach.
+- Reset Layout puts the arrow and divider back in order.
+- New icons: when a menu bar app Tuck hasn't seen launches, Tuck peeks and marks its icon *New*.
+- Per-icon shortcuts (⌃⌥1–9), a custom shortcut (`customHotKey`), a notch warning, and untuck suggestions from local open counts.
+- Stay open on displays without a notch; the divider width follows the menu bar between displays.
+- Shortcuts warn when macOS uses the same one; `defaults write` changes apply live.
+- Fixes: Untuck and Open pick the right icon when an app has several; settings save only what you changed; launch works on a display left of the main one.
+- Swift 6, hardened runtime, Repair Permission, actions pinned by SHA.

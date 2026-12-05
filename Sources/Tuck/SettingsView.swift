@@ -575,7 +575,7 @@ private struct UpdatesSection: View {
       HStack {
         status
         Spacer()
-        if let r = updater.available, !isInstalling {
+        if let r = updater.available, !isInstalling, updater.state != .checking {
           Button("Release Notes") { NSWorkspace.shared.open(r.pageURL) }
             .controlSize(.small)
           Button(Updater.canInstallInPlace ? "Install and Restart"

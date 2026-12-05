@@ -101,13 +101,9 @@ final class Updater: ObservableObject {
   }
 
   @Published private(set) var state: State = .idle
-  /// Something to show in the menu: a newer version than this one.
-  var available: Release? {
-    switch state {
-    case .available(let r), .installing(let r): return r
-    default: return nil
-    }
-  }
+  /// A newer version than this one, from the last check that found one.
+  /// Kept through notes and failed installs, so the menu keeps offering it.
+  @Published private(set) var available: Release?
   var onChange: () -> Void = {}
 
   /// The public half of Tuck's update key (scripts/update-key.swift).
@@ -120,7 +116,8 @@ final class Updater: ObservableObject {
   private var scheduler: NSBackgroundActivityScheduler?
 
   /// No cookies, no cache, no stored credentials: each request stands alone.
-  private let session: URLSession = {
+  /// Made on first use, so a Tuck that never checks never creates one.
+  private lazy var session: URLSession = {
     let config = URLSessionConfiguration.ephemeral
     config.httpAdditionalHeaders = ["User-Agent": "Tuck/\(Updater.currentVersion)"]
     config.timeoutIntervalForRequest = 30
@@ -209,9 +206,11 @@ final class Updater: ObservableObject {
       UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastCheckKey)
       log.info("latest release \(release.version, privacy: .public), running \(Self.currentVersion, privacy: .public)")
       if isNewer(release.version, than: Self.currentVersion) {
+        available = release
         set(.available(release))
         return release
       }
+      available = nil
       set(.upToDate(checked: Date()))
       return nil
     } catch {

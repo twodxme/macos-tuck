@@ -74,8 +74,12 @@ jobs:
         run: |
           # Bare file name inside, so `shasum -a 256 -c Tuck.zip.sha256` works next to a download.
           (cd build && shasum -a 256 Tuck.zip | tee Tuck.zip.sha256)
+          # Notes: this version's section of CHANGELOG.md, else GitHub's generated ones.
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '$0 ~ "^## " { if (on) exit; on = ($2 == v) ; next } on' CHANGELOG.md > build/notes.md
+          if [[ -s build/notes.md ]]; then notes=(--notes-file build/notes.md); else notes=(--generate-notes); fi
           gh release create "$GITHUB_REF_NAME" build/Tuck.zip build/Tuck.zip.sha256 build/Tuck.zip.sig \
-            --title "Tuck $GITHUB_REF_NAME" --generate-notes
+            --title "Tuck $GITHUB_REF_NAME" "${notes[@]}"
       # Opens a pull request on the tap bumping the cask's version and
       # checksum. Needs TAP_TOKEN: a fine-grained token with Contents and
       # Pull requests write access to twodxme/homebrew-tap only. Skipped
