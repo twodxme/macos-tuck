@@ -4,14 +4,17 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
-## Unreleased
+## 1.4.0
 
-- **Updates.** Settings → General → Updates: Check Now, plus automatic checks and installs, both off by default. Tuck stays off the network unless you ask. Updates install in place only if signed with Tuck's update key (Ed25519), on top of the published checksum. Copies installed with Homebrew update in place too.
+- **Updates.** Settings → General → Updates: Check Now, plus automatic checks and installs, both off by default. Tuck stays off the network unless you ask, and checks GitHub's releases page rather than its rate-limited API. Updates install in place only if signed with Tuck's update key (Ed25519), on top of the published checksum. Copies installed with Homebrew update in place too. This is the first release that later versions can install by themselves.
+- **Signed with Tuck's own certificate.** From this release on, macOS keeps Tuck's Accessibility permission across updates. (Coming from 1.3.0 or earlier, grant it once more: Settings → Tucked Icons → Repair Permission.)
 - **First-run guide.** New installs get a card under the divider showing the ⌘-drag, with Tuck held open until you've got it. Settings → Hiding → Show Me brings it back.
 - **Copy Diagnostics** (Settings → About, or `tuck://diagnostics`) for bug reports: versions, displays, changed settings, recent log. No icon names, nothing sent.
 - **Layouts** *(experimental)*: save which icons are tucked as Work, Home and so on, and apply one from Settings or `tuck://layout/<name>` (from a Shortcuts automation, say, on a Focus).
 - **Languages.** German, French, Spanish, Japanese and Simplified Chinese, following the Mac's language.
 - **Accessibility.** VoiceOver hears which icon each row, button and shortcut picker is for.
+- More than ten tucked icons: the menu's list ends with "and N more…", opening the full list.
+- New links: `tuck://reset-layout`, `tuck://guide`, `tuck://diagnostics`, `tuck://layout/<name>`.
 - **Tuck Dev** (`scripts/build-app.sh --dev`): a build that runs next to an installed Tuck.
 
 ## 1.3.0
