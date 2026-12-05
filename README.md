@@ -276,7 +276,8 @@ A few macOS 27 details Tuck works around: clicks on menu bar icons arrive withou
 
 ```bash
 swift build
-scripts/test.sh                 # swift-testing (Swift 6 language mode), works with only the CLT installed
+scripts/test.sh                 # swift-testing (Swift 6 language mode), works with only the CLT installed;
+                                # also draws the menu's states to .build/menu-snapshots/ to look over
 scripts/make-signing-cert.sh    # once: the release signing certificate (see below)
 scripts/strings.py              # after changing UI text: regenerate Resources/*.lproj
                                 # from scripts/translations.py (--check: what's missing)

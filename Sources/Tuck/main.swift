@@ -86,6 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     updater.onChange = { [weak self] in self?.syncPanel() }
     panelModel.openSettings = { [weak self] in self?.settingsWindow.show() }
     panelModel.showHelp = { [weak self] in self?.settingsWindow.show(pane: .hiding) }
+    panelModel.openTuckedSettings = { [weak self] in self?.settingsWindow.show(pane: .tucked) }
     status.onToggleMenu = { [weak self] button in
       guard let self else { return }
       self.syncPanel()

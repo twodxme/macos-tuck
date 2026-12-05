@@ -26,6 +26,7 @@ final class PanelModel {
   /// A newer Tuck, found by a check (its version).
   var update: String?
   var installUpdate: () -> Void = {}
+  var openTuckedSettings: () -> Void = {}
   var openSettings: () -> Void = {}
   var showHelp: () -> Void = {}
 }
@@ -189,6 +190,10 @@ final class MenuPanel {
 
   // MARK: - content
 
+  /// The card as the panel would show it now, outside any window: for
+  /// tests that lay it out and draw it.
+  func previewCard() -> NSView { PanelCard(content: content()) }
+
   private func content() -> [NSView] {
     var cards = [header()]
     if settings.s.trackTucked { cards.append(tuckedCard()) }
@@ -275,6 +280,14 @@ final class MenuPanel {
         row.setAccessibilityHelp(L("Opens its menu"))
         rows.append(row)
       }
+    }
+    if model.tucked.count > 10 {
+      let more = model.tucked.count - 10
+      rows.append(HoverButton(style: .plain, height: 22, inset: 6,
+                              views: [label(L("and %d more…", more), size: 11, color: .secondaryLabelColor)],
+                              help: L("See them all in Settings")) { [weak self] in
+        self?.close(); self?.model.openTuckedSettings()
+      })
     }
     if let item = model.suggestion {
       rows.append(suggestionRow(item))

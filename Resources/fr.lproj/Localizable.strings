@@ -126,6 +126,7 @@
 "Save Current" = "Enregistrer l’actuelle";
 "Saves which icons are tucked right now under this name" = "Enregistre sous ce nom les icônes rangées en ce moment";
 "Scripting" = "Scripts";
+"See them all in Settings" = "Tout voir dans les Réglages";
 "Settings…" = "Réglages…";
 "Shortcut" = "Raccourci";
 "Shortcut clashes with another of Tuck's" = "Le raccourci entre en conflit avec un autre de Tuck";
@@ -202,6 +203,7 @@
 "Warn about icons hidden behind the notch" = "Signaler les icônes cachées par l’encoche";
 "You often open %@." = "Vous ouvrez souvent %@.";
 "after %ds" = "après %d s";
+"and %d more…" = "et %d de plus…";
 "macOS default" = "Par défaut de macOS";
 "macOS puts a new app's icon behind the divider; Tuck peeks so you see it" = "macOS place l’icône d’une nouvelle app derrière le séparateur ; Tuck s’ouvre un instant pour que vous la voyiez";
 "macOS uses this shortcut itself" = "macOS utilise lui-même ce raccourci";

@@ -126,6 +126,7 @@
 "Save Current" = "存储当前";
 "Saves which icons are tucked right now under this name" = "以此名称存储当前收起的图标";
 "Scripting" = "脚本";
+"See them all in Settings" = "在设置中查看全部";
 "Settings…" = "设置…";
 "Shortcut" = "快捷键";
 "Shortcut clashes with another of Tuck's" = "快捷键与 Tuck 的另一个快捷键冲突";
@@ -202,6 +203,7 @@
 "Warn about icons hidden behind the notch" = "提醒被刘海挡住的图标";
 "You often open %@." = "你经常打开 %@。";
 "after %ds" = "%d 秒后";
+"and %d more…" = "还有 %d 个…";
 "macOS default" = "macOS 默认";
 "macOS puts a new app's icon behind the divider; Tuck peeks so you see it" = "macOS 会把新应用的图标放到分隔线后面；Tuck 会短暂打开让你看到";
 "macOS uses this shortcut itself" = "macOS 自身使用此快捷键";

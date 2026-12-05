@@ -126,6 +126,7 @@
 "Save Current" = "Aktuelle sichern";
 "Saves which icons are tucked right now under this name" = "Sichert unter diesem Namen, welche Symbole gerade verstaut sind";
 "Scripting" = "Skripte";
+"See them all in Settings" = "Alle in den Einstellungen ansehen";
 "Settings…" = "Einstellungen …";
 "Shortcut" = "Kurzbefehl";
 "Shortcut clashes with another of Tuck's" = "Kurzbefehl kollidiert mit einem anderen von Tuck";
@@ -202,6 +203,7 @@
 "Warn about icons hidden behind the notch" = "Vor Symbolen hinter der Notch warnen";
 "You often open %@." = "Du öffnest %@ oft.";
 "after %ds" = "nach %d s";
+"and %d more…" = "und %d weitere …";
 "macOS default" = "macOS-Standard";
 "macOS puts a new app's icon behind the divider; Tuck peeks so you see it" = "macOS legt das Symbol einer neuen App hinter den Trenner; Tuck schaut kurz nach, damit du es siehst";
 "macOS uses this shortcut itself" = "macOS nutzt diesen Kurzbefehl selbst";

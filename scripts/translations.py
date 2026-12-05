@@ -55,6 +55,8 @@ T = {
 "Another of Tuck's shortcuts uses this combination": ("Ein anderer Tuck-Kurzbefehl nutzt diese Kombination", "Un autre raccourci de Tuck utilise cette combinaison", "Otro atajo de Tuck usa esta combinación", "Tuck の別のショートカットがこの組み合わせを使っています", "Tuck 的另一个快捷键已使用此组合"),
 "Another of Tuck's shortcuts uses this combination.": ("Ein anderer Tuck-Kurzbefehl nutzt diese Kombination.", "Un autre raccourci de Tuck utilise cette combinaison.", "Otro atajo de Tuck usa esta combinación.", "Tuck の別のショートカットがこの組み合わせを使っています。", "Tuck 的另一个快捷键已使用此组合。"),
 "Another of Tuck's shortcuts uses this combination. Pick another.": ("Ein anderer Tuck-Kurzbefehl nutzt diese Kombination. Wähle eine andere.", "Un autre raccourci de Tuck utilise cette combinaison. Choisissez-en une autre.", "Otro atajo de Tuck usa esta combinación. Elige otra.", "Tuck の別のショートカットがこの組み合わせを使っています。別のものを選んでください。", "Tuck 的另一个快捷键已使用此组合。请另选一个。"),
+"and %d more…": ("und %d weitere …", "et %d de plus…", "y %d más…", "ほか %d 個…", "还有 %d 个…"),
+"See them all in Settings": ("Alle in den Einstellungen ansehen", "Tout voir dans les Réglages", "Verlos todos en Ajustes", "設定ですべて表示", "在设置中查看全部"),
 "Appearance": ("Darstellung", "Apparence", "Apariencia", "外観", "外观"),
 "Apply": ("Anwenden", "Appliquer", "Aplicar", "適用", "应用"),
 "Apply %@": ("%@ anwenden", "Appliquer %@", "Aplicar %@", "%@ を適用", "应用 %@"),

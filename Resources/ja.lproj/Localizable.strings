@@ -126,6 +126,7 @@
 "Save Current" = "現在の状態を保存";
 "Saves which icons are tucked right now under this name" = "今しまっているアイコンをこの名前で保存します";
 "Scripting" = "スクリプト";
+"See them all in Settings" = "設定ですべて表示";
 "Settings…" = "設定…";
 "Shortcut" = "ショートカット";
 "Shortcut clashes with another of Tuck's" = "Tuck の別のショートカットと重複しています";
@@ -202,6 +203,7 @@
 "Warn about icons hidden behind the notch" = "ノッチに隠れたアイコンを知らせる";
 "You often open %@." = "%@ をよく開いています。";
 "after %ds" = "%d 秒後";
+"and %d more…" = "ほか %d 個…";
 "macOS default" = "macOS の標準";
 "macOS puts a new app's icon behind the divider; Tuck peeks so you see it" = "macOS は新しいアプリのアイコンを区切り線の後ろに置きます。Tuck は一瞬開いて見せます";
 "macOS uses this shortcut itself" = "macOS がこのショートカットを使っています";
