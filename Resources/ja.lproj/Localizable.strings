@@ -64,6 +64,7 @@
 "General" = "一般";
 "GitHub" = "GitHub";
 "GitHub didn't describe a release Tuck can use." = "GitHub から Tuck が使えるリリース情報が得られませんでした。";
+"GitHub is busy right now. Try again later." = "GitHub が混み合っています。しばらくしてからやり直してください。";
 "Got it" = "了解";
 "Hide Always-Hidden Icons" = "常に隠すアイコンを隠す";
 "Hide on app switch" = "アプリ切替で隠す";

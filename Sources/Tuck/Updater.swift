@@ -51,21 +51,28 @@ func requirementNamesCertificate(_ requirement: String) -> Bool {
   return r.contains("certificate") || r.contains("anchor apple")
 }
 
-/// Reads GitHub's "latest release" answer. Nil unless it has Tuck.zip.
-func parseRelease(_ data: Data) -> Release? {
-  guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-        let tag = json["tag_name"] as? String,
-        let page = (json["html_url"] as? String).flatMap(URL.init(string:)),
-        let assets = json["assets"] as? [[String: Any]] else { return nil }
-  func asset(_ name: String) -> URL? {
-    assets.first { $0["name"] as? String == name }
-      .flatMap { $0["browser_download_url"] as? String }
-      .flatMap(URL.init(string:))
-  }
-  guard let zip = asset("Tuck.zip") else { return nil }
+/// The version a github.com/…/releases/latest redirect lands on
+/// (".../releases/tag/v1.3.0" → "1.3.0"). Nil if it lands anywhere else,
+/// such as the release list when there's no release.
+func versionFromReleasePage(_ url: URL) -> String? {
+  guard url.host == "github.com" else { return nil }
+  let parts = url.pathComponents
+  guard let i = parts.lastIndex(of: "tag"), i + 1 < parts.count else { return nil }
+  let tag = parts[i + 1]
   let version = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
-  return Release(version: version, pageURL: page, zipURL: zip, checksumURL: asset("Tuck.zip.sha256"),
-                 signatureURL: asset("Tuck.zip.sig"), notes: json["body"] as? String ?? "")
+  return version.isEmpty ? nil : version
+}
+
+/// Where a release's page and files live, from its version alone.
+func release(version: String, signed: Bool) -> Release {
+  let base = "https://github.com/twodxme/macos-tuck/releases"
+  let download = "\(base)/download/v\(version)/"
+  return Release(version: version,
+                 pageURL: URL(string: "\(base)/tag/v\(version)")!,
+                 zipURL: URL(string: download + "Tuck.zip")!,
+                 checksumURL: URL(string: download + "Tuck.zip.sha256")!,
+                 signatureURL: signed ? URL(string: download + "Tuck.zip.sig")! : nil,
+                 notes: "")
 }
 
 /// The hex digest in a `shasum -a 256` line ("<hex>  Tuck.zip").
@@ -109,7 +116,10 @@ final class Updater: ObservableObject {
   /// The public half of Tuck's update key (scripts/update-key.swift).
   static let updatePublicKey = "zzutOSN8/kW6CwnWafGMEXuWu0WJi+m+w9mAbWSgRd0="
 
-  static let latestURL = URL(string: "https://api.github.com/repos/twodxme/macos-tuck/releases/latest")!
+  /// Not GitHub's API, whose limit (60 requests an hour per address) a
+  /// shared network uses up: the plain releases page redirects to the
+  /// latest release, whose version is in the address it lands on.
+  static let latestURL = URL(string: "https://github.com/twodxme/macos-tuck/releases/latest")!
   static let currentVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
   private static let lastCheckKey = "lastUpdateCheck"
 
@@ -199,11 +209,22 @@ final class Updater: ObservableObject {
     set(.checking)
     do {
       var request = URLRequest(url: Self.latestURL)
-      request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-      let (data, response) = try await session.data(for: request)
-      guard (response as? HTTPURLResponse)?.statusCode == 200, let release = parseRelease(data) else {
+      request.httpMethod = "HEAD"
+      let (_, response) = try await session.data(for: request)
+      let http = response as? HTTPURLResponse
+      if let code = http?.statusCode, code == 403 || code == 429 {
+        throw UpdateError(L("GitHub is busy right now. Try again later."))
+      }
+      guard http?.statusCode == 200, let landed = http?.url, let version = versionFromReleasePage(landed) else {
         throw UpdateError(L("GitHub didn't describe a release Tuck can use."))
       }
+      // Is there an update signature beside the zip? (Releases before the
+      // update key have none.)
+      let base = release(version: version, signed: true)
+      var sigRequest = URLRequest(url: base.signatureURL!)
+      sigRequest.httpMethod = "HEAD"
+      let sigCode = ((try? await session.data(for: sigRequest))?.1 as? HTTPURLResponse)?.statusCode
+      let release = sigCode == 200 ? base : Tuck.release(version: version, signed: false)
       UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastCheckKey)
       log.info("latest release \(release.version, privacy: .public), running \(Self.currentVersion, privacy: .public)")
       if isNewer(release.version, than: Self.currentVersion) {

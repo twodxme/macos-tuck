@@ -64,6 +64,7 @@
 "General" = "通用";
 "GitHub" = "GitHub";
 "GitHub didn't describe a release Tuck can use." = "GitHub 未提供 Tuck 可用的版本信息。";
+"GitHub is busy right now. Try again later." = "GitHub 当前繁忙，请稍后再试。";
 "Got it" = "知道了";
 "Hide Always-Hidden Icons" = "隐藏始终隐藏的图标";
 "Hide on app switch" = "切换应用时隐藏";

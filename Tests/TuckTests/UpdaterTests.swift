@@ -14,31 +14,22 @@ import Testing
     #expect(!isNewer("nightly", than: "1.0.0"))  // nonsense is never newer
   }
 
-  /// GitHub's "latest release" answer for v1.3.0, trimmed to the fields used.
-  static let latest = """
-  {"tag_name": "v1.3.0",
-   "html_url": "https://github.com/twodxme/macos-tuck/releases/tag/v1.3.0",
-   "body": "**Full Changelog**: https://github.com/twodxme/macos-tuck/compare/v1.2.3...v1.3.0",
-   "assets": [
-    {"name": "Tuck.zip", "browser_download_url": "https://github.com/twodxme/macos-tuck/releases/download/v1.3.0/Tuck.zip"},
-    {"name": "Tuck.zip.sha256", "browser_download_url": "https://github.com/twodxme/macos-tuck/releases/download/v1.3.0/Tuck.zip.sha256"}
-   ]}
-  """
-
-  @Test func readsGitHubsAnswer() throws {
-    let r = try #require(parseRelease(Data(Self.latest.utf8)))
-    #expect(r.version == "1.3.0")
-    #expect(r.zipURL.lastPathComponent == "Tuck.zip")
-    #expect(r.checksumURL?.lastPathComponent == "Tuck.zip.sha256")
-    #expect(r.pageURL.absoluteString.hasSuffix("/v1.3.0"))
+  @Test func versionFromTheLatestRedirect() {
+    // Where github.com/…/releases/latest lands.
+    #expect(versionFromReleasePage(URL(string: "https://github.com/twodxme/macos-tuck/releases/tag/v1.3.0")!) == "1.3.0")
+    #expect(versionFromReleasePage(URL(string: "https://github.com/twodxme/macos-tuck/releases/tag/2.0")!) == "2.0")
+    // No release yet: it lands on the list. Anywhere else isn't trusted.
+    #expect(versionFromReleasePage(URL(string: "https://github.com/twodxme/macos-tuck/releases")!) == nil)
+    #expect(versionFromReleasePage(URL(string: "https://example.com/releases/tag/v9.9")!) == nil)
   }
 
-  @Test func readsTheSignatureAsset() throws {
-    let json = Self.latest.replacingOccurrences(of: #"{"name": "Tuck.zip.sha256""#, with:
-      #"{"name": "Tuck.zip.sig", "browser_download_url": "https://example.com/Tuck.zip.sig"}, {"name": "Tuck.zip.sha256""#)
-    let r = try #require(parseRelease(Data(json.utf8)))
+  @Test func releaseLinksFromAVersion() {
+    let r = release(version: "1.4.0", signed: true)
+    #expect(r.zipURL.absoluteString == "https://github.com/twodxme/macos-tuck/releases/download/v1.4.0/Tuck.zip")
+    #expect(r.checksumURL?.lastPathComponent == "Tuck.zip.sha256")
     #expect(r.signatureURL?.lastPathComponent == "Tuck.zip.sig")
-    #expect(parseRelease(Data(Self.latest.utf8))?.signatureURL == nil)
+    #expect(r.pageURL.absoluteString.hasSuffix("/releases/tag/v1.4.0"))
+    #expect(release(version: "1.3.0", signed: false).signatureURL == nil)
   }
 
   @Test func updateSignatures() throws {
@@ -58,12 +49,6 @@ import Testing
     let raw = Data(base64Encoded: Updater.updatePublicKey)
     #expect(raw?.count == 32)
     #expect((try? Curve25519.Signing.PublicKey(rawRepresentation: raw ?? Data())) != nil)
-  }
-
-  @Test func refusesAReleaseWithoutTheZip() {
-    let json = #"{"tag_name": "v9", "html_url": "https://example.com", "assets": []}"#
-    #expect(parseRelease(Data(json.utf8)) == nil)
-    #expect(parseRelease(Data("not json".utf8)) == nil)
   }
 
   @Test func readsShasumLines() {

@@ -64,6 +64,7 @@
 "General" = "General";
 "GitHub" = "GitHub";
 "GitHub didn't describe a release Tuck can use." = "GitHub no describió una versión que Tuck pueda usar.";
+"GitHub is busy right now. Try again later." = "GitHub está ocupado ahora. Inténtalo más tarde.";
 "Got it" = "Entendido";
 "Hide Always-Hidden Icons" = "Ocultar iconos siempre ocultos";
 "Hide on app switch" = "Ocultar al cambiar de app";

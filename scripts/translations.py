@@ -123,6 +123,7 @@ T = {
 "Forget open counts": ("Öffnungszähler vergessen", "Oublier les compteurs d’ouverture", "Olvidar recuentos de aperturas", "開いた回数を消去", "忘记打开次数"),
 "General": ("Allgemein", "Général", "General", "一般", "通用"),
 "GitHub": ("GitHub", "GitHub", "GitHub", "GitHub", "GitHub"),
+"GitHub is busy right now. Try again later.": ("GitHub ist gerade ausgelastet. Versuche es später erneut.", "GitHub est occupé pour le moment. Réessayez plus tard.", "GitHub está ocupado ahora. Inténtalo más tarde.", "GitHub が混み合っています。しばらくしてからやり直してください。", "GitHub 当前繁忙，请稍后再试。"),
 "GitHub didn't describe a release Tuck can use.": ("GitHub hat keine Version beschrieben, die Tuck nutzen kann.", "GitHub n’a décrit aucune version utilisable par Tuck.", "GitHub no describió una versión que Tuck pueda usar.", "GitHub から Tuck が使えるリリース情報が得られませんでした。", "GitHub 未提供 Tuck 可用的版本信息。"),
 "Got it": ("Verstanden", "Compris", "Entendido", "了解", "知道了"),
 "Hide Always-Hidden Icons": ("Immer versteckte Symbole ausblenden", "Masquer les icônes toujours masquées", "Ocultar iconos siempre ocultos", "常に隠すアイコンを隠す", "隐藏始终隐藏的图标"),
