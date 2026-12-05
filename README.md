@@ -246,7 +246,7 @@ If macOS itself uses a shortcut (Spotlight, screenshots, Mission Control), Setti
 
 **Accessibility**, only if you turn on *Count and list tucked icons*: macOS has no other way to see other apps' menu bar icons or move them.
 
-Since 1.4.0, releases are signed with Tuck's own certificate, so macOS keeps the permission across updates. Coming from 1.3.0 or earlier (ad-hoc signed, so macOS sees each version as a different app), or running your own build, the old entry can stay switched on but do nothing.
+Since 1.4.0, releases are signed with Tuck's own certificate, so macOS keeps the permission across updates. Coming from 1.3.0 or earlier (ad-hoc signed, so macOS sees each version as a different app), or running your own build, the old entry can stay switched on but do nothing. Settings → Tucked Icons then shows **Repair Permission**, which removes Tuck's stale entry and asks again (the same as `tccutil reset Accessibility com.twodxme.tuck`).
 
 ## Resource use
 
