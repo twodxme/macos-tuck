@@ -12,6 +12,8 @@
 #    opens the pull request on twodxme/homebrew-tap and merges it.
 #
 # --dry-run stops after the checks and tests, changing nothing.
+# RELEASE_TRAILER, if set, is added to the release commit's message (a
+# Co-Authored-By line, say).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -52,7 +54,7 @@ $dry && { echo "Dry run: nothing changed."; exit 0; }
 step "Committing and tagging $tag"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" Resources/Info.plist
 sed -i '' "s/^## Unreleased\$/## $version/" CHANGELOG.md
-git commit -q -m "Tuck $version" Resources/Info.plist CHANGELOG.md
+git commit -q -m "Tuck $version" ${RELEASE_TRAILER:+-m "$RELEASE_TRAILER"} Resources/Info.plist CHANGELOG.md
 git tag "$tag"
 git push -q origin main
 git push -q origin "$tag"
