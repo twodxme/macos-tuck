@@ -4,6 +4,14 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- On a display without a notch, the always-hidden section's divider is sized to the front app's menu too, so an app with a long menu no longer brings always-hidden icons back while Tuck is open.
+- Tuck measures the menu bar again when icons right of the arrow come or go, and when a window opens or comes forward in the front app (its menu may change length), not only on app switches. No polling.
+- **Layout shortcuts**: give a saved layout ⌃⌥⇧1 to ⌃⌥⇧9 (Settings → Tucked Icons → Layouts) to apply it with one keypress.
+- VoiceOver, Full Keyboard Access and other Accessibility presses on the arrow now open and close Tuck; before, they did nothing.
+- `scripts/release.sh <version>`: one command for a release, Homebrew cask included.
+
 ## 1.4.2
 
 - Switching to an app with a longer menu on a display without a notch: Tuck now resizes the divider straight away from menu widths it already knows, instead of measuring the bar first, so tucked icons barely flash at the left.

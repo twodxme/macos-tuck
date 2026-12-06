@@ -138,7 +138,7 @@ Turn on **Settings → Count and list tucked icons** (it asks for Accessibility;
 - **a shortcut per icon**: give a tucked icon ⌃⌥1 to ⌃⌥9 in Settings → Tucked Icons, and that shortcut opens its menu straight away
 - **show new icons**: macOS puts a newly launched menu bar app's icon at the far left, which is behind Tuck's divider. When a menu bar app Tuck hasn't seen before launches, Tuck peeks: if the app added an icon, Tuck stays open with it marked *New*; if not, it tucks away again and won't check that app again
 - **spot icons behind the notch**: the menu tells you when icons are hidden under the camera housing, where macOS draws nothing
-- **layouts** *(experimental)*: save which icons are tucked under a name (Work, Home) in Settings → Tucked Icons, and apply one later; Tuck moves the icons across the divider for you. To switch with a Focus or the time of day, make a Shortcuts personal automation that opens `tuck://layout/Work`
+- **layouts** *(experimental)*: save which icons are tucked under a name (Work, Home) in Settings → Tucked Icons, and apply one later, from Settings or with a shortcut of its own (⌃⌥⇧1 to ⌃⌥⇧9); Tuck moves the icons across the divider for you. To switch with a Focus or the time of day, make a Shortcuts personal automation that opens `tuck://layout/Work`
 - **suggest untucking**: if you open the same tucked icon five times in a week, the menu offers to move it back into view (or not to ask again). The counts stay on your Mac
 
 ![Quick open: a menu under the arrow lists the tucked icons by name](docs/quick-open.png)
@@ -215,6 +215,7 @@ Settings has five sections in a sidebar: General, Hiding, Tucked Icons, Appearan
 | **Warn about icons hidden behind the notch** | on | Needs tracking. |
 | **Suggest untucking icons I open often** | on | Needs tracking. Off counts nothing; *Forget* clears the counts. |
 | **Per-icon shortcuts** | none | ⌃⌥1 to ⌃⌥9, one icon each. All assigned ones are listed under *Icon shortcuts*, tucked right now or not. |
+| **Layout shortcuts** | none | ⌃⌥⇧1 to ⌃⌥⇧9, one layout each, picked beside it under *Layouts*. Pressing one applies that layout. Needs tracking, like the layouts themselves. |
 | **Quick open shortcut** | none | Same choices as the main shortcut; ignored if they clash. |
 | **Arrow** | Chevron | Arrow, Triangle, Double chevron, Dots. |
 | **Show divider while open** | on | |
@@ -256,9 +257,9 @@ Tuck is built to disappear. Here it is in Activity Monitor a few minutes after l
 ![Activity Monitor filtered to Tuck: 0.0 % CPU, 0.59 seconds of CPU time, 4 threads, 0 idle wake ups](docs/activity-monitor.png)
 
 - **Update checks are opt-in and scheduled by macOS**, once a day, only if you turn them on.
-- **Nothing polls while tucked.** Timers exist only while Tuck is open (auto-hide, hover) and carry tolerance, so macOS can batch them with its own wakeups.
-- **Listeners are event-driven and scoped.** The app-switch observer exists only while open; the ⌘-drag monitor and the app-launch observer (for new icons) only while tucked, and only if you turned them on.
-- **Accessibility scans run only while open**, in the background, asking apps in parallel with a short timeout so a frozen app can't stall them (~0.3 s).
+- **Nothing polls.** Timers exist only while Tuck is open (auto-hide, hover) and carry tolerance, so macOS can batch them with its own wakeups.
+- **Listeners are event-driven and scoped.** The app-switch observer exists only while open, or while tucked on a display without a notch (to size the divider to the front app's menu, which also follows the front app's windows); the ⌘-drag monitor and the app-launch observer (for new icons) only while tucked, and only if you turned them on.
+- **Accessibility scans run only while open**, plus a quick read of the menu bar on displays without a notch when the bar changes. All of it runs in the background, asking apps in parallel with a short timeout so a frozen app can't stall them (~0.3 s).
 - **Small build**: optimized for size and stripped; the universal binary is about 1 MB, the whole app (icon included) about 2.3 MB.
 
 The short fade as icons tuck and untuck is drawn by macOS, not Tuck. Tuck's own work takes about 8 ms; the rest (roughly a fifth of a second before macOS redraws, then its fade) happens in the system menu bar process and can't be shortened by an app.
@@ -267,7 +268,7 @@ The short fade as icons tuck and untuck is drawn by macOS, not Tuck. Tuck's own 
 
 macOS gives apps no way to hide another app's menu bar icon. Tuck adds a divider and an arrow, and while tucked stretches the divider so everything left of it is pushed off screen: the approach of Hidden Bar, Dozer, and Ice. The always-hidden section is a second divider that stays stretched while Tuck is open.
 
-Recent macOS drops a menu bar item wider than about half the screen, so the divider is sized to just past the space right of the notch (or just under half the screen without one) instead of a fixed huge width, and resized when displays change. On a display without a notch the right length depends on the front app's menu: too short leaves room beside it for icons, too long and macOS drops the divider. So there Tuck sizes the divider to that menu, read through Accessibility (every running app's, so a switch is answered at once, then checked), and the arrow, right against the divider, takes any rest as blank space of its own. Tuck refuses to collapse if the divider ends up right of its arrow (that would push the arrow away too) and says so in the arrow's tooltip.
+Recent macOS drops a menu bar item wider than about half the screen, so the divider is sized to just past the space right of the notch (or just under half the screen without one) instead of a fixed huge width, and resized when displays change. On a display without a notch the right length depends on the front app's menu: too short leaves room beside it for icons, too long and macOS drops the divider. So there Tuck sizes the divider to that menu, read through Accessibility (every running app's, so a switch is answered at once, then checked), and the arrow, right against the divider, takes any rest as blank space of its own. The always-hidden divider, stretched while Tuck is open, is sized the same way. Tuck also measures again when icons right of the arrow come or go, and when a window opens or comes forward in the front app, since a menu can change length without an app switch. Tuck refuses to collapse if the divider ends up right of its arrow (that would push the arrow away too) and says so in the arrow's tooltip.
 
 A few macOS 27 details Tuck works around: clicks on menu bar icons arrive without their modifier keys (so ⌥-click reads the keyboard directly), freshly created icons report no position for about 0.3 s (so launch waits for real ones), and scroll events never reach menu bar icons.
 
@@ -293,7 +294,7 @@ scripts/make-trust-card.sh      # redraw the privacy card in docs/
 
 The log shows every state change (`mode open`, `mode collapsed`, `mode all`) and why a collapse was refused.
 
-Push a `v*` tag and GitHub Actions tests, builds, signs, and publishes a release with `Tuck.zip` and its SHA-256, then opens a pull request on the [tap's cask](https://github.com/twodxme/homebrew-tap/blob/main/Casks/tuck.rb) with the new version and checksum.
+To release, add notes under `## Unreleased` in CHANGELOG.md as you go, then run `scripts/release.sh 1.4.3` (`--dry-run` checks and tests without changing anything). It checks that `main` is clean and pushed and the version is new, runs the tests, sets the version, commits, and pushes a `v1.4.3` tag. The tag makes GitHub Actions test, build, sign, and publish a release with `Tuck.zip` and its SHA-256. The script waits for that, then bumps the [tap's cask](https://github.com/twodxme/homebrew-tap/blob/main/Casks/tuck.rb): it merges the pull request the workflow opened, or opens and merges one itself if `TAP_TOKEN` isn't set.
 
 Repository secrets the release uses:
 
@@ -301,7 +302,7 @@ Repository secrets the release uses:
 |---|---|
 | `SIGNING_CERT_P12`, `SIGNING_CERT_PASSWORD` | Tuck's self-signed certificate, from `scripts/make-signing-cert.sh` (run once, keep the .p12 offline). Same signature every release, so Accessibility permission survives updates. Without it, builds are ad-hoc signed. |
 | `UPDATE_SIGNING_KEY` | **Required.** Tuck's Ed25519 update key, from `swift scripts/update-key.swift generate`; its public half is `Updater.updatePublicKey`. Each release zip is signed with it, and Tuck installs an update in place only if the signature checks out. Keep a copy offline: a new key means installed copies stop accepting updates until people install one by hand. |
-| `TAP_TOKEN` | A fine-grained token with Contents and Pull requests write access to `twodxme/homebrew-tap` only, for the cask pull request. Without it, bump the cask by hand. |
+| `TAP_TOKEN` | A fine-grained token with Contents and Pull requests write access to `twodxme/homebrew-tap` only, for the cask pull request. Without it, `scripts/release.sh` opens the pull request from your machine instead. |
 
 Actions are pinned by commit SHA; Dependabot proposes updates monthly.
 

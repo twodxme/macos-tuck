@@ -78,4 +78,16 @@ import Testing
     // say): take its width as plain-plus-padding and carry on.
     #expect(decide(&m, menu: -1555, own: [-1459 ... -537, -531 ... -495], pad: 54, canRetry: false) != .retry)
   }
+
+  @Test func alwaysHiddenDividerFitsTheMenuToo() {
+    // Open, tucked icons shown from -900: the hidden divider ends there.
+    // Ghostty's short menu: as long as allowed.
+    #expect(hiddenDividerLength(right: -900, menuMaxX: -1555, stretch: stretch, screenWidth: screen) == 611)
+    // Chrome's long menu: shorter, so macOS doesn't drop it.
+    #expect(hiddenDividerLength(right: -900, menuMaxX: -1297, stretch: stretch, screenWidth: screen) == 353)
+    // A wide gap: capped at the ceiling.
+    #expect(hiddenDividerLength(right: -100, menuMaxX: -1555, stretch: stretch, screenWidth: screen) == 920)
+    // After a drop: more room left.
+    #expect(hiddenDividerLength(right: -900, menuMaxX: -1555, stretch: stretch, screenWidth: screen, slack: 24) == 587)
+  }
 }

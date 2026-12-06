@@ -6,6 +6,7 @@
 ", new" = ", neu";
 "1 icon is hidden behind the notch. Tuck some away to make room." = "1 Symbol ist hinter der Notch verborgen. Verstauen Sie einige, um Platz zu schaffen.";
 "1 second" = "1 Sekunde";
+"A shortcut that applies this layout" = "Ein Kurzbefehl, der diese Anordnung anwendet";
 "A shortcut that opens this icon's menu without untucking it" = "Ein Kurzbefehl, der das Menü dieses Symbols öffnet, ohne es hervorzuholen";
 "About" = "Über";
 "Accessibility allowed" = "Bedienungshilfen erlaubt";
@@ -24,7 +25,7 @@
 "Appearance" = "Darstellung";
 "Apply" = "Anwenden";
 "Apply %@" = "%@ anwenden";
-"Apply moves icons across the divider for you. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "„Anwenden“ verschiebt Symbole für Sie über die Trennlinie. Um je nach Fokus oder Tageszeit zu wechseln, erstellen Sie in „Kurzbefehle“ eine Automation, die tuck://layout/Work öffnet.";
+"Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "„Anwenden“ oder der Kurzbefehl einer Anordnung verschiebt Symbole für Sie über die Trennlinie. Um je nach Fokus oder Tageszeit zu wechseln, erstellen Sie in „Kurzbefehle“ eine Automation, die tuck://layout/Work öffnet.";
 "Arrow" = "Pfeil";
 "Arrow and divider" = "Pfeil und Trennlinie";
 "Auto-hide" = "Automatisch ausblenden";

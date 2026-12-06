@@ -6,6 +6,7 @@
 ", new" = "、新規";
 "1 icon is hidden behind the notch. Tuck some away to make room." = "1 個のアイコンがノッチに隠れています。いくつかしまって場所を空けてください。";
 "1 second" = "1 秒";
+"A shortcut that applies this layout" = "このレイアウトを適用するショートカット";
 "A shortcut that opens this icon's menu without untucking it" = "このアイコンを出さずにメニューを開くショートカット";
 "About" = "情報";
 "Accessibility allowed" = "アクセシビリティを許可済み";
@@ -24,7 +25,7 @@
 "Appearance" = "外観";
 "Apply" = "適用";
 "Apply %@" = "%@ を適用";
-"Apply moves icons across the divider for you. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "「適用」を押すと、アイコンを区切り線の反対側へ移動します。集中モードや時刻に応じて切り替えるには、tuck://layout/Work を開くオートメーションを「ショートカット」で作成します。";
+"Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "「適用」またはレイアウトのショートカットで、アイコンを区切り線の反対側へ移動します。集中モードや時刻に応じて切り替えるには、tuck://layout/Work を開くオートメーションを「ショートカット」で作成します。";
 "Arrow" = "矢印";
 "Arrow and divider" = "矢印と区切り線";
 "Auto-hide" = "自動で隠す";

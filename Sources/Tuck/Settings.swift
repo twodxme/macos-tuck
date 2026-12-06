@@ -147,6 +147,12 @@ struct HotKeyCombo: Equatable, Sendable {
     guard TuckSettings.iconSlots.contains(n), let code = keyCodes[String(n)] else { return nil }
     return HotKeyCombo(keyCode: code, modifiers: ctrl | opt)
   }
+
+  /// ⌃⌥⇧n, applying a saved layout.
+  static func layoutSlot(_ n: Int) -> HotKeyCombo? {
+    guard TuckSettings.iconSlots.contains(n), let code = keyCodes[String(n)] else { return nil }
+    return HotKeyCombo(keyCode: code, modifiers: ctrl | opt | shift)
+  }
 }
 
 /// Every setting, read from and written to UserDefaults, validated so a bad
@@ -198,6 +204,8 @@ struct TuckSettings: Equatable {
   var autoInstallUpdates = false
   /// Tucked icons with a shortcut of their own: `BarItem.key` → n, for ⌃⌥n.
   var iconShortcuts: [String: Int] = [:]
+  /// Saved layouts with a shortcut: layout name → n, for ⌃⌥⇧n.
+  var layoutShortcuts: [String: Int] = [:]
   /// Expert override for the collapsed divider width (points; 0 = automatic),
   /// for displays where the automatic width doesn't hide everything. Only
   /// settable with `defaults write`, never from the UI.
@@ -218,6 +226,7 @@ struct TuckSettings: Equatable {
     static let quickOpenHotKey = "quickOpenHotKey", spacing = "spacing"
     static let keepOpenWithoutNotch = "keepOpenWithoutNotch", revealNewIcons = "revealNewIcons"
     static let fillWithoutNotch = "fillWithoutNotch"
+    static let layoutShortcuts = "layoutShortcuts"
     static let iconShortcuts = "iconShortcuts", suggestUntuck = "suggestUntuck", warnAboutNotch = "warnAboutNotch"
     static let autoCheckUpdates = "autoCheckUpdates", autoInstallUpdates = "autoInstallUpdates"
     static let collapsedLength = "collapsedLength", customHotKey = "customHotKey"
@@ -225,6 +234,7 @@ struct TuckSettings: Equatable {
     static let all = [openOn, autoHide, autoHideSeconds, startOpen, iconStyle, showDivider, showTooltip, hotKey,
                       collapseOnAppSwitch, openWhileDragging, alwaysHidden, trackTucked, showCount,
                       quickOpenHotKey, spacing, keepOpenWithoutNotch, fillWithoutNotch, revealNewIcons, iconShortcuts,
+                      layoutShortcuts,
                       suggestUntuck, warnAboutNotch, autoCheckUpdates, autoInstallUpdates,
                       collapsedLength, customHotKey]
   }
@@ -261,13 +271,14 @@ struct TuckSettings: Equatable {
     s.autoCheckUpdates = bool(Key.autoCheckUpdates, s.autoCheckUpdates)
     s.autoInstallUpdates = bool(Key.autoInstallUpdates, s.autoInstallUpdates)
     s.iconShortcuts = validIconShortcuts(d.dictionary(forKey: Key.iconShortcuts) ?? [:])
+    s.layoutShortcuts = validIconShortcuts(d.dictionary(forKey: Key.layoutShortcuts) ?? [:])
     let override = d.double(forKey: Key.collapsedLength)
     s.collapsedLengthOverride = (100...5000).contains(override) ? override : 0
     s.customHotKey = d.string(forKey: Key.customHotKey).flatMap(HotKeyCombo.init(parsing:))
     return s
   }
 
-  /// Keeps entries whose slot is 1–9, one icon per slot.
+  /// Keeps entries whose slot is 1–9, one per slot (icons or layouts).
   static func validIconShortcuts(_ raw: [String: Any]) -> [String: Int] {
     var out: [String: Int] = [:], taken = Set<Int>()
     for (key, value) in raw.sorted(by: { $0.key < $1.key }) {
@@ -310,6 +321,7 @@ struct TuckSettings: Equatable {
     put(autoCheckUpdates, base.autoCheckUpdates, Key.autoCheckUpdates, autoCheckUpdates)
     put(autoInstallUpdates, base.autoInstallUpdates, Key.autoInstallUpdates, autoInstallUpdates)
     put(iconShortcuts, base.iconShortcuts, Key.iconShortcuts, iconShortcuts)
+    put(layoutShortcuts, base.layoutShortcuts, Key.layoutShortcuts, layoutShortcuts)
     // collapsedLengthOverride and customHotKey are never written: they stay
     // hand-set expert keys.
   }

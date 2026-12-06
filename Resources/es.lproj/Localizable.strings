@@ -6,6 +6,7 @@
 ", new" = ", nuevo";
 "1 icon is hidden behind the notch. Tuck some away to make room." = "1 icono está oculto tras el notch. Recoge algunos para hacer sitio.";
 "1 second" = "1 segundo";
+"A shortcut that applies this layout" = "Un atajo que aplica esta disposición";
 "A shortcut that opens this icon's menu without untucking it" = "Un atajo que abre el menú de este icono sin sacarlo";
 "About" = "Acerca de";
 "Accessibility allowed" = "Accesibilidad permitida";
@@ -24,7 +25,7 @@
 "Appearance" = "Apariencia";
 "Apply" = "Aplicar";
 "Apply %@" = "Aplicar %@";
-"Apply moves icons across the divider for you. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "«Aplicar» mueve los iconos al otro lado del separador por ti. Para cambiar según un modo de concentración o la hora, crea en Atajos una automatización que abra tuck://layout/Work.";
+"Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "«Aplicar», o el atajo de una disposición, mueve los iconos al otro lado del separador por ti. Para cambiar según un modo de concentración o la hora, crea en Atajos una automatización que abra tuck://layout/Work.";
 "Arrow" = "Flecha";
 "Arrow and divider" = "Flecha y separador";
 "Auto-hide" = "Ocultar automáticamente";

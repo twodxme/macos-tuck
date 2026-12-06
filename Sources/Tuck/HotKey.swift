@@ -10,12 +10,15 @@ final class HotKeys {
     case toggle, quickOpen
     /// ⌃⌥n, opening one tucked icon.
     case icon(Int)
+    /// ⌃⌥⇧n, applying a saved layout.
+    case layout(Int)
 
     var id: UInt32 {
       switch self {
       case .toggle: return 1
       case .quickOpen: return 2
       case .icon(let n): return 100 + UInt32(n)
+      case .layout(let n): return 200 + UInt32(n)
       }
     }
   }
@@ -73,9 +76,14 @@ final class HotKeys {
     HotKeys.handlers[slot.id] = nil
   }
 
-  /// Every icon slot, before registering the current set afresh.
+  /// Every icon and layout slot, before registering the current set afresh.
   func unregisterIcons() {
-    for slot in refs.keys { if case .icon = slot { unregister(slot) } }
+    for slot in refs.keys {
+      switch slot {
+      case .icon, .layout: unregister(slot)
+      default: break
+      }
+    }
   }
 
   private static func installHandlerOnce() {

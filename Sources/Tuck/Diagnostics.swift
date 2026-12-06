@@ -59,6 +59,8 @@ enum Diagnostics {
       guard let v = d.object(forKey: key) else { return nil }
       // Per-icon shortcuts name icons; say how many, not which.
       if key == TuckSettings.Key.iconShortcuts { return "\(key): \((v as? [String: Any])?.count ?? 0) icon(s)" }
+      // Layout names are the person's own words: likewise.
+      if key == TuckSettings.Key.layoutShortcuts { return "\(key): \((v as? [String: Any])?.count ?? 0) layout(s)" }
       return "\(key): \(v)"
     }
     lines.append(changed.isEmpty ? "(none)" : changed.joined(separator: "\n"))

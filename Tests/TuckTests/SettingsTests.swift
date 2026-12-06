@@ -22,6 +22,7 @@ import Testing
     s.collapseOnAppSwitch = false; s.openWhileDragging = true; s.alwaysHidden = true
     s.trackTucked = true; s.showCount = false; s.quickOpenHotKey = .optCmdSlash; s.spacing = .tight
     s.keepOpenWithoutNotch = true; s.fillWithoutNotch = false; s.revealNewIcons = false; s.iconShortcuts = ["com.x|Wi-Fi|0": 3]
+    s.layoutShortcuts = ["Work": 1, "Home": 2]
     s.suggestUntuck = false; s.warnAboutNotch = false; s.autoCheckUpdates = true; s.autoInstallUpdates = true
     s.save(to: d)
     #expect(TuckSettings.load(from: d) == s)
@@ -120,6 +121,10 @@ import Testing
     #expect(valid == ["a": 1, "e": 9]) // one icon per slot, 1–9 only
     #expect(HotKeyCombo.iconSlot(3) == HotKeyCombo(keyCode: 0x14, modifiers: HotKeyCombo.ctrl | HotKeyCombo.opt))
     #expect(HotKeyCombo.iconSlot(0) == nil)
+    // Layouts: the same digits with ⇧ too, so the two never collide.
+    #expect(HotKeyCombo.layoutSlot(3) == HotKeyCombo(keyCode: 0x14, modifiers: HotKeyCombo.ctrl | HotKeyCombo.opt | HotKeyCombo.shift))
+    #expect(HotKeyCombo.layoutSlot(3) != HotKeyCombo.iconSlot(3))
+    #expect(HotKeyCombo.layoutSlot(10) == nil)
   }
 
   @Test func tooltipDescribesMode() {

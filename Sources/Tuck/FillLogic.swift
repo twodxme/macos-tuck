@@ -102,3 +102,14 @@ struct FillMemory: Equatable {
     return .layout(divider: l.divider, pad: l.pad)
   }
 }
+
+/// The always-hidden divider's length while Tuck is open on a display
+/// without a notch: it reaches from the leftmost shown icon (`right`, its
+/// right edge, which stays put) to the front app's menu, under the same
+/// ceiling and margin as the tucked-away divider. No padding: tucked icons
+/// sit between it and the arrow.
+func hiddenDividerLength(right: CGFloat, menuMaxX: CGFloat, stretch: CGFloat, screenWidth: CGFloat,
+                         slack: CGFloat = 0) -> CGFloat {
+  fillLayout(room: right - menuMaxX, stretch: stretch, screenWidth: screenWidth, arrowWidth: 0,
+             padAllowed: false, slack: slack).divider
+}

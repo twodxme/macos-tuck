@@ -6,6 +6,7 @@
 ", new" = "，新";
 "1 icon is hidden behind the notch. Tuck some away to make room." = "1 个图标被刘海挡住了。收起一些以腾出空间。";
 "1 second" = "1 秒";
+"A shortcut that applies this layout" = "应用此布局的快捷键";
 "A shortcut that opens this icon's menu without untucking it" = "无需取出即可打开此图标菜单的快捷键";
 "About" = "关于";
 "Accessibility allowed" = "已允许辅助功能";
@@ -24,7 +25,7 @@
 "Appearance" = "外观";
 "Apply" = "应用";
 "Apply %@" = "应用 %@";
-"Apply moves icons across the divider for you. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "“应用”会替你把图标移到分隔线另一侧。要根据专注模式或时间切换，请在“快捷指令”中创建打开 tuck://layout/Work 的自动化。";
+"Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "“应用”或布局的快捷键会替你把图标移到分隔线另一侧。要根据专注模式或时间切换，请在“快捷指令”中创建打开 tuck://layout/Work 的自动化。";
 "Arrow" = "箭头";
 "Arrow and divider" = "箭头和分隔线";
 "Auto-hide" = "自动隐藏";

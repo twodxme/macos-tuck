@@ -3,7 +3,7 @@ import OSLog
 
 private let log = Logger(subsystem: AppVariant.bundleID, category: "status")
 
-/// Filling the menu bar while tucked away on a display without a notch.
+/// Filling the menu bar on a display without a notch.
 ///
 /// The stretched divider has to reach from the arrow to the front app's
 /// menu. Short of it (an external display: macOS 27 drops an item half the
@@ -13,8 +13,13 @@ private let log = Logger(subsystem: AppVariant.bundleID, category: "status")
 /// sized to the front app's menu, read through Accessibility, and again
 /// whenever another app comes forward: the divider up to its ceiling, and
 /// the arrow, right against it, takes the rest as blank space on its left
-/// (`fillLayout`).
+/// (`fillLayout`). While open, the always-hidden divider is sized the same
+/// way (`hiddenDividerLength`). And measured again when the arrow moves, or
+/// a window opens or comes forward in the front app (its menu may change).
 extension StatusController {
+  /// Something is stretched that the fill sizes.
+  var fillActive: Bool { settings.fillWithoutNotch && (mode == .collapsed || hiddenStretched) }
+
   /// Works out the layout once the bar has laid out the last one.
   func scheduleFill(after delay: Double = 0.15) {
     fillWork?.cancel()
@@ -24,10 +29,14 @@ extension StatusController {
   }
 
   /// Back to a plain arrow, at once (opening, or the setting turned off).
-  /// The divider's length is set by whoever changes the mode.
+  /// Lengths are set by whoever changes the mode, which starts measuring
+  /// again if something is still stretched.
   func clearFill() {
     fillWork?.cancel(); fillWork = nil
+    menuCheck?.cancel(); menuCheck = nil
+    watchFrontMenu(nil)
     watchFrontApp(false)
+    watchArrow(false)
     dividerFill = nil
     guard arrowPad != 0 else { return }
     arrowPad = 0
@@ -40,33 +49,36 @@ extension StatusController {
   /// wait on itself.
   private func updateFill() {
     fillWork = nil
-    guard mode == .collapsed else { return }
+    guard mode == .collapsed || hiddenStretched else { return }
+    let collapsed = mode == .collapsed
     watchFrontApp(settings.fillWithoutNotch)
+    watchArrow(settings.fillWithoutNotch)
     let stretch = stretchLength()
     guard settings.fillWithoutNotch, TuckedScanner.isTrusted,
           let screen = menuBarScreen, screen.safeAreaInsets.top == 0,
           let front = NSWorkspace.shared.frontmostApplication?.processIdentifier,
-          let arrowMaxX = arrow.button?.window?.frame.maxX else { apply(divider: stretch, pad: 0); return }
+          let arrowMaxX = arrow.button?.window?.frame.maxX else {
+      collapsed ? apply(divider: stretch, pad: 0) : applyHidden(stretch)
+      return
+    }
     let screenFrame = screen.frame, pid = ProcessInfo.processInfo.processIdentifier
+    let hiddenMaxX = hiddenDivider?.button?.window?.frame.maxX
     let others = NSWorkspace.shared.runningApplications
       .filter { $0.activationPolicy == .regular && $0.processIdentifier != front }.map(\.processIdentifier)
     DispatchQueue.global(qos: .userInitiated).async {
       let menuMaxX = Self.appMenuMaxX(pid: front, within: screenFrame)
       let own = Self.itemSpans(pid: pid, within: screenFrame)
       DispatchQueue.main.async { [weak self] in
-        guard let self, self.mode == .collapsed else { return }
+        guard let self, (self.mode == .collapsed) == collapsed, self.fillActive else { return }
         if let menuMaxX { self.menuEdges[front] = menuMaxX }
-        let reading = FillReading(menuMaxX: menuMaxX, own: own, arrowMaxX: arrowMaxX)
-        let slack = self.fillMemory.slack
-        defer {
-          if self.fillMemory.slack != slack { log.info("divider dropped; slack \(Int(self.fillMemory.slack), privacy: .public)") }
+        if collapsed {
+          self.fillCollapsed(FillReading(menuMaxX: menuMaxX, own: own, arrowMaxX: arrowMaxX),
+                             stretch: stretch, screenWidth: screenFrame.width)
+        } else {
+          self.fillOpen(menuMaxX: menuMaxX, own: own, hiddenMaxX: hiddenMaxX,
+                        stretch: stretch, screenWidth: screenFrame.width)
         }
-        switch self.fillMemory.decide(reading, divider: self.divider.length, pad: self.arrowPad, stretch: stretch,
-                                      screenWidth: screenFrame.width, canRetry: self.fillChecks > 0) {
-        case .layout(let d, let p): self.apply(divider: d, pad: p)
-        case .retry: self.fillChecks -= 1; self.scheduleFill()
-        case .keep: break
-        }
+        self.watchFrontMenu(front)
       }
       // Every other app's menu too, for a layout the moment it comes
       // forward (backgrounded apps' menus read where they'd sit).
@@ -78,15 +90,51 @@ extension StatusController {
     }
   }
 
+  private func fillCollapsed(_ reading: FillReading, stretch: CGFloat, screenWidth: CGFloat) {
+    let slack = fillMemory.slack
+    defer {
+      if fillMemory.slack != slack { log.info("divider dropped; slack \(Int(self.fillMemory.slack), privacy: .public)") }
+    }
+    switch fillMemory.decide(reading, divider: divider.length, pad: arrowPad, stretch: stretch,
+                             screenWidth: screenWidth, canRetry: fillChecks > 0) {
+    case .layout(let d, let p): apply(divider: d, pad: p)
+    case .retry: fillChecks -= 1; scheduleFill()
+    case .keep: break
+    }
+  }
+
+  private func fillOpen(menuMaxX: CGFloat?, own: [ClosedRange<CGFloat>], hiddenMaxX: CGFloat?,
+                        stretch: CGFloat, screenWidth: CGFloat) {
+    guard let menuMaxX else { applyHidden(stretch); return }
+    // Its right edge, where the shown icons start: from its window, or as
+    // last seen if macOS dropped it.
+    guard let right = hiddenMaxX.flatMap({ x in own.contains { abs($0.upperBound - x) < 3 } ? x : nil }) ?? hiddenRight
+    else { return }
+    let shown = own.contains { abs($0.upperBound - right) < 3 && $0.upperBound - $0.lowerBound >= 15 }
+    if !shown, let made = hiddenMenuMaxX, abs(made - menuMaxX) < 2 {
+      hiddenSlack = min(hiddenSlack + 24, 192)
+      log.info("hidden divider dropped; slack \(Int(self.hiddenSlack), privacy: .public)")
+    }
+    hiddenRight = right
+    hiddenMenuMaxX = menuMaxX
+    applyHidden(hiddenDividerLength(right: right, menuMaxX: menuMaxX, stretch: stretch,
+                                    screenWidth: screenWidth, slack: hiddenSlack))
+  }
+
   /// Another app came forward: lay out for its menu at once, from what's
-  /// known, before macOS has the chance to drop the divider for a menu
-  /// too long for it; then measure to make sure.
+  /// known, before macOS has the chance to drop a divider for a menu too
+  /// long for it; then measure to make sure.
   private func frontAppChanged(_ app: NSRunningApplication?) {
-    guard mode == .collapsed else { return }
+    guard fillActive else { return }
     if let pid = app?.processIdentifier, let edge = menuEdges[pid], let screen = menuBarScreen,
-       screen.safeAreaInsets.top == 0,
-       let l = fillMemory.layout(menuMaxX: edge, stretch: stretchLength(), screenWidth: screen.frame.width) {
-      apply(divider: l.divider, pad: l.pad)
+       screen.safeAreaInsets.top == 0 {
+      if mode == .collapsed,
+         let l = fillMemory.layout(menuMaxX: edge, stretch: stretchLength(), screenWidth: screen.frame.width) {
+        apply(divider: l.divider, pad: l.pad)
+      } else if hiddenStretched, let right = hiddenRight {
+        applyHidden(hiddenDividerLength(right: right, menuMaxX: edge, stretch: stretchLength(),
+                                        screenWidth: screen.frame.width, slack: hiddenSlack))
+      }
     }
     fillChecks = 3
     scheduleFill(after: 0.1)
@@ -108,6 +156,88 @@ extension StatusController {
     refresh()
     installHoverTracking()
     if padFirst { divider.length = length }
+  }
+
+  private func applyHidden(_ length: CGFloat) {
+    guard hiddenStretched, let h = hiddenDivider, abs(h.length - length) >= 1 else { return }
+    if fillChecks > 0 { fillChecks -= 1; scheduleFill() }
+    log.info("fill: hidden divider \(Int(length), privacy: .public)")
+    hiddenFill = length
+    h.length = length
+  }
+
+  /// The arrow moved or changed size without Tuck asking: icons right of
+  /// it came or went. Measure again (the fill's own changes land here
+  /// too, and measure the same).
+  private func watchArrow(_ on: Bool) {
+    if on, arrowMoveObservers.isEmpty, let window = arrow.button?.window {
+      arrowMoveObservers = [NSWindow.didMoveNotification, NSWindow.didResizeNotification].map { name in
+        NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
+          MainActor.assumeIsolated {
+            guard let self, self.fillActive else { return }
+            self.fillChecks = max(self.fillChecks, 2)
+            self.scheduleFill(after: 0.3)
+          }
+        }
+      }
+    } else if !on {
+      arrowMoveObservers.forEach { NotificationCenter.default.removeObserver($0) }
+      arrowMoveObservers = []
+    }
+  }
+
+  /// Follows the front app's windows through Accessibility: a menu
+  /// changes length with the window in front (a browser's settings window
+  /// has fewer menus, say), and no app switch announces it. No polling:
+  /// one question each time a window opens or comes forward.
+  private func watchFrontMenu(_ pid: pid_t?) {
+    guard pid != menuObservedPid else { return }
+    if let o = menuObserver {
+      CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(o), .commonModes)
+      menuObserver = nil
+    }
+    menuObservedPid = nil
+    guard let pid else { return }
+    var made: AXObserver?
+    // Delivered on the main run loop; Tuck's controller lives as long as Tuck.
+    guard AXObserverCreate(pid, { _, _, _, refcon in
+      guard let refcon else { return }
+      let me = Unmanaged<StatusController>.fromOpaque(refcon).takeUnretainedValue()
+      MainActor.assumeIsolated { me.frontWindowsChanged() }
+    }, &made) == .success, let made else { return }
+    let app = AXUIElementCreateApplication(pid)
+    let me = Unmanaged.passUnretained(self).toOpaque()
+    for n in [kAXFocusedWindowChangedNotification, kAXWindowCreatedNotification] {
+      AXObserverAddNotification(made, app, n as CFString, me)
+    }
+    CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(made), .commonModes)
+    menuObserver = made
+    menuObservedPid = pid
+  }
+
+  /// A window opened or came forward in the front app: if its menu's
+  /// length changed, measure everything again.
+  private func frontWindowsChanged() {
+    menuCheck?.cancel()
+    let work = DispatchWorkItem { [weak self] in self?.checkFrontMenu() }
+    menuCheck = work
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: work)   // the menu follows the window
+  }
+
+  private func checkFrontMenu() {
+    menuCheck = nil
+    guard fillActive, TuckedScanner.isTrusted, let screen = menuBarScreen, screen.safeAreaInsets.top == 0,
+          let front = NSWorkspace.shared.frontmostApplication?.processIdentifier else { return }
+    let known = mode == .collapsed ? fillMemory.menuMaxX : hiddenMenuMaxX
+    let frame = screen.frame
+    DispatchQueue.global(qos: .userInitiated).async {
+      let edge = Self.appMenuMaxX(pid: front, within: frame)
+      DispatchQueue.main.async { [weak self] in
+        guard let self, self.fillActive, let edge, known.map({ abs($0 - edge) >= 2 }) ?? true else { return }
+        self.fillChecks = 3
+        self.scheduleFill()
+      }
+    }
   }
 
   /// The right edge of an app's menus within `screen`, from Accessibility

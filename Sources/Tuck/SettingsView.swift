@@ -22,6 +22,7 @@ final class SettingsModel: ObservableObject {
   @Published var hotKeyStatus: HotKeys.Status = .off
   @Published var quickOpenStatus: HotKeys.Status = .off
   @Published var iconShortcutStatus: [String: HotKeys.Status] = [:]
+  @Published var layoutShortcutStatus: [String: HotKeys.Status] = [:]
   @Published var misplaced = false
   @Published var repairing = false
   var onChange: (TuckSettings) -> Void = { _ in }
@@ -62,6 +63,14 @@ final class SettingsModel: ObservableObject {
     CFPreferencesSetValue("NSStatusItemSpacing" as CFString, values.map { $0.spacing as CFNumber }, app, user, host)
     CFPreferencesSetValue("NSStatusItemSelectionPadding" as CFString, values.map { $0.padding as CFNumber }, app, user, host)
     CFPreferencesSynchronize(app, user, host)
+  }
+
+  /// Gives a layout the ⌃⌥⇧n shortcut (nil: none), taking it from
+  /// whichever layout had it.
+  func setLayoutShortcut(_ n: Int?, for name: String) {
+    var map = s.layoutShortcuts.filter { $0.key != name && $0.value != n }
+    if let n { map[name] = n }
+    s.layoutShortcuts = map
   }
 
   /// Gives a tucked icon the ⌃⌥n shortcut (nil: none), taking it from
@@ -591,6 +600,24 @@ private struct LayoutsSection: View {
           Text(name)
           Text(L("%d tucked", model.layouts.layouts[name]?.count ?? 0)).font(.caption).foregroundStyle(.secondary)
           Spacer()
+          if let st = model.layoutShortcutStatus[name], st == .taken || st == .system {
+            Image(systemName: "exclamationmark.triangle.fill")
+              .foregroundStyle(.orange)
+              .help(st == .system ? L("macOS uses this shortcut itself") : L("Another of Tuck's shortcuts uses this combination"))
+              .accessibilityLabel(st == .system ? L("Shortcut used by macOS") : L("Shortcut clashes with another of Tuck's"))
+          }
+          Picker(L("Shortcut"), selection: Binding(
+            get: { model.s.layoutShortcuts[name] ?? 0 },
+            set: { model.setLayoutShortcut($0 == 0 ? nil : $0, for: name) }
+          )) {
+            Text(L("No shortcut")).tag(0)
+            ForEach(Array(TuckSettings.iconSlots), id: \.self) { n in Text("⌃⌥⇧\(n)").tag(n) }
+          }
+          .labelsHidden()
+          .controlSize(.small)
+          .frame(width: 112)
+          .accessibilityLabel(L("Shortcut for %@", name))
+          .help(L("A shortcut that applies this layout"))
           Button(L("Apply")) { model.applyLayout(name) }
             .controlSize(.small)
             .accessibilityLabel(L("Apply %@", name))
@@ -611,7 +638,7 @@ private struct LayoutsSection: View {
     } header: {
       SectionTitle(L("Layouts (experimental)"))
     } footer: {
-      Caption(L("Apply moves icons across the divider for you. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work."))
+      Caption(L("Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work."))
     }
   }
 

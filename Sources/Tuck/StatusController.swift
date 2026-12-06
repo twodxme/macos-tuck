@@ -54,6 +54,21 @@ final class StatusController: NSObject {
   /// Each running app's menu edge, read at the last measure, so a layout
   /// can be made the moment one of them comes forward.
   var menuEdges: [pid_t: CGFloat] = [:]
+  /// The always-hidden divider while open, stretched: sized to the front
+  /// app's menu the same way, from its right edge (which stays put), with
+  /// the menu edge it was made for and extra room after a drop.
+  var hiddenStretched = false
+  var hiddenFill: CGFloat?
+  var hiddenRight: CGFloat?
+  var hiddenMenuMaxX: CGFloat?
+  var hiddenSlack: CGFloat = 0
+  /// Watching for changes no app switch announces: the arrow moving (icons
+  /// right of it came or went) and the front app's windows (its menu may
+  /// change with them).
+  var arrowMoveObservers: [NSObjectProtocol] = []
+  var menuObserver: AXObserver?
+  var menuObservedPid: pid_t?
+  var menuCheck: DispatchWorkItem?
   var peek: (wasCollapsed: Bool, at: Date)?
   /// Apps launched since the last new-icon check, checked together.
   var pendingIconChecks: Set<String> = []
@@ -311,6 +326,7 @@ final class StatusController: NSObject {
     }
     refresh()
     let lengths = TuckLogic.lengths(new, hiddenSectionOK: new == .open && hiddenSectionOK())
+    hiddenStretched = new == .open && lengths.hidden == .stretch && hiddenDivider != nil
     // Order matters: shrink before stretching, so the bar never holds two
     // stretched dividers at once.
     func length(_ l: TuckLogic.Length) -> CGFloat { l == .stretch ? stretchLength() : NSStatusItem.variableLength }
@@ -319,10 +335,13 @@ final class StatusController: NSObject {
       divider.length = lengths.divider == .stretch ? (dividerFill ?? stretchLength()) : length(lengths.divider)
     } else {
       divider.length = length(lengths.divider)
-      hiddenDivider?.length = length(lengths.hidden)
+      hiddenDivider?.length = lengths.hidden == .stretch ? (hiddenFill ?? stretchLength()) : length(lengths.hidden)
     }
 
-    if new == .collapsed, settings.fillWithoutNotch { scheduleFill() }
+    if settings.fillWithoutNotch, new == .collapsed || hiddenStretched {
+      fillChecks = 3
+      scheduleFill()
+    }
     if expanded {
       restartAutoHide()
       startHoverWatch()
@@ -357,7 +376,11 @@ final class StatusController: NSObject {
       fillChecks = 3
       scheduleFill()
     }
-    if mode == .open, let h = hiddenDivider, hiddenSectionOK() { h.length = stretchLength() }
+    hiddenFill = nil; hiddenRight = nil; hiddenMenuMaxX = nil; hiddenSlack = 0
+    if mode == .open, let h = hiddenDivider, hiddenSectionOK() {
+      h.length = stretchLength()
+      if hiddenStretched { fillChecks = 3; scheduleFill() }
+    }
     // Moved to a display to stay open on (no notch, if asked).
     if mode == .collapsed, !mayCollapseOnItsOwn { expand() }
   }
@@ -497,11 +520,18 @@ final class StatusController: NSObject {
   // MARK: - clicks and menu
 
   @objc private func arrowClicked(_ sender: NSStatusBarButton) {
-    guard let event = NSApp.currentEvent else { return }
+    let mouse: Set<NSEvent.EventType> = [.leftMouseDown, .leftMouseUp, .rightMouseDown, .rightMouseUp]
+    guard let event = NSApp.currentEvent, mouse.contains(event.type) else {
+      // Pressed without a click: VoiceOver, Full Keyboard Access or another
+      // Accessibility client. There's no click to read, so act as one.
+      if isMenuShown() { showMenu() } else { toggle() }
+      return
+    }
     // On macOS 27 the menu bar hands status items clicks with the modifier
     // flags stripped, so also ask the keyboard what's held right now.
     let flags = event.modifierFlags.union(NSEvent.modifierFlags)
     // The blank part of a filled-out arrow is empty menu bar to the eye.
+    // Only for a real click: where the pointer rests says nothing otherwise.
     if overArrowPadding(NSEvent.mouseLocation.x) { return }
     switch event.type {
     case .rightMouseUp:

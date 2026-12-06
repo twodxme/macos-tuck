@@ -39,7 +39,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       self.status.settings = new
       if new.autoCheckUpdates != old.autoCheckUpdates { self.scheduleUpdateChecks() }
       if new.toggleCombo != old.toggleCombo || new.quickOpenHotKey != old.quickOpenHotKey
-        || new.iconShortcuts != old.iconShortcuts || new.trackTucked != old.trackTucked {
+        || new.iconShortcuts != old.iconShortcuts || new.layoutShortcuts != old.layoutShortcuts
+        || new.trackTucked != old.trackTucked {
         self.registerHotKeys(new)
       }
       self.syncPanel()
@@ -64,6 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       guard let self else { return }
       self.model.layouts.layouts[name] = nil
       self.model.layouts.save(to: .standard)
+      self.model.s.layoutShortcuts[name] = nil
     }
     model.applyLayout = { [weak self] name in self?.applyLayout(named: name) }
     model.copyDiagnostics = { [weak self] in
@@ -166,6 +168,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         pressed: { [weak self] in self?.status.openTucked(key: key) }))
     }
     model.iconShortcutStatus = iconStatus
+    // Layouts move icons found through Accessibility too.
+    var layoutStatus: [String: HotKeys.Status] = [:]
+    for (name, n) in s.layoutShortcuts where s.trackTucked {
+      let combo = HotKeyCombo.layoutSlot(n)
+      guard !taken.contains(combo) else { layoutStatus[name] = .taken; continue }
+      layoutStatus[name] = hotKeys.register(.layout(n), combo, .init(
+        pressed: { [weak self] in self?.applyLayout(named: name) }))
+    }
+    model.layoutShortcutStatus = layoutStatus
   }
 
   /// Applies a saved layout by name (Settings, or tuck://layout/<name>).
