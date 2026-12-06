@@ -12,7 +12,7 @@
   <img alt="Signed build provenance" src="https://img.shields.io/badge/build-attested-2EA44F?logo=sigstore&logoColor=white">
 </p>
 
-Tuck the menu bar icons you rarely need behind a divider. Click the arrow, press a shortcut, or let it fold itself away again. [twodxme.github.io/macos-tuck](https://twodxme.github.io/macos-tuck/). The macOS sibling of [Tuck for Omarchy](https://github.com/twodxme/omarchy-tuck).
+Tuck the menu bar icons you rarely need behind a divider. Click the arrow, press a shortcut, or let it fold itself away again. [twodxme.github.io/macos-tuck](https://twodxme.github.io/macos-tuck/). The macOS sibling of [Tuck for Omarchy](https://github.com/twodxme/omarchy-tuck). Both are at [twodxme.com/tuck](https://twodxme.com/tuck/).
 
 **Tucked away:** one arrow, and a count of what's behind it.
 
