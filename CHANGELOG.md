@@ -4,7 +4,7 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
-## Unreleased
+## 1.4.3
 
 - On a display without a notch, the always-hidden section's divider is sized to the front app's menu too, so an app with a long menu no longer brings always-hidden icons back while Tuck is open.
 - Tuck measures the menu bar again when icons right of the arrow come or go, and when a window opens or comes forward in the front app (its menu may change length), not only on app switches. No polling.
