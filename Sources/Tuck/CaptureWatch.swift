@@ -23,18 +23,27 @@ final class CaptureWatch {
   private let queue = DispatchQueue.main
   private var started = false
 
+  /// What the listener blocks hold instead of `self`: they're called on the
+  /// main queue, but typed as callable from anywhere, so they mustn't
+  /// capture a main-actor object directly.
+  private final class Target: @unchecked Sendable {
+    weak var watch: CaptureWatch?
+  }
+  private let target = Target()
+
   // Listener blocks are kept so the very same ones can be removed.
-  private lazy var audioListener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
-    MainActor.assumeIsolated { self?.update() }
-  }
-  private lazy var audioListListener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
-    MainActor.assumeIsolated { self?.watchAudioDevices(); self?.update() }
-  }
-  private lazy var cameraListener: CMIOObjectPropertyListenerBlock = { [weak self] _, _ in
-    MainActor.assumeIsolated { self?.update() }
-  }
-  private lazy var cameraListListener: CMIOObjectPropertyListenerBlock = { [weak self] _, _ in
-    MainActor.assumeIsolated { self?.watchCameras(); self?.update() }
+  private let audioListener: AudioObjectPropertyListenerBlock
+  private let audioListListener: AudioObjectPropertyListenerBlock
+  private let cameraListener: CMIOObjectPropertyListenerBlock
+  private let cameraListListener: CMIOObjectPropertyListenerBlock
+
+  init() {
+    let t = target
+    audioListener = { _, _ in MainActor.assumeIsolated { t.watch?.update() } }
+    audioListListener = { _, _ in MainActor.assumeIsolated { t.watch?.watchAudioDevices(); t.watch?.update() } }
+    cameraListener = { _, _ in MainActor.assumeIsolated { t.watch?.update() } }
+    cameraListListener = { _, _ in MainActor.assumeIsolated { t.watch?.watchCameras(); t.watch?.update() } }
+    target.watch = self
   }
 
   func start() {
