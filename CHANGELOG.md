@@ -4,7 +4,7 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
-## Unreleased
+## 1.4.4
 
 - Settings → Hiding shows what the menu bar fill is doing under its switch: sizing the divider, not needed on a display with a notch, or needing Accessibility (with a button to grant it).
 - VoiceOver outlines just the arrow, not the blank space beside it on a display without a notch.
