@@ -59,6 +59,7 @@
 "Download opens it in your browser." = "„Laden“ öffnet es im Browser.";
 "Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away." = "Ziehe Tucks Trenner links neben den Pfeil (⌘ gedrückt halten und ziehen), damit Tuck Symbole verstauen kann.";
 "Each opens its icon's menu, tucked or not. Set them in the list above." = "Jeder öffnet das Menü seines Symbols, ob verstaut oder nicht. Lege sie in der Liste oben fest.";
+"Fill the menu bar on displays without a notch" = "Menüleiste auf Bildschirmen ohne Notch ausfüllen";
 "Forget" = "Vergessen";
 "Forget open counts" = "Öffnungszähler vergessen";
 "General" = "Allgemein";
@@ -82,6 +83,7 @@
 "Install it and restart Tuck" = "Installieren und Tuck neu starten";
 "Install updates automatically" = "Updates automatisch installieren";
 "Installing %@…" = "%@ wird installiert …";
+"Keeps tucked icons from showing at the far left of a wide display. Needs Accessibility, to measure the app menu." = "Verhindert, dass versteckte Symbole ganz links auf einem breiten Bildschirm erscheinen. Benötigt Bedienungshilfen, um das App-Menü zu messen.";
 "Launch at login" = "Bei der Anmeldung starten";
 "Layout" = "Anordnung";
 "Layouts (experimental)" = "Anordnungen (experimentell)";

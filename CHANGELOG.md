@@ -6,6 +6,7 @@ the release workflow publishes the section matching the tag.
 
 ## Unreleased
 
+- On a display without a notch, tucked icons no longer show up at the far left of the menu bar. Before, they sat in view beside a short app menu, and an app with a long menu (a browser, say) made macOS drop the divider so every icon came back. While tucked away there, Tuck now sizes the divider to the front app's menu, and the arrow fills any space left over (Settings → Hiding → Fill the menu bar on displays without a notch; needs Accessibility).
 - Updating no longer leaves a copy of the download in the temporary folder.
 - Layouts: one applies at a time, and Tuck tucks away again afterwards if it was tucked before.
 

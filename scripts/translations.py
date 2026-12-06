@@ -231,6 +231,8 @@ T = {
 "Spacing": ("Abstand", "Espacement", "Espaciado", "間隔", "间距"),
 "Start open": ("Geöffnet starten", "Démarrer ouvert", "Empezar abierto", "開いた状態で起動", "启动时打开"),
 "Startup": ("Start", "Démarrage", "Inicio", "起動", "启动"),
+"Fill the menu bar on displays without a notch": ("Menüleiste auf Bildschirmen ohne Notch ausfüllen", "Remplir la barre des menus sur les écrans sans encoche", "Rellenar la barra de menús en pantallas sin notch", "ノッチのないディスプレイではメニューバーを埋める", "在无刘海的显示器上填满菜单栏"),
+"Keeps tucked icons from showing at the far left of a wide display. Needs Accessibility, to measure the app menu.": ("Verhindert, dass versteckte Symbole ganz links auf einem breiten Bildschirm erscheinen. Benötigt Bedienungshilfen, um das App-Menü zu messen.", "Empêche les icônes rangées d’apparaître tout à gauche d’un écran large. Nécessite l’accessibilité, pour mesurer le menu de l’app.", "Evita que los iconos guardados aparezcan a la izquierda del todo en una pantalla ancha. Necesita Accesibilidad para medir el menú de la app.", "幅の広いディスプレイで、しまったアイコンが左端に表示されないようにします。アプリのメニューを測るためにアクセシビリティが必要です。", "防止收起的图标出现在宽显示器的最左侧。需要辅助功能权限来测量应用菜单。"),
 "Stay open on displays without a notch": ("Auf Bildschirmen ohne Notch geöffnet bleiben", "Rester ouvert sur les écrans sans encoche", "Seguir abierto en pantallas sin notch", "ノッチのないディスプレイでは開いたままにする", "在无刘海的显示器上保持打开"),
 "Stays open until you close it": ("Bleibt offen, bis du es schließt", "Reste ouvert jusqu’à ce que vous le fermiez", "Sigue abierto hasta que lo cierres", "閉じるまで開いたままです", "保持打开直到你关闭"),
 "Suggest untucking icons I open often": ("Hervorholen oft geöffneter Symbole vorschlagen", "Suggérer de ressortir les icônes souvent ouvertes", "Sugerir sacar los iconos que abro a menudo", "よく開くアイコンを出すよう提案", "建议取出我常打开的图标"),

@@ -59,6 +59,7 @@
 "Download opens it in your browser." = "“下载”会在浏览器中打开。";
 "Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away." = "将 Tuck 的分隔线拖到其箭头左侧（按住 ⌘ 拖移），这样它才能收起图标。";
 "Each opens its icon's menu, tucked or not. Set them in the list above." = "每个快捷键都会打开对应图标的菜单，无论是否收起。在上方列表中设置。";
+"Fill the menu bar on displays without a notch" = "在无刘海的显示器上填满菜单栏";
 "Forget" = "忘记";
 "Forget open counts" = "忘记打开次数";
 "General" = "通用";
@@ -82,6 +83,7 @@
 "Install it and restart Tuck" = "安装并重新启动 Tuck";
 "Install updates automatically" = "自动安装更新";
 "Installing %@…" = "正在安装 %@…";
+"Keeps tucked icons from showing at the far left of a wide display. Needs Accessibility, to measure the app menu." = "防止收起的图标出现在宽显示器的最左侧。需要辅助功能权限来测量应用菜单。";
 "Launch at login" = "登录时启动";
 "Layout" = "布局";
 "Layouts (experimental)" = "布局（实验性）";

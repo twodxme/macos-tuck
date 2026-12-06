@@ -78,6 +78,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     status.onOpenSettings = { [weak self] pane in self?.settingsWindow.show(pane: pane) }
 
     panel = MenuPanel(model: panelModel, settings: model)
+    panel.anchorInset = { [weak self] in self?.status.arrowPad ?? 0 }
     panelModel.toggle = { [weak self] in self?.status.toggle() }
     panelModel.toggleAll = { [weak self] in self?.status.toggleAll() }
     panelModel.openTucked = { [weak self] item in self?.status.openTucked(item) }

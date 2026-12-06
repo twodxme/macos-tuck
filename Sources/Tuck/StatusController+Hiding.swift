@@ -124,7 +124,11 @@ extension StatusController {
     if let area = trackingArea { arrow.button?.removeTrackingArea(area) }
     trackingArea = nil
     guard settings.openOn == .hover, let button = arrow.button else { return }
-    let area = NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self, userInfo: nil)
+    // Only the arrow itself, not the blank space of a filled-out one.
+    let area = arrowPad > 0
+      ? NSTrackingArea(rect: NSRect(x: arrowPad, y: -20, width: 400, height: 80),
+                       options: [.mouseEnteredAndExited, .activeAlways], owner: self, userInfo: nil)
+      : NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self, userInfo: nil)
     button.addTrackingArea(area)
     trackingArea = area
     if expanded { startHoverWatch() }

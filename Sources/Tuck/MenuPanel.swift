@@ -62,6 +62,9 @@ final class MenuPanel {
   }
 
   var isShown: Bool { window != nil }
+  /// Blank space on the arrow's left (a filled-out arrow): the panel
+  /// centers under the arrow itself.
+  var anchorInset: () -> CGFloat = { 0 }
 
   func toggle(under button: NSStatusBarButton) { isShown ? close() : show(under: button) }
 
@@ -149,7 +152,8 @@ final class MenuPanel {
     let size = card.fittingSize
     let m = Self.margin
     let outer = NSSize(width: size.width + 2 * m, height: size.height + m + Self.gap)
-    var x = anchor.frame.midX - outer.width / 2
+    let inset = min(anchorInset(), anchor.frame.width)
+    var x = anchor.frame.minX + inset + (anchor.frame.width - inset) / 2 - outer.width / 2
     x = min(max(x, screen.frame.minX + 6 - m), screen.frame.maxX - 6 - outer.width + m)
     w.setFrame(NSRect(x: x, y: anchor.frame.minY - outer.height, width: outer.width, height: outer.height), display: false)
     slider.frame = NSRect(x: m, y: m, width: size.width, height: size.height)

@@ -21,7 +21,7 @@ import Testing
     s.iconStyle = .triangle; s.showDivider = false; s.showTooltip = false; s.hotKey = .ctrlOptCmdT
     s.collapseOnAppSwitch = false; s.openWhileDragging = true; s.alwaysHidden = true
     s.trackTucked = true; s.showCount = false; s.quickOpenHotKey = .optCmdSlash; s.spacing = .tight
-    s.keepOpenWithoutNotch = true; s.revealNewIcons = false; s.iconShortcuts = ["com.x|Wi-Fi|0": 3]
+    s.keepOpenWithoutNotch = true; s.fillWithoutNotch = false; s.revealNewIcons = false; s.iconShortcuts = ["com.x|Wi-Fi|0": 3]
     s.suggestUntuck = false; s.warnAboutNotch = false; s.autoCheckUpdates = true; s.autoInstallUpdates = true
     s.save(to: d)
     #expect(TuckSettings.load(from: d) == s)
@@ -140,6 +140,25 @@ import Testing
     // Never over the ceiling, never silly small.
     #expect(collapsedDividerLength(screenWidth: 1000, rightOfNotch: 900) == 460)
     #expect(collapsedDividerLength(screenWidth: 200, rightOfNotch: nil) == 200)
+  }
+
+  @Test func fillLayoutFitsTheFrontAppsMenu() {
+    // The 1920-point external display it was measured on, divider capped
+    // at 920. A terminal's short menu leaves 100 beyond it: the arrow
+    // fills 56, leaving 44 for «.
+    #expect(fillLayout(room: 1020, stretch: 920, screenWidth: 1920, arrowWidth: 28) == (920, 56))
+    // A browser's wide menu: the divider shrinks to fit instead of being
+    // dropped, no padding.
+    #expect(fillLayout(room: 760, stretch: 920, screenWidth: 1920, arrowWidth: 28) == (716, 0))
+    // A very short menu: padding capped like the divider.
+    #expect(fillLayout(room: 2120, stretch: 920, screenWidth: 1920, arrowWidth: 28) == (920, 892))
+    // Too little left over to be worth padding, or padding not allowed.
+    #expect(fillLayout(room: 970, stretch: 920, screenWidth: 1920, arrowWidth: 28) == (920, 0))
+    #expect(fillLayout(room: 1020, stretch: 920, screenWidth: 1920, arrowWidth: 28, padAllowed: false) == (920, 0))
+    // After a drop, more slack.
+    #expect(fillLayout(room: 1020, stretch: 920, screenWidth: 1920, arrowWidth: 28, slack: 24) == (920, 32))
+    // No room at all: a token divider, never negative.
+    #expect(fillLayout(room: 10, stretch: 920, screenWidth: 1920, arrowWidth: 28) == (20, 0))
   }
 
   @Test func newSettingsDefaultsAndJunk() {

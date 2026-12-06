@@ -309,6 +309,8 @@ private struct HidingPane: View {
           .disabled(hover)
         Toggle(L("Open while ⌘-dragging menu bar icons"), isOn: $model.s.openWhileDragging)
         Toggle(L("Stay open on displays without a notch"), isOn: $model.s.keepOpenWithoutNotch)
+        Toggle(L("Fill the menu bar on displays without a notch"), isOn: $model.s.fillWithoutNotch)
+          .help(L("Keeps tucked icons from showing at the far left of a wide display. Needs Accessibility, to measure the app menu."))
       } header: {
         SectionTitle(L("Tucking away"))
       } footer: {

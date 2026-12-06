@@ -59,6 +59,7 @@
 "Download opens it in your browser." = "「ダウンロード」でブラウザに開きます。";
 "Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away." = "Tuck の区切り線を矢印の左にドラッグしてください（⌘ を押しながらドラッグ）。そうするとアイコンをしまえます。";
 "Each opens its icon's menu, tucked or not. Set them in the list above." = "それぞれ、しまっているかに関わらずアイコンのメニューを開きます。上の一覧で設定します。";
+"Fill the menu bar on displays without a notch" = "ノッチのないディスプレイではメニューバーを埋める";
 "Forget" = "消去";
 "Forget open counts" = "開いた回数を消去";
 "General" = "一般";
@@ -82,6 +83,7 @@
 "Install it and restart Tuck" = "インストールして Tuck を再起動";
 "Install updates automatically" = "アップデートを自動でインストール";
 "Installing %@…" = "%@ をインストール中…";
+"Keeps tucked icons from showing at the far left of a wide display. Needs Accessibility, to measure the app menu." = "幅の広いディスプレイで、しまったアイコンが左端に表示されないようにします。アプリのメニューを測るためにアクセシビリティが必要です。";
 "Launch at login" = "ログイン時に起動";
 "Layout" = "配置";
 "Layouts (experimental)" = "レイアウト（試験的）";

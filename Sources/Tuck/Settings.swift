@@ -177,6 +177,11 @@ struct TuckSettings: Equatable {
   /// Don't tuck away by itself (at launch, on a timer, on app switch) while
   /// the menu bar is on a display without a notch, where there's room.
   var keepOpenWithoutNotch = false
+  /// On a display without a notch, size the tucked-away divider (and the
+  /// arrow's blank space) to the front app's menu, so icons neither sit at
+  /// the far left nor all come back when an app with a long menu comes
+  /// forward (see `fillLayout`). Needs Accessibility, to measure the menu.
+  var fillWithoutNotch = true
   /// When an app Tuck hasn't seen add an icon launches, peek so its new
   /// icon (which macOS puts at the far left, behind the divider) is seen.
   /// Needs tracking.
@@ -212,13 +217,14 @@ struct TuckSettings: Equatable {
     static let alwaysHidden = "alwaysHidden", trackTucked = "trackTucked", showCount = "showCount"
     static let quickOpenHotKey = "quickOpenHotKey", spacing = "spacing"
     static let keepOpenWithoutNotch = "keepOpenWithoutNotch", revealNewIcons = "revealNewIcons"
+    static let fillWithoutNotch = "fillWithoutNotch"
     static let iconShortcuts = "iconShortcuts", suggestUntuck = "suggestUntuck", warnAboutNotch = "warnAboutNotch"
     static let autoCheckUpdates = "autoCheckUpdates", autoInstallUpdates = "autoInstallUpdates"
     static let collapsedLength = "collapsedLength", customHotKey = "customHotKey"
     /// Every key a setting is loaded from, for watching `defaults write`.
     static let all = [openOn, autoHide, autoHideSeconds, startOpen, iconStyle, showDivider, showTooltip, hotKey,
                       collapseOnAppSwitch, openWhileDragging, alwaysHidden, trackTucked, showCount,
-                      quickOpenHotKey, spacing, keepOpenWithoutNotch, revealNewIcons, iconShortcuts,
+                      quickOpenHotKey, spacing, keepOpenWithoutNotch, fillWithoutNotch, revealNewIcons, iconShortcuts,
                       suggestUntuck, warnAboutNotch, autoCheckUpdates, autoInstallUpdates,
                       collapsedLength, customHotKey]
   }
@@ -248,6 +254,7 @@ struct TuckSettings: Equatable {
     s.quickOpenHotKey = HotKeyPreset(rawValue: d.string(forKey: Key.quickOpenHotKey) ?? "") ?? s.quickOpenHotKey
     s.spacing = IconSpacing(rawValue: d.string(forKey: Key.spacing) ?? "") ?? s.spacing
     s.keepOpenWithoutNotch = bool(Key.keepOpenWithoutNotch, s.keepOpenWithoutNotch)
+    s.fillWithoutNotch = bool(Key.fillWithoutNotch, s.fillWithoutNotch)
     s.revealNewIcons = bool(Key.revealNewIcons, s.revealNewIcons)
     s.suggestUntuck = bool(Key.suggestUntuck, s.suggestUntuck)
     s.warnAboutNotch = bool(Key.warnAboutNotch, s.warnAboutNotch)
@@ -296,6 +303,7 @@ struct TuckSettings: Equatable {
     put(quickOpenHotKey, base.quickOpenHotKey, Key.quickOpenHotKey, quickOpenHotKey.rawValue)
     put(spacing, base.spacing, Key.spacing, spacing.rawValue)
     put(keepOpenWithoutNotch, base.keepOpenWithoutNotch, Key.keepOpenWithoutNotch, keepOpenWithoutNotch)
+    put(fillWithoutNotch, base.fillWithoutNotch, Key.fillWithoutNotch, fillWithoutNotch)
     put(revealNewIcons, base.revealNewIcons, Key.revealNewIcons, revealNewIcons)
     put(suggestUntuck, base.suggestUntuck, Key.suggestUntuck, suggestUntuck)
     put(warnAboutNotch, base.warnAboutNotch, Key.warnAboutNotch, warnAboutNotch)
@@ -356,6 +364,31 @@ func collapsedDividerLength(screenWidth: CGFloat, rightOfNotch: CGFloat?, overri
   let ceiling = screenWidth / 2 - 40
   let target = (rightOfNotch ?? screenWidth / 2) + 50
   return max(200, min(target, ceiling))
+}
+
+/// The divider's length and the arrow's blank space while tucked away on a
+/// display without a notch, so the two together reach from the arrow to
+/// the front app's menu. `room` is the distance from the menu's right edge
+/// to where the divider's right edge sits with no padding.
+///
+/// A fixed divider doesn't work there. Too short, and icons left of it sit
+/// in view at the far left. Too long for the front app's menu (a browser's
+/// is far wider than a terminal's), and macOS drops the divider altogether,
+/// so every icon comes back. And macOS 27 drops any item half the screen
+/// wide (measured on a 1920-point display: 940 kept, 960 dropped), so the
+/// divider stops at `stretch` and the arrow, right against it, takes the
+/// rest as padding under the same ceiling. 44 points are left by the menu:
+/// the icons this hides go to macOS's « overflow menu, whose button (18
+/// points and 6 of spacing) must still fit, or macOS overflows the divider
+/// instead; the 20 over that is too little for any icon. 12 left dropped
+/// the divider. `slack` is extra room left after macOS dropped it anyway.
+func fillLayout(room: CGFloat, stretch: CGFloat, screenWidth: CGFloat, arrowWidth: CGFloat,
+                padAllowed: Bool = true, slack: CGFloat = 0) -> (divider: CGFloat, pad: CGFloat) {
+  let need = room - 44 - slack
+  let divider = max(20, min(stretch, need))
+  let rest = need - divider
+  guard padAllowed, rest >= 8 else { return (divider, 0) }
+  return (divider, max(0, min(rest, screenWidth / 2 - 40 - arrowWidth)))
 }
 
 /// A window as `CGWindowListCopyWindowInfo` reports it, reduced to what the

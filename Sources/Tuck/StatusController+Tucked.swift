@@ -112,7 +112,7 @@ extension StatusController {
       }
       NSApp.activate(ignoringOtherApps: true)
       // Runs the menu until it closes; true if something was chosen.
-      let chose = menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.maxY + 4), in: button)
+      let chose = menu.popUp(positioning: nil, at: NSPoint(x: self.arrowPad, y: button.bounds.maxY + 4), in: button)
       if !chose, wasCollapsed, self.expanded { self.collapse() }
     }
   }

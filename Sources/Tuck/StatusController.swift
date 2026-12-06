@@ -36,6 +36,28 @@ final class StatusController: NSObject {
   var dragMonitor: Any?
   var launchObserver: NSObjectProtocol?
   private var arrowScreenObserver: NSObjectProtocol?
+  /// While tucked away on a display without a notch (see
+  /// StatusController+Fill): blank space on the arrow's left and the
+  /// divider's length, sized to the front app's menu, and the last ones
+  /// worked out, put back straight away on the next collapse.
+  var arrowPad: CGFloat = 0
+  var lastArrowPad: CGFloat = 0
+  var dividerFill: CGFloat?
+  var lastDividerFill: CGFloat?
+  var fillWork: DispatchWorkItem?
+  var fillObserver: NSObjectProtocol?
+  /// Re-measures left since the last state change (a stale layout can
+  /// make macOS drop the divider; the next measure corrects it).
+  var fillChecks = 0
+  /// The arrow's width in the bar with no padding, last time it had none.
+  var arrowPlainWidth: CGFloat?
+  /// Where the arrow's right edge was at the last settled measurement.
+  var arrowRightEdge: CGFloat?
+  /// The menu edge the current layout was worked out for.
+  var fillMenuMaxX: CGFloat?
+  /// Extra room left by the menu after macOS dropped the divider with a
+  /// layout made for that very menu. Cleared on a display change.
+  var fillSlack: CGFloat = 0
   var peek: (wasCollapsed: Bool, at: Date)?
   /// Apps launched since the last new-icon check, checked together.
   var pendingIconChecks: Set<String> = []
@@ -282,6 +304,15 @@ final class StatusController: NSObject {
     log.info("mode \(String(describing: new), privacy: .public)\(self.misplaced ? " (misplaced)" : "", privacy: .public)")
     // Content first, then lengths, so the bar lays out once.
     if !new.expanded { newIconKeys = []; holdOpenUntil = nil }
+    if new == .collapsed, settings.fillWithoutNotch {
+      let before = arrowPad
+      arrowPad = lastArrowPad
+      dividerFill = lastDividerFill
+      fillChecks = 3
+      if arrowPad != before { installHoverTracking() }
+    } else {
+      clearFill()
+    }
     refresh()
     let lengths = TuckLogic.lengths(new, hiddenSectionOK: new == .open && hiddenSectionOK())
     // Order matters: shrink before stretching, so the bar never holds two
@@ -289,12 +320,13 @@ final class StatusController: NSObject {
     func length(_ l: TuckLogic.Length) -> CGFloat { l == .stretch ? stretchLength() : NSStatusItem.variableLength }
     if new == .collapsed {
       hiddenDivider?.length = length(lengths.hidden)
-      divider.length = length(lengths.divider)
+      divider.length = lengths.divider == .stretch ? (dividerFill ?? stretchLength()) : length(lengths.divider)
     } else {
       divider.length = length(lengths.divider)
       hiddenDivider?.length = length(lengths.hidden)
     }
 
+    if new == .collapsed, settings.fillWithoutNotch { scheduleFill() }
     if expanded {
       restartAutoHide()
       startHoverWatch()
@@ -314,7 +346,7 @@ final class StatusController: NSObject {
   }
 
   /// How far a divider stretches, for the screen the items are on.
-  private func stretchLength() -> CGFloat {
+  func stretchLength() -> CGFloat {
     guard let screen = menuBarScreen else { return 900 }
     return collapsedDividerLength(screenWidth: screen.frame.width,
                                   rightOfNotch: screen.auxiliaryTopRightArea?.width,
@@ -323,7 +355,12 @@ final class StatusController: NSObject {
 
   /// A new display or resolution changes the width that works.
   @objc private func screensChanged() {
-    if mode == .collapsed { divider.length = stretchLength() }
+    if mode == .collapsed {
+      dividerFill = nil; lastDividerFill = nil; lastArrowPad = 0; fillSlack = 0; fillMenuMaxX = nil
+      divider.length = stretchLength()
+      fillChecks = 3
+      scheduleFill()
+    }
     if mode == .open, let h = hiddenDivider, hiddenSectionOK() { h.length = stretchLength() }
     // Moved to a display to stay open on (no notch, if asked).
     if mode == .collapsed, !mayCollapseOnItsOwn { expand() }
@@ -395,7 +432,7 @@ final class StatusController: NSObject {
 
   func refresh() {
     if let button = arrow.button {
-      button.image = arrowImage(open: expanded)
+      button.image = expanded ? arrowImage(open: true) : padded(arrowImage(open: false))
       button.toolTip = misplaced
         ? L("Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away.")
         : (settings.showTooltip ? settings.tooltip(open: expanded) : nil)
@@ -468,6 +505,8 @@ final class StatusController: NSObject {
     // On macOS 27 the menu bar hands status items clicks with the modifier
     // flags stripped, so also ask the keyboard what's held right now.
     let flags = event.modifierFlags.union(NSEvent.modifierFlags)
+    // The blank part of a filled-out arrow is empty menu bar to the eye.
+    if overArrowPadding(NSEvent.mouseLocation.x) { return }
     switch event.type {
     case .rightMouseUp:
       showMenu()
