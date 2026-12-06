@@ -4,6 +4,12 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## 1.4.2
+
+- Switching to an app with a longer menu on a display without a notch: Tuck now resizes the divider straight away from menu widths it already knows, instead of measuring the bar first, so tucked icons barely flash at the left.
+- Copy Diagnostics lists where each menu bar item sits (as Tuck's, macOS's or "app", never by name) and the fill's state, for reports about icons in the wrong place.
+- Translations reviewed: German uses "Sie" throughout, Spanish no longer uses "guardar" (Save) for tucking, and Apple's own terms in every language.
+
 ## 1.4.1
 
 - On a display without a notch, tucked icons no longer show up at the far left of the menu bar. Before, they sat in view beside a short app menu, and an app with a long menu (a browser, say) made macOS drop the divider so every icon came back. While tucked away there, Tuck now sizes the divider to the front app's menu, and the arrow fills any space left over (Settings → Hiding → Fill the menu bar on displays without a notch; needs Accessibility).

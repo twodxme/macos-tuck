@@ -184,7 +184,7 @@ Installed with Homebrew? Tuck updates itself in place there too. `brew upgrade` 
 
 ## Languages
 
-Tuck speaks English, German, French, Spanish, Japanese and Simplified Chinese, following your Mac's language (System Settings → General → Language & Region, where you can also set it for Tuck alone). The translations are machine-assisted; corrections are welcome in `scripts/translations.py`.
+Tuck speaks English, German, French, Spanish, Japanese and Simplified Chinese, following your Mac's language (System Settings → General → Language & Region, where you can also set it for Tuck alone). The translations are machine-assisted and were reviewed against Apple's own terms, but not yet by native speakers; corrections are welcome in `scripts/translations.py`.
 
 ## Settings
 
@@ -267,13 +267,13 @@ The short fade as icons tuck and untuck is drawn by macOS, not Tuck. Tuck's own 
 
 macOS gives apps no way to hide another app's menu bar icon. Tuck adds a divider and an arrow, and while tucked stretches the divider so everything left of it is pushed off screen: the approach of Hidden Bar, Dozer, and Ice. The always-hidden section is a second divider that stays stretched while Tuck is open.
 
-Recent macOS drops a menu bar item wider than about half the screen, so the divider is sized to just past the space right of the notch (or just under half the screen without one) instead of a fixed huge width, and resized when displays change. On a display without a notch the right length depends on the front app's menu: too short leaves room beside it for icons, too long and macOS drops the divider. So there Tuck sizes the divider to that menu, read through Accessibility on each app switch, and the arrow, right against the divider, takes any rest as blank space of its own. Tuck refuses to collapse if the divider ends up right of its arrow (that would push the arrow away too) and says so in the arrow's tooltip.
+Recent macOS drops a menu bar item wider than about half the screen, so the divider is sized to just past the space right of the notch (or just under half the screen without one) instead of a fixed huge width, and resized when displays change. On a display without a notch the right length depends on the front app's menu: too short leaves room beside it for icons, too long and macOS drops the divider. So there Tuck sizes the divider to that menu, read through Accessibility (every running app's, so a switch is answered at once, then checked), and the arrow, right against the divider, takes any rest as blank space of its own. Tuck refuses to collapse if the divider ends up right of its arrow (that would push the arrow away too) and says so in the arrow's tooltip.
 
 A few macOS 27 details Tuck works around: clicks on menu bar icons arrive without their modifier keys (so ⌥-click reads the keyboard directly), freshly created icons report no position for about 0.3 s (so launch waits for real ones), and scroll events never reach menu bar icons.
 
 ## Reporting a problem
 
-**Settings → About → Copy Diagnostics** copies a short report to paste into [an issue](https://github.com/twodxme/macos-tuck/issues): Tuck's and macOS's versions, your display setup, the settings you've changed, Tuck's state, and its log from the last ten minutes. It has no icon or app names and nothing personal, and Tuck sends nothing: you paste it yourself, so you can read it first.
+**Settings → About → Copy Diagnostics** copies a short report to paste into [an issue](https://github.com/twodxme/macos-tuck/issues): Tuck's and macOS's versions, your display setup, where each menu bar item sits (named only as Tuck's, macOS's or an app's), the settings you've changed, Tuck's state, and its log from the last ten minutes. It has no icon or app names and nothing personal, and Tuck sends nothing: you paste it yourself, so you can read it first.
 
 ## Develop
 

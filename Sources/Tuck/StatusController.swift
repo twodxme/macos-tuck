@@ -49,15 +49,11 @@ final class StatusController: NSObject {
   /// Re-measures left since the last state change (a stale layout can
   /// make macOS drop the divider; the next measure corrects it).
   var fillChecks = 0
-  /// The arrow's width in the bar with no padding, last time it had none.
-  var arrowPlainWidth: CGFloat?
-  /// Where the arrow's right edge was at the last settled measurement.
-  var arrowRightEdge: CGFloat?
-  /// The menu edge the current layout was worked out for.
-  var fillMenuMaxX: CGFloat?
-  /// Extra room left by the menu after macOS dropped the divider with a
-  /// layout made for that very menu. Cleared on a display change.
-  var fillSlack: CGFloat = 0
+  /// What the last readings of the bar showed (see FillLogic).
+  var fillMemory = FillMemory()
+  /// Each running app's menu edge, read at the last measure, so a layout
+  /// can be made the moment one of them comes forward.
+  var menuEdges: [pid_t: CGFloat] = [:]
   var peek: (wasCollapsed: Bool, at: Date)?
   /// Apps launched since the last new-icon check, checked together.
   var pendingIconChecks: Set<String> = []
@@ -356,7 +352,7 @@ final class StatusController: NSObject {
   /// A new display or resolution changes the width that works.
   @objc private func screensChanged() {
     if mode == .collapsed {
-      dividerFill = nil; lastDividerFill = nil; lastArrowPad = 0; fillSlack = 0; fillMenuMaxX = nil
+      dividerFill = nil; lastDividerFill = nil; lastArrowPad = 0; fillMemory = FillMemory(); menuEdges = [:]
       divider.length = stretchLength()
       fillChecks = 3
       scheduleFill()

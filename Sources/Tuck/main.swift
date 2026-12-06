@@ -69,7 +69,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     model.copyDiagnostics = { [weak self] in
       guard let self else { return }
       Diagnostics.copy(state: .init(mode: String(describing: self.status.mode), misplaced: self.status.isMisplaced,
-                                    tuckedCount: self.status.tucked.count, hiddenByNotch: self.status.hiddenByNotch.count))
+                                    tuckedCount: self.status.tucked.count, hiddenByNotch: self.status.hiddenByNotch.count,
+                                    fill: self.status.fillSummary))
     }
     guide.onFinish = { [weak self] in self?.status.endGuide() }
     status.onTuckedChange = { [weak self] items in self?.model.tucked = items }

@@ -4,8 +4,9 @@ import OSLog
 /// "Copy Diagnostics" (Settings → About): what a bug report needs, as text
 /// the person pastes into an issue themselves. Nothing is sent anywhere.
 /// It holds no icon names, app names or anything personal: versions, the
-/// display setup, settings that differ from the defaults, Tuck's state,
-/// and the last minutes of Tuck's own log.
+/// display setup, where menu bar items sit (Tuck's, macOS's, or just "app"),
+/// settings that differ from the defaults, Tuck's state, and the last
+/// minutes of Tuck's own log.
 @MainActor
 enum Diagnostics {
   struct State {
@@ -13,9 +14,11 @@ enum Diagnostics {
     var misplaced: Bool
     var tuckedCount: Int
     var hiddenByNotch: Int
+    /// The menu bar fill's state (StatusController.fillSummary).
+    var fill: String
   }
 
-  static func report(state: State) -> String {
+  static func report(state: State, bar: [String] = []) -> String {
     var lines: [String] = []
     func add(_ k: String, _ v: Any) { lines.append("\(k): \(v)") }
     let info = Bundle.main.infoDictionary ?? [:]
@@ -43,6 +46,11 @@ enum Diagnostics {
     add("Mode", state.mode + (state.misplaced ? " (divider right of arrow)" : ""))
     add("Tucked icons", state.tuckedCount)
     add("Behind the notch", state.hiddenByNotch)
+    add("Fill", state.fill)
+
+    lines.append("")
+    lines.append("### Menu bar, left to right")
+    lines.append(bar.isEmpty ? "(needs Accessibility)" : bar.joined(separator: "\n"))
 
     lines.append("")
     lines.append("### Settings changed from the defaults")
@@ -61,9 +69,78 @@ enum Diagnostics {
     return lines.joined(separator: "\n")
   }
 
+  /// Reads the bar off the main thread (Accessibility questions about
+  /// Tuck's own items are answered on it), then copies.
   static func copy(state: State) {
-    NSPasteboard.general.clearContents()
-    NSPasteboard.general.setString("```\n\(report(state: state))\n```", forType: .string)
+    let screen = NSScreen.main?.frame ?? .zero
+    let apps = NSWorkspace.shared.runningApplications.map { ($0.processIdentifier, $0.bundleIdentifier ?? "") }
+    let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+    DispatchQueue.global(qos: .userInitiated).async {
+      let bar = TuckedScanner.isTrusted ? barLayout(apps: apps, front: front, screen: screen) : []
+      DispatchQueue.main.async {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString("```\n\(report(state: state, bar: bar))\n```", forType: .string)
+      }
+    }
+  }
+
+  /// Every menu bar item on the active menu bar's display, and the front
+  /// app's menu, as position and width. Named only as Tuck's, macOS's
+  /// (the « overflow button is one) or "app": which icons someone runs is
+  /// their business. Positions are what "icons went to the left" reports
+  /// turn on.
+  nonisolated static func barLayout(apps: [(pid_t, String)], front: pid_t?, screen: CGRect) -> [String] {
+    let own = ProcessInfo.processInfo.processIdentifier
+    // One slot per app, filled in parallel (an app slow to answer costs
+    // its timeout once, not once per app).
+    final class Slots: @unchecked Sendable {
+      var items: [[(x: CGFloat, w: CGFloat, kind: String)]]
+      let lock = NSLock()
+      init(_ n: Int) { items = Array(repeating: [], count: n) }
+    }
+    let slots = Slots(apps.count)
+    DispatchQueue.concurrentPerform(iterations: apps.count) { i in
+      let (pid, id) = apps[i]
+      let kind = pid == own ? "Tuck" : id.hasPrefix("com.apple.") ? "macOS" : "app"
+      var items = frames(pid: pid, attribute: "AXExtrasMenuBar", screen: screen).map { (x: $0.minX, w: $0.width, kind: kind) }
+      if pid == front {
+        let menu = frames(pid: pid, attribute: kAXMenuBarAttribute as String, screen: screen)
+        if let first = menu.first, let last = menu.max(by: { $0.maxX < $1.maxX }) {
+          items.append((x: first.minX, w: last.maxX - first.minX, kind: "front app's menu (\(menu.count) items)"))
+        }
+      }
+      slots.lock.lock(); slots.items[i] = items; slots.lock.unlock()
+    }
+    let all = slots.items.flatMap { $0 }.sorted { $0.x < $1.x }
+    // Tuck's arrow is its rightmost item; the others are dividers.
+    let arrowX = all.last { $0.kind == "Tuck" }?.x
+    return all.map { item in
+      let kind = item.kind == "Tuck" ? (item.x == arrowX ? "Tuck arrow" : "Tuck divider") : item.kind
+      return "\(Int(item.x - screen.minX))…\(Int(item.x + item.w - screen.minX)) (\(Int(item.w))) \(kind)"
+    }
+  }
+
+  nonisolated private static func frames(pid: pid_t, attribute: String, screen: CGRect) -> [CGRect] {
+    let app = AXUIElementCreateApplication(pid)
+    AXUIElementSetMessagingTimeout(app, 0.25)
+    var bar: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(app, attribute as CFString, &bar) == .success, let bar,
+          CFGetTypeID(bar) == AXUIElementGetTypeID() else { return [] }
+    var kids: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(bar as! AXUIElement, kAXChildrenAttribute as CFString, &kids) == .success,
+          let items = kids as? [AXUIElement] else { return [] }
+    return items.compactMap { item in
+      var pos: CFTypeRef?, size: CFTypeRef?
+      guard AXUIElementCopyAttributeValue(item, kAXPositionAttribute as CFString, &pos) == .success,
+            AXUIElementCopyAttributeValue(item, kAXSizeAttribute as CFString, &size) == .success,
+            let pos, let size else { return nil }
+      var p = CGPoint.zero, s = CGSize.zero
+      AXValueGetValue(pos as! AXValue, .cgPoint, &p)
+      AXValueGetValue(size as! AXValue, .cgSize, &s)
+      // Horizontal positions read the same in both coordinate systems.
+      guard s.width > 0, p.x >= screen.minX - 1, p.x < screen.maxX else { return nil }
+      return CGRect(x: p.x, y: 0, width: s.width, height: s.height)
+    }.sorted { $0.minX < $1.minX }
   }
 
   private static func installLocation() -> String {
