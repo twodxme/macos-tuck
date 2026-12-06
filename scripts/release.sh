@@ -38,9 +38,14 @@ current=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Resourc
 [[ "$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -1)" == "$version" && "$current" != "$version" ]] \
   || fail "$version isn't newer than $current"
 notes=$(awk '/^## Unreleased$/{on=1; next} /^## /{on=0} on' CHANGELOG.md | grep -v '^[[:space:]]*$' || true)
-[[ -n "$notes" ]] || fail "CHANGELOG.md has no \"## Unreleased\" section with notes"
-echo "$current → $version, with these notes:"
-echo "$notes"
+if [[ -z "$notes" ]]; then
+  # Normal right after a release; a dry run (as in CI) just says so.
+  $dry || fail "CHANGELOG.md has no \"## Unreleased\" section with notes"
+  echo "warning: no \"## Unreleased\" notes yet; a real release would stop here"
+else
+  echo "$current → $version, with these notes:"
+  echo "$notes"
+fi
 
 step "Testing"
 testlog=$(mktemp)

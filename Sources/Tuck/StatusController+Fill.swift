@@ -36,12 +36,12 @@ extension StatusController {
     menuCheck?.cancel(); menuCheck = nil
     watchFrontMenu(nil)
     watchFrontApp(false)
-    watchArrow(false)
     dividerFill = nil
     guard arrowPad != 0 else { return }
     arrowPad = 0
     refresh()
     installHoverTracking()
+    syncArrowAccessibilityFrame()
   }
 
   /// Reads the bar off the main thread: asking Accessibility about Tuck's
@@ -63,8 +63,12 @@ extension StatusController {
     }
     let screenFrame = screen.frame, pid = ProcessInfo.processInfo.processIdentifier
     let hiddenMaxX = hiddenDivider?.button?.window?.frame.maxX
-    let others = NSWorkspace.shared.runningApplications
+    // The other apps' menus barely change: read them now and then, not at
+    // every measure (one collapse can measure several times).
+    let readOthers = menuEdgesReadAt.map { Date().timeIntervalSince($0) > 180 } ?? true
+    let others = !readOthers ? [] : NSWorkspace.shared.runningApplications
       .filter { $0.activationPolicy == .regular && $0.processIdentifier != front }.map(\.processIdentifier)
+    if readOthers { menuEdgesReadAt = Date() }
     DispatchQueue.global(qos: .userInitiated).async {
       let menuMaxX = Self.appMenuMaxX(pid: front, within: screenFrame)
       let own = Self.itemSpans(pid: pid, within: screenFrame)
@@ -82,10 +86,14 @@ extension StatusController {
       }
       // Every other app's menu too, for a layout the moment it comes
       // forward (backgrounded apps' menus read where they'd sit).
+      guard !others.isEmpty else { return }
       var edges: [pid_t: CGFloat] = [:]
       for p in others { edges[p] = Self.appMenuMaxX(pid: p, within: screenFrame) }
       DispatchQueue.main.async { [weak self] in
-        self?.menuEdges.merge(edges) { _, new in new }
+        guard let self else { return }
+        // Quit apps go; the rest are replaced.
+        let running = Set(NSWorkspace.shared.runningApplications.map(\.processIdentifier))
+        self.menuEdges = self.menuEdges.filter { running.contains($0.key) }.merging(edges) { _, new in new }
       }
     }
   }
@@ -126,6 +134,8 @@ extension StatusController {
   /// long for it; then measure to make sure.
   private func frontAppChanged(_ app: NSRunningApplication?) {
     guard fillActive else { return }
+    // One Tuck hasn't read: read everyone's at the next measure.
+    if let pid = app?.processIdentifier, menuEdges[pid] == nil { menuEdgesReadAt = nil }
     if let pid = app?.processIdentifier, let edge = menuEdges[pid], let screen = menuBarScreen,
        screen.safeAreaInsets.top == 0 {
       if mode == .collapsed,
@@ -156,6 +166,16 @@ extension StatusController {
     refresh()
     installHoverTracking()
     if padFirst { divider.length = length }
+    syncArrowAccessibilityFrame()
+  }
+
+  /// VoiceOver outlines the arrow's visible part, not its blank padding.
+  /// Set from the window as it is now, and again whenever it moves.
+  func syncArrowAccessibilityFrame() {
+    guard let button = arrow.button, let frame = button.window?.frame else { return }
+    let pad = min(arrowPad, max(0, frame.width - 1))
+    button.setAccessibilityFrame(NSRect(x: frame.minX + pad, y: frame.minY,
+                                        width: frame.width - pad, height: frame.height))
   }
 
   private func applyHidden(_ length: CGFloat) {
@@ -168,21 +188,21 @@ extension StatusController {
 
   /// The arrow moved or changed size without Tuck asking: icons right of
   /// it came or went. Measure again (the fill's own changes land here
-  /// too, and measure the same).
+  /// too, and measure the same). Kept once made, measuring only while the
+  /// fill is active: VoiceOver's outline of the arrow follows it always.
   private func watchArrow(_ on: Bool) {
     if on, arrowMoveObservers.isEmpty, let window = arrow.button?.window {
       arrowMoveObservers = [NSWindow.didMoveNotification, NSWindow.didResizeNotification].map { name in
         NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
           MainActor.assumeIsolated {
-            guard let self, self.fillActive else { return }
+            guard let self else { return }
+            self.syncArrowAccessibilityFrame()
+            guard self.fillActive else { return }
             self.fillChecks = max(self.fillChecks, 2)
             self.scheduleFill(after: 0.3)
           }
         }
       }
-    } else if !on {
-      arrowMoveObservers.forEach { NotificationCenter.default.removeObserver($0) }
-      arrowMoveObservers = []
     }
   }
 

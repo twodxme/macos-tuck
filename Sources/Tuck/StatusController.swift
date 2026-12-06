@@ -54,6 +54,9 @@ final class StatusController: NSObject {
   /// Each running app's menu edge, read at the last measure, so a layout
   /// can be made the moment one of them comes forward.
   var menuEdges: [pid_t: CGFloat] = [:]
+  /// When the other apps' menus were last read: again only after a while,
+  /// or when an app Tuck hasn't read comes forward (just launched, say).
+  var menuEdgesReadAt: Date?
   /// The always-hidden divider while open, stretched: sized to the front
   /// app's menu the same way, from its right edge (which stays put), with
   /// the menu edge it was made for and extra room after a drop.
@@ -371,7 +374,7 @@ final class StatusController: NSObject {
   /// A new display or resolution changes the width that works.
   @objc private func screensChanged() {
     if mode == .collapsed {
-      dividerFill = nil; lastDividerFill = nil; lastArrowPad = 0; fillMemory = FillMemory(); menuEdges = [:]
+      dividerFill = nil; lastDividerFill = nil; lastArrowPad = 0; fillMemory = FillMemory(); menuEdges = [:]; menuEdgesReadAt = nil
       divider.length = stretchLength()
       fillChecks = 3
       scheduleFill()
@@ -383,6 +386,7 @@ final class StatusController: NSObject {
     }
     // Moved to a display to stay open on (no notch, if asked).
     if mode == .collapsed, !mayCollapseOnItsOwn { expand() }
+    onStateChange()   // Settings says whether this display needs the fill
   }
 
   /// The menu bar follows the active display, and Tuck's items move with

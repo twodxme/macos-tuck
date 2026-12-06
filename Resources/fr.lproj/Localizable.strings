@@ -99,6 +99,7 @@
 "No tucked icons" = "Aucune icône rangée";
 "No tucked icons yet. Open Tuck once to list them." = "Aucune icône rangée pour l’instant. Ouvrez Tuck une fois pour les lister.";
 "None" = "Aucun";
+"Not needed here: this display has a notch" = "Inutile ici : cet écran a une encoche";
 "Nothing tucked, or Tuck hasn't looked yet." = "Rien de rangé, ou Tuck n’a pas encore regardé.";
 "Only updates Tuck can verify install by themselves" = "Seules les mises à jour que Tuck peut vérifier s’installent d’elles-mêmes";
 "Open %@" = "Ouvrir %@";
@@ -146,6 +147,7 @@
 "Show tooltip on the arrow" = "Afficher l’info-bulle sur la flèche";
 "Show tucked icons" = "Afficher les icônes rangées";
 "Showing" = "Affichées";
+"Sizing the divider to the front app's menu" = "Le séparateur s’ajuste au menu de l’app au premier plan";
 "Spacing" = "Espacement";
 "Start open" = "Démarrer ouvert";
 "Startup" = "Démarrage";

@@ -4,6 +4,13 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- Settings → Hiding shows what the menu bar fill is doing under its switch: sizing the divider, not needed on a display with a notch, or needing Accessibility (with a button to grant it).
+- VoiceOver outlines just the arrow, not the blank space beside it on a display without a notch.
+- Less work while tucked: other apps' menus are read every few minutes, or when an app Tuck hasn't seen comes forward, instead of at every measure.
+- CI checks `scripts/release.sh` (ShellCheck, and a dry run on main).
+
 ## 1.4.3
 
 - On a display without a notch, the always-hidden section's divider is sized to the front app's menu too, so an app with a long menu no longer brings always-hidden icons back while Tuck is open.

@@ -99,6 +99,7 @@
 "No tucked icons" = "Keine verstauten Symbole";
 "No tucked icons yet. Open Tuck once to list them." = "Noch keine verstauten Symbole. Öffnen Sie Tuck einmal, um sie aufzulisten.";
 "None" = "Keiner";
+"Not needed here: this display has a notch" = "Hier nicht nötig: Dieser Bildschirm hat eine Notch";
 "Nothing tucked, or Tuck hasn't looked yet." = "Nichts verstaut, oder Tuck hat noch nicht nachgesehen.";
 "Only updates Tuck can verify install by themselves" = "Nur Updates, die Tuck prüfen kann, installieren sich selbst";
 "Open %@" = "%@ öffnen";
@@ -146,6 +147,7 @@
 "Show tooltip on the arrow" = "Hinweis am Pfeil anzeigen";
 "Show tucked icons" = "Verstaute Symbole einblenden";
 "Showing" = "Sichtbar";
+"Sizing the divider to the front app's menu" = "Trennlinie wird an das Menü der aktiven App angepasst";
 "Spacing" = "Abstand";
 "Start open" = "Geöffnet starten";
 "Startup" = "Start";

@@ -136,6 +136,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     panelModel.showingAll = status.mode == .all
     panelModel.hasHiddenSection = status.hasHiddenSection
     panelModel.misplaced = status.isMisplaced
+    model?.menuBarHasNotch = (status.menuBarScreen?.safeAreaInsets.top ?? 0) > 0
     panelModel.tucked = status.tucked.map(\.item)
     panelModel.newIconKeys = status.newIconKeys
     let s = status.settings

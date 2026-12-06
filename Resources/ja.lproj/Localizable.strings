@@ -99,6 +99,7 @@
 "No tucked icons" = "しまったアイコンはありません";
 "No tucked icons yet. Open Tuck once to list them." = "まだしまったアイコンはありません。一度 Tuck を開くと一覧表示されます。";
 "None" = "なし";
+"Not needed here: this display has a notch" = "ここでは不要です：このディスプレイにはノッチがあります";
 "Nothing tucked, or Tuck hasn't looked yet." = "何もしまっていないか、Tuck がまだ確認していません。";
 "Only updates Tuck can verify install by themselves" = "Tuck が検証できたアップデートだけが自動でインストールされます";
 "Open %@" = "%@ を開く";
@@ -146,6 +147,7 @@
 "Show tooltip on the arrow" = "矢印にヒントを表示";
 "Show tucked icons" = "しまったアイコンを表示";
 "Showing" = "表示中";
+"Sizing the divider to the front app's menu" = "区切り線を最前面のアプリのメニューに合わせています";
 "Spacing" = "間隔";
 "Start open" = "開いた状態で起動";
 "Startup" = "起動";

@@ -18,6 +18,8 @@ final class SettingsModel: ObservableObject {
   @Published var loginError: String?
   @Published var tucked: [BarItem] = []
   @Published var trusted = TuckedScanner.isTrusted
+  /// The menu bar is on a display with a notch, where the fill isn't needed.
+  @Published var menuBarHasNotch = false
   @Published var pane: SettingsPane = .general
   @Published var hotKeyStatus: HotKeys.Status = .off
   @Published var quickOpenStatus: HotKeys.Status = .off
@@ -320,6 +322,28 @@ private struct HidingPane: View {
         Toggle(L("Stay open on displays without a notch"), isOn: $model.s.keepOpenWithoutNotch)
         Toggle(L("Fill the menu bar on displays without a notch"), isOn: $model.s.fillWithoutNotch)
           .help(L("Keeps tucked icons from showing at the far left of a wide display. Needs Accessibility, to measure the app menu."))
+        if model.s.fillWithoutNotch {
+          // What it's doing, so a missing permission doesn't pass for the
+          // old far-left icons coming back.
+          HStack(spacing: 8) {
+            Circle()
+              .fill(!model.trusted ? Color.orange : model.menuBarHasNotch ? Color.secondary : Color.green)
+              .frame(width: 8, height: 8)
+            Text(!model.trusted ? L("Needs Accessibility permission")
+                 : model.menuBarHasNotch ? L("Not needed here: this display has a notch")
+                 : L("Sizing the divider to the front app's menu"))
+              .font(.caption)
+            Spacer()
+            if !model.trusted {
+              Button(L("Open Settings…")) {
+                TuckedScanner.requestTrust()
+                SettingsModel.openSystemSettings("com.apple.preference.security?Privacy_Accessibility")
+              }
+              .controlSize(.small)
+            }
+          }
+          .accessibilityElement(children: .combine)
+        }
       } header: {
         SectionTitle(L("Tucking away"))
       } footer: {

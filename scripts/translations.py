@@ -72,6 +72,8 @@ T = {
   "Un atajo que aplica esta disposición",
   "このレイアウトを適用するショートカット",
   "应用此布局的快捷键"),
+"Not needed here: this display has a notch": ("Hier nicht nötig: Dieser Bildschirm hat eine Notch", "Inutile ici : cet écran a une encoche", "No hace falta aquí: esta pantalla tiene notch", "ここでは不要です：このディスプレイにはノッチがあります", "此处无需：此显示器有刘海"),
+"Sizing the divider to the front app's menu": ("Trennlinie wird an das Menü der aktiven App angepasst", "Le séparateur s’ajuste au menu de l’app au premier plan", "El separador se ajusta al menú de la app activa", "区切り線を最前面のアプリのメニューに合わせています", "正在按最前面应用的菜单调整分隔线"),
 "Delete": ("Löschen", "Supprimer", "Eliminar", "削除", "删除"),
 "Delete %@": ("%@ löschen", "Supprimer %@", "Eliminar %@", "%@ を削除", "删除 %@"),
 "Layouts (experimental)": ("Anordnungen (experimentell)", "Dispositions (expérimental)", "Disposiciones (experimental)", "レイアウト（試験的）", "布局（实验性）"),

@@ -99,6 +99,7 @@
 "No tucked icons" = "没有收起的图标";
 "No tucked icons yet. Open Tuck once to list them." = "还没有收起的图标。打开一次 Tuck 即可列出。";
 "None" = "无";
+"Not needed here: this display has a notch" = "此处无需：此显示器有刘海";
 "Nothing tucked, or Tuck hasn't looked yet." = "没有收起的图标，或 Tuck 还没查看。";
 "Only updates Tuck can verify install by themselves" = "只有 Tuck 能验证的更新才会自动安装";
 "Open %@" = "打开 %@";
@@ -146,6 +147,7 @@
 "Show tooltip on the arrow" = "在箭头上显示提示";
 "Show tucked icons" = "显示收起的图标";
 "Showing" = "显示中";
+"Sizing the divider to the front app's menu" = "正在按最前面应用的菜单调整分隔线";
 "Spacing" = "间距";
 "Start open" = "启动时打开";
 "Startup" = "启动";
