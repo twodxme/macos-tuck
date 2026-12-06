@@ -35,6 +35,21 @@ import Testing
     #expect(decide(&m, menu: -1297, own: [-1255 ... -537, plainArrow], divider: 716) == .layout(divider: 716, pad: 0))
   }
 
+  /// 1.4.4: the arrow kept reading plain however padded (its accessibility
+  /// frame left the padding out), so every reading undid the last change.
+  @Test func readingThatUndoesTheLastChangeIsHeld() {
+    var m = FillMemory()
+    #expect(decide(&m, menu: -1555, own: [plainDivider, plainArrow]) == .layout(divider: 920, pad: 54))
+    m.applied(replacing: (920, 0), now: 0)
+    // Divider moved over for the padding; arrow still reads plain: a gap.
+    let r = FillReading(menuMaxX: -1555, own: [-1513 ... -591, plainArrow], arrowMaxX: -503)
+    #expect(m.decide(r, divider: 920, pad: 54, stretch: stretch, screenWidth: screen, canRetry: false, now: 1) == .flip)
+    // Long after, or for another menu, it's a real change.
+    var later = m
+    #expect(later.decide(r, divider: 920, pad: 54, stretch: stretch, screenWidth: screen, canRetry: false, now: 60)
+      == .layout(divider: 920, pad: 0))
+  }
+
   @Test func noLayoutFromMemoryBeforeAReading() {
     #expect(FillMemory().layout(menuMaxX: -1297, stretch: stretch, screenWidth: screen) == nil)
   }

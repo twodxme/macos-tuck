@@ -41,7 +41,6 @@ extension StatusController {
     arrowPad = 0
     refresh()
     installHoverTracking()
-    syncArrowAccessibilityFrame()
   }
 
   /// Reads the bar off the main thread: asking Accessibility about Tuck's
@@ -104,10 +103,12 @@ extension StatusController {
       if fillMemory.slack != slack { log.info("divider dropped; slack \(Int(self.fillMemory.slack), privacy: .public)") }
     }
     switch fillMemory.decide(reading, divider: divider.length, pad: arrowPad, stretch: stretch,
-                             screenWidth: screenWidth, canRetry: fillChecks > 0) {
+                             screenWidth: screenWidth, canRetry: fillChecks > 0,
+                             now: Date().timeIntervalSinceReferenceDate) {
     case .layout(let d, let p): apply(divider: d, pad: p)
     case .retry: fillChecks -= 1; scheduleFill()
     case .keep: break
+    case .flip: log.info("fill: holding; the last change would be undone")
     }
   }
 
@@ -156,6 +157,8 @@ extension StatusController {
     // Changed: check again once the bar has moved, a few times at most.
     if fillChecks > 0 { fillChecks -= 1; scheduleFill() }
     log.info("fill: divider \(Int(length), privacy: .public) padding \(Int(pad), privacy: .public)")
+    fillMemory.applied(replacing: (divider.length, arrowPad), now: Date().timeIntervalSinceReferenceDate)
+    fillAppliedAt = Date()
     lastArrowPad = pad
     dividerFill = length
     lastDividerFill = length
@@ -166,16 +169,6 @@ extension StatusController {
     refresh()
     installHoverTracking()
     if padFirst { divider.length = length }
-    syncArrowAccessibilityFrame()
-  }
-
-  /// VoiceOver outlines the arrow's visible part, not its blank padding.
-  /// Set from the window as it is now, and again whenever it moves.
-  func syncArrowAccessibilityFrame() {
-    guard let button = arrow.button, let frame = button.window?.frame else { return }
-    let pad = min(arrowPad, max(0, frame.width - 1))
-    button.setAccessibilityFrame(NSRect(x: frame.minX + pad, y: frame.minY,
-                                        width: frame.width - pad, height: frame.height))
   }
 
   private func applyHidden(_ length: CGFloat) {
@@ -187,17 +180,16 @@ extension StatusController {
   }
 
   /// The arrow moved or changed size without Tuck asking: icons right of
-  /// it came or went. Measure again (the fill's own changes land here
-  /// too, and measure the same). Kept once made, measuring only while the
-  /// fill is active: VoiceOver's outline of the arrow follows it always.
+  /// it came or went. Measure again. Not for the fill's own changes (just
+  /// after one): those already measure again, and measuring for them too
+  /// could feed on itself.
   private func watchArrow(_ on: Bool) {
     if on, arrowMoveObservers.isEmpty, let window = arrow.button?.window {
       arrowMoveObservers = [NSWindow.didMoveNotification, NSWindow.didResizeNotification].map { name in
         NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
           MainActor.assumeIsolated {
-            guard let self else { return }
-            self.syncArrowAccessibilityFrame()
-            guard self.fillActive else { return }
+            guard let self, self.fillActive,
+                  self.fillAppliedAt.map({ Date().timeIntervalSince($0) > 1 }) ?? true else { return }
             self.fillChecks = max(self.fillChecks, 2)
             self.scheduleFill(after: 0.3)
           }

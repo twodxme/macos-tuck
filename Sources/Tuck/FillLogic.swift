@@ -19,6 +19,9 @@ enum FillDecision: Equatable {
   case retry
   /// Leave things as they are.
   case keep
+  /// Leave things as they are: the layout called for is the one just
+  /// replaced, for the same menu. Going back would start a loop.
+  case flip
 }
 
 /// What's remembered from one reading to the next.
@@ -37,12 +40,24 @@ struct FillMemory: Equatable {
   /// allowed. Everything a layout needs but the menu, so one can be made
   /// the moment another app comes forward, before measuring again.
   var base: (dividerRight: CGFloat, arrowWidth: CGFloat, padAllowed: Bool)?
+  /// The layout the last change replaced, for which menu, and when: a
+  /// reading that calls for it again soon after, for the same menu, is
+  /// one that changes with the layout itself (it would flip back and forth).
+  var replaced: (divider: CGFloat, pad: CGFloat, menuMaxX: CGFloat?, at: Double)?
+  static let flipWindow: Double = 5
 
   static func == (a: FillMemory, b: FillMemory) -> Bool {
     a.arrowPlainWidth == b.arrowPlainWidth && a.arrowRightEdge == b.arrowRightEdge
       && a.menuMaxX == b.menuMaxX && a.slack == b.slack
       && a.base?.dividerRight == b.base?.dividerRight && a.base?.arrowWidth == b.base?.arrowWidth
       && a.base?.padAllowed == b.base?.padAllowed
+      && a.replaced?.divider == b.replaced?.divider && a.replaced?.pad == b.replaced?.pad
+      && a.replaced?.menuMaxX == b.replaced?.menuMaxX && a.replaced?.at == b.replaced?.at
+  }
+
+  /// A layout was set, replacing `old`, made for `menuMaxX` as last read.
+  mutating func applied(replacing old: (divider: CGFloat, pad: CGFloat), now: Double) {
+    replaced = (old.divider, old.pad, menuMaxX, now)
   }
 
   /// A layout for `menuMaxX` from the last settled reading, without
@@ -54,9 +69,10 @@ struct FillMemory: Equatable {
   }
 
   /// What a reading of the bar calls for, given the layout last set
-  /// (`divider`, `pad`). `canRetry`: re-reads are left.
+  /// (`divider`, `pad`). `canRetry`: re-reads are left. `now`: seconds,
+  /// any fixed origin.
   mutating func decide(_ r: FillReading, divider: CGFloat, pad: CGFloat, stretch: CGFloat,
-                       screenWidth: CGFloat, canRetry: Bool) -> FillDecision {
+                       screenWidth: CGFloat, canRetry: Bool, now: Double = 0) -> FillDecision {
     guard let a = r.own.first(where: { abs($0.upperBound - r.arrowMaxX) < 3 }) else {
       // Mid-move: the arrow isn't where its window says yet.
       return canRetry ? .retry : .keep
@@ -99,6 +115,12 @@ struct FillMemory: Equatable {
     base = (dividerRight, plain, adjacent)
     let l = fillLayout(room: dividerRight - menuMaxX, stretch: stretch, screenWidth: screenWidth,
                        arrowWidth: plain, padAllowed: adjacent, slack: slack)
+    let changes = abs(l.divider - divider) >= 1 || abs(l.pad - pad) >= 1
+    if changes, let old = replaced, now - old.at < Self.flipWindow,
+       abs(l.divider - old.divider) < 1, abs(l.pad - old.pad) < 1,
+       let made = old.menuMaxX, abs(made - menuMaxX) < 2 {
+      return .flip
+    }
     return .layout(divider: l.divider, pad: l.pad)
   }
 }

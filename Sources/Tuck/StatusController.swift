@@ -69,6 +69,8 @@ final class StatusController: NSObject {
   /// right of it came or went) and the front app's windows (its menu may
   /// change with them).
   var arrowMoveObservers: [NSObjectProtocol] = []
+  /// When the fill last changed the layout itself (its own arrow moves).
+  var fillAppliedAt: Date?
   var menuObserver: AXObserver?
   var menuObservedPid: pid_t?
   var menuCheck: DispatchWorkItem?
