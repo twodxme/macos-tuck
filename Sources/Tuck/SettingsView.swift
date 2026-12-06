@@ -20,6 +20,8 @@ final class SettingsModel: ObservableObject {
   @Published var trusted = TuckedScanner.isTrusted
   /// The menu bar is on a display with a notch, where the fill isn't needed.
   @Published var menuBarHasNotch = false
+  /// Hiding with macOS 27's restriction: what it's doing.
+  @Published var restriction: RestrictionStatus = .off
   @Published var pane: SettingsPane = .general
   @Published var hotKeyStatus: HotKeys.Status = .off
   @Published var quickOpenStatus: HotKeys.Status = .off
@@ -31,6 +33,7 @@ final class SettingsModel: ObservableObject {
   var untuck: (BarItem) -> Void = { _ in }
   var refreshTucked: () -> Void = {}
   var resetLayout: () -> Void = {}
+  var retryRestriction: () -> Void = {}
   var forgetUsage: () -> Void = {}
   var showGuide: () -> Void = {}
   @Published var layouts = IconLayouts()
@@ -284,6 +287,39 @@ private struct HidingPane: View {
   @ObservedObject var model: SettingsModel
   private var hover: Bool { model.s.openOn == .hover }
 
+  /// What hiding with macOS's restriction is up to, so a fallback to the
+  /// divider (and its « button) doesn't pass unexplained.
+  @ViewBuilder private var restrictionStatusRow: some View {
+    let (color, text): (Color, String) = switch model.restriction {
+    case .off: (.secondary, "")
+    case .unavailable: (.secondary, L("Needs macOS 27: Tuck uses its divider"))
+    case .needsAccess: (.orange, L("Needs Accessibility permission"))
+    case .paused: (.secondary, L("Paused while a camera or microphone is on, so its indicator stays"))
+    case .learning: (.secondary, L("Learning which icons are shown…"))
+    case .ready, .hiding: (.green, L("macOS takes tucked icons off the menu bar"))
+    case .blocked(let names): (.orange, names.isEmpty
+      ? L("An app right of the arrow can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this.")
+      : L("%@ can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this.",
+          ListFormatter.localizedString(byJoining: names)))
+    }
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
+      Circle().fill(color).frame(width: 8, height: 8)
+      Text(text).font(.caption).fixedSize(horizontal: false, vertical: true)
+      Spacer()
+      if model.restriction == .needsAccess {
+        Button(L("Open Settings…")) {
+          TuckedScanner.requestTrust()
+          SettingsModel.openSystemSettings("com.apple.preference.security?Privacy_Accessibility")
+        }
+        .controlSize(.small)
+      } else if case .blocked = model.restriction {
+        Button(L("Try Again")) { model.retryRestriction() }
+          .controlSize(.small)
+      }
+    }
+    .accessibilityElement(children: .combine)
+  }
+
   var body: some View {
     Form {
       Section {
@@ -320,9 +356,21 @@ private struct HidingPane: View {
           .disabled(hover)
         Toggle(L("Open while ⌘-dragging menu bar icons"), isOn: $model.s.openWhileDragging)
         Toggle(L("Stay open on displays without a notch"), isOn: $model.s.keepOpenWithoutNotch)
+        Toggle(L("Take tucked icons off the menu bar"), isOn: $model.s.hideWithMacOS)
+          .help(L("On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown."))
+        if model.s.hideWithMacOS, model.restriction != .off {
+          restrictionStatusRow
+        }
         Toggle(L("Fill the menu bar on displays without a notch"), isOn: $model.s.fillWithoutNotch)
           .help(L("Keeps tucked icons from showing at the far left of a wide display. Needs Accessibility, to measure the app menu."))
-        if model.s.fillWithoutNotch {
+        if model.s.fillWithoutNotch, model.restriction == .hiding {
+          HStack(spacing: 8) {
+            Circle().fill(Color.secondary).frame(width: 8, height: 8)
+            Text(L("Not needed: macOS takes tucked icons off the menu bar")).font(.caption)
+            Spacer()
+          }
+          .accessibilityElement(children: .combine)
+        } else if model.s.fillWithoutNotch {
           // What it's doing, so a missing permission doesn't pass for the
           // old far-left icons coming back.
           HStack(spacing: 8) {

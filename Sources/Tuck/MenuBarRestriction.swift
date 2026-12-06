@@ -1,0 +1,218 @@
+import AppKit
+import os
+
+private let log = Logger(subsystem: AppVariant.bundleID, category: "restriction")
+
+/// macOS 27's own way to take apps' icons off the menu bar: a visibility
+/// restriction, held through MenuBarAgent (the one exam mode uses). Every
+/// app not named keeps its icons off the bar until the restriction ends.
+///
+/// Why Tuck wants it: hiding icons by stretching the divider makes macOS 27
+/// overflow them, and it then shows its own « button for them at the left
+/// end of the icons, which on a display without a notch is right after the
+/// front app's menu. Taken off the bar, nothing overflows and no « appears.
+///
+/// It's undocumented (MenuBarClient.framework, private), so everything is
+/// looked up at run time: on a macOS without it, or one that changed it,
+/// `isAvailable` is false and Tuck stretches the divider as before. macOS
+/// ends the restriction the moment Tuck lets go of it, quits or crashes, so
+/// icons can't be left hidden. No entitlement is needed.
+///
+/// macOS keeps or hides an app's icons together, not one by one; and of its
+/// own items it can keep only those in `systemItems` (Focus, Now Playing,
+/// the camera and microphone indicator and Live Activities leave the bar
+/// while a restriction is held).
+@MainActor
+final class MenuBarRestriction {
+  /// Every system item a restriction can keep: MenuBarClientCore's
+  /// MBSystemItemIdentifier, an Int enum the configuration takes as numbers
+  /// (as of macOS 27.2: 0 battery, 1 bluetooth, 2 clock, 3 displays,
+  /// 4 keyboard, 5 volume, 6 wifi, 7 screenMirroring, 8 primaryBentoBox, the
+  /// Control Center button). Passed as names instead, macOS keeps none of
+  /// them, and other apps' icons go too.
+  nonisolated static let systemItems: [NSNumber] = (0...8).map { NSNumber(value: $0) }
+
+  private static let framework = "/System/Library/PrivateFrameworks/MenuBarClient.framework/Versions/A/MenuBarClient"
+  private static let configInit = NSSelectorFromString("initWithAllowedSystemItems:allowedBundleIdentifiers:")
+  private static let activate = NSSelectorFromString("activateWithConfiguration:completionHandler:")
+  private static let invalidate = NSSelectorFromString("invalidate")
+
+  /// The classes and methods are all there, on macOS 27 or later.
+  static let isAvailable: Bool = {
+    guard ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0)),
+          dlopen(framework, RTLD_NOW) != nil,
+          let config = NSClassFromString("MBAssessmentModeConfiguration") as? NSObject.Type,
+          let assertion = NSClassFromString("MBAssessmentModeAssertion") as? NSObject.Type else { return false }
+    return config.instancesRespond(to: configInit)
+      && assertion.instancesRespond(to: activate) && assertion.instancesRespond(to: invalidate)
+  }()
+
+  private var assertion: NSObject?
+  /// The apps the restriction held keeps on the bar; nil while none is held.
+  private(set) var allowed: Set<String>?
+  var isHeld: Bool { assertion != nil }
+
+  /// macOS refused or dropped a restriction (Tuck goes back to the divider).
+  var onFailure: () -> Void = {}
+
+  /// Restrictions replaced but not yet ended: each ends once its successor
+  /// is in place, so nothing flashes back in between.
+  private var retiring: [NSObject] = []
+
+  /// Keeps only `bundleIDs`' icons (and the system items) on the bar.
+  /// `activated` runs once macOS has taken the rest off. Asking again with
+  /// the same apps does nothing; with others, the old restriction ends only
+  /// once the new one is in place.
+  func hold(allowing bundleIDs: Set<String>, activated: @escaping @MainActor () -> Void = {}) {
+    hold(bundleIDs, again: false, activated: activated)
+  }
+
+  private func hold(_ bundleIDs: Set<String>, again: Bool, activated: @escaping @MainActor () -> Void) {
+    guard Self.isAvailable else { return }
+    if bundleIDs == allowed, assertion != nil, !again { activated(); return }
+    guard let configClass = NSClassFromString("MBAssessmentModeConfiguration") as? NSObject.Type,
+          let assertionClass = NSClassFromString("MBAssessmentModeAssertion") as? NSObject.Type else { return }
+    // alloc's object goes to init as a raw pointer: init takes it over and
+    // returns its own (+1), which ARC then owns.
+    typealias Init = @convention(c) (UnsafeMutableRawPointer, Selector, NSArray, NSArray) -> Unmanaged<AnyObject>?
+    typealias Activate = @convention(c) (AnyObject, Selector, AnyObject, @escaping @Sendable @convention(block) (AnyObject?) -> Void) -> Void
+    guard let initIMP = configClass.instanceMethod(for: Self.configInit),
+          let activateIMP = assertionClass.instanceMethod(for: Self.activate),
+          let blank = configClass.perform(NSSelectorFromString("alloc")),
+          let config = unsafeBitCast(initIMP, to: Init.self)(blank.toOpaque(), Self.configInit, Self.systemItems as NSArray,
+                                                              bundleIDs.sorted() as NSArray)?.takeRetainedValue() else { return }
+    let new = assertionClass.init()
+    if let old = assertion { retiring.append(old) }
+    assertion = new
+    allowed = bundleIDs
+    let token = ObjectIdentifier(new)
+    // Called on whatever queue macOS likes: hop to the main one.
+    unsafeBitCast(activateIMP, to: Activate.self)(new, Self.activate, config) { reply in
+      let error = (reply as? NSError).map { $0.localizedDescription }
+      DispatchQueue.main.async {
+        MainActor.assumeIsolated { [weak self] in
+          guard let self, let new = self.assertion, ObjectIdentifier(new) == token else { return }
+          // In place (or refused): what it replaced can go now.
+          self.retiring.forEach(Self.end)
+          self.retiring = []
+          if let error {
+            log.error("restriction refused: \(error, privacy: .public)")
+            self.assertion = nil
+            self.allowed = nil
+            self.onFailure()
+          } else {
+            log.info("restriction held: \(bundleIDs.count, privacy: .public) apps shown")
+            activated()
+          }
+        }
+      }
+    }
+  }
+
+  /// Every icon back on the bar.
+  func release() {
+    retiring.forEach(Self.end)
+    retiring = []
+    guard let a = assertion else { return }
+    assertion = nil
+    allowed = nil
+    Self.end(a)
+    log.info("restriction released")
+  }
+
+  /// Held, but macOS may have lost it (MenuBarAgent restarted): ask again,
+  /// the new one first, as with any change.
+  func renew() {
+    guard let ids = allowed else { return }
+    hold(ids, again: true, activated: {})
+  }
+
+  private static func end(_ a: NSObject) {
+    if a.responds(to: invalidate) { a.perform(invalidate) }
+  }
+}
+
+/// Which apps keep their icons on the bar, from where a scan found them.
+/// Pure, for tests.
+enum Concealment {
+  /// Tuck's own bundle IDs (the release and the Dev build side by side):
+  /// always shown, or one would hide the other's arrow.
+  static let ownBundleIDs: Set<String> = ["com.twodxme.tuck", "com.twodxme.tuck.dev"]
+
+  /// Apps with an icon at or right of `shownFrom` (the arrow's right edge
+  /// while tucked away; the always-hidden divider's while open), plus Tuck.
+  /// An app with icons on both sides stays: macOS keeps or hides an app
+  /// whole, and hiding an icon someone chose to show would be worse.
+  static func shownApps(_ items: [BarItem], shownFrom x: CGFloat) -> Set<String> {
+    Set(items.filter { $0.frame.minX >= x - 2 }.compactMap(\.bundleID))
+      .subtracting([menuBarAgent]).union(ownBundleIDs)
+  }
+
+  static let menuBarAgent = "com.apple.MenuBarAgent"
+
+  /// The icons on the menu bar at `y` (Accessibility's top-left
+  /// coordinates), and the rest: icons another display reports, whose
+  /// positions say nothing about this bar's sections.
+  static func split(_ items: [BarItem], barY y: CGFloat) -> (bar: [BarItem], elsewhere: [BarItem]) {
+    let on = items.filter { abs($0.frame.minY - y) < 40 }
+    return (on, items.filter { abs($0.frame.minY - y) >= 40 })
+  }
+
+  /// The room macOS's own items right of the arrow took before
+  /// (`before`) that they no longer take (`after`, read while restricted:
+  /// MenuBarAgent reports its items as they are). A restriction can't keep
+  /// Focus, Now Playing and the like, so the arrow may move right by this
+  /// much without anything else having gone. Matched by label and width.
+  static func lostSystemWidth(before: [BarItem], after: [BarItem], shownFrom x: CGFloat, gap: CGFloat) -> CGFloat {
+    func system(_ items: [BarItem], _ x: CGFloat) -> [BarItem] {
+      items.filter { $0.bundleID == menuBarAgent && $0.frame.minX >= x - 2 }
+    }
+    var remaining = system(after, -.greatestFiniteMagnitude)
+    var lost: CGFloat = 0
+    for item in system(before, x) {
+      if let i = remaining.firstIndex(where: { $0.label == item.label && abs($0.frame.width - item.frame.width) < 2 }) {
+        remaining.remove(at: i)
+      } else {
+        lost += item.frame.width + gap
+      }
+    }
+    return lost
+  }
+
+  /// The space between neighboring icons right of `x`, as laid out (it
+  /// follows the spacing setting).
+  static func iconGap(_ items: [BarItem], shownFrom x: CGFloat) -> CGFloat {
+    let sorted = items.filter { $0.frame.minX >= x - 2 }.sorted { $0.frame.minX < $1.frame.minX }
+    let gaps = zip(sorted, sorted.dropFirst()).map { $1.frame.minX - $0.frame.maxX }.filter { $0 > 0 && $0 < 40 }.sorted()
+    return gaps.isEmpty ? 8 : gaps[gaps.count / 2]
+  }
+
+  /// The shown apps (bundle IDs) whose icons, together, take the room the
+  /// arrow moved by (`lost`): the ones macOS couldn't keep. One app, else
+  /// two; empty if nothing fits. Only apps in `running`: one that quit
+  /// took its icons with it, which is no fault of the restriction.
+  static func suspects(_ items: [BarItem], shownFrom x: CGFloat, lost: CGFloat, running: Set<String>) -> [String] {
+    let gap = iconGap(items, shownFrom: x)
+    var widths: [String: CGFloat] = [:]
+    for i in items where i.frame.minX >= x - 2 && i.bundleID != menuBarAgent {
+      guard let id = i.bundleID, !ownBundleIDs.contains(id), running.contains(id) else { continue }
+      widths[id, default: 0] += i.frame.width + gap
+    }
+    let tolerance = max(12, lost * 0.08)
+    let one = widths.filter { abs($0.value - lost) <= tolerance }.map(\.key)
+    if !one.isEmpty { return one.sorted() }
+    let names = widths.keys.sorted()
+    for (i, a) in names.enumerated() {
+      for b in names.dropFirst(i + 1) where abs(widths[a]! + widths[b]! - lost) <= tolerance { return [a, b] }
+    }
+    return []
+  }
+
+  /// Apps whose icons sit on both sides of `x`: their hidden ones stay on
+  /// the bar (for Settings to mention).
+  static func splitApps(_ items: [BarItem], shownFrom x: CGFloat) -> Set<String> {
+    let shown = Set(items.filter { $0.frame.minX >= x - 2 }.compactMap(\.bundleID))
+    let hidden = Set(items.filter { $0.frame.minX < x - 2 }.compactMap(\.bundleID))
+    return shown.intersection(hidden)
+  }
+}

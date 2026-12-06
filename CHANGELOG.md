@@ -4,6 +4,13 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- **No more « at the far left on macOS 27.** Tucked icons were pushed past the divider, so macOS 27 counted them as not fitting and showed its own « button for them at the left end of the icons: right after the app menu on a display without a notch. Now Tuck asks macOS to keep only the shown apps' icons on the menu bar (the visibility restriction macOS uses for exam mode), so nothing overflows and no « appears, on any display. New setting, on by default: **Take tucked icons off the menu bar** (Settings → Hiding), with a line saying what it's doing. Needs Accessibility, to see whose icons are shown; otherwise, and on older macOS, Tuck uses the divider as before.
+- macOS keeps or hides an app's icons together, and of its own keeps the clock, Control Center, battery, Wi-Fi, Bluetooth, sound, displays, keyboard and screen mirroring. Focus, Now Playing and Live Activities leave the bar while tucked away. The camera and microphone indicator would too, so Tuck uses the divider whenever a camera or microphone is on.
+- Every tuck-away is checked: if macOS hid icons that should show (an app it can't identify, like iStat Menus before 7.5.1), Tuck switches back to the divider within half a second, names the app in Settings and waits for that app to update (or for Try Again).
+- Copy Diagnostics reports the restriction's state.
+
 ## 1.4.5
 
 - Fixed: on a display without a notch, the menu bar could flicker, with the arrow's blank space appearing and disappearing every second, on every display. 1.4.4's change to VoiceOver's outline of the arrow made Tuck misread its own arrow; that change is undone. Tuck also no longer re-measures after its own layout changes, and won't undo a change it just made for the same menu, so a misreading can't loop again.

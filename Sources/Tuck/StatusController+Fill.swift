@@ -18,7 +18,7 @@ private let log = Logger(subsystem: AppVariant.bundleID, category: "status")
 /// a window opens or comes forward in the front app (its menu may change).
 extension StatusController {
   /// Something is stretched that the fill sizes.
-  var fillActive: Bool { settings.fillWithoutNotch && (mode == .collapsed || hiddenStretched) }
+  var fillActive: Bool { settings.fillWithoutNotch && ((mode == .collapsed && !concealed) || hiddenStretched) }
 
   /// Works out the layout once the bar has laid out the last one.
   func scheduleFill(after delay: Double = 0.15) {
@@ -48,7 +48,7 @@ extension StatusController {
   /// wait on itself.
   private func updateFill() {
     fillWork = nil
-    guard mode == .collapsed || hiddenStretched else { return }
+    guard (mode == .collapsed && !concealed) || hiddenStretched else { return }
     let collapsed = mode == .collapsed
     watchFrontApp(settings.fillWithoutNotch)
     watchArrow(settings.fillWithoutNotch)

@@ -16,6 +16,8 @@ enum Diagnostics {
     var hiddenByNotch: Int
     /// The menu bar fill's state (StatusController.fillSummary).
     var fill: String
+    /// Hiding with macOS's restriction (StatusController.restrictionSummary).
+    var restriction = ""
   }
 
   static func report(state: State, bar: [String] = []) -> String {
@@ -47,6 +49,7 @@ enum Diagnostics {
     add("Tucked icons", state.tuckedCount)
     add("Behind the notch", state.hiddenByNotch)
     add("Fill", state.fill)
+    add("macOS restriction", state.restriction.isEmpty ? "n/a" : state.restriction)
 
     lines.append("")
     lines.append("### Menu bar, left to right")

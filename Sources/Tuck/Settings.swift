@@ -188,6 +188,11 @@ struct TuckSettings: Equatable {
   /// the far left nor all come back when an app with a long menu comes
   /// forward (see `fillLayout`). Needs Accessibility, to measure the menu.
   var fillWithoutNotch = true
+  /// On macOS 27, take tucked icons off the menu bar with macOS's own
+  /// visibility restriction instead of pushing them past the divider, so
+  /// macOS shows no « button for them (see `MenuBarRestriction`). Needs
+  /// Accessibility, to see which apps' icons are shown.
+  var hideWithMacOS = true
   /// When an app Tuck hasn't seen add an icon launches, peek so its new
   /// icon (which macOS puts at the far left, behind the divider) is seen.
   /// Needs tracking.
@@ -225,7 +230,7 @@ struct TuckSettings: Equatable {
     static let alwaysHidden = "alwaysHidden", trackTucked = "trackTucked", showCount = "showCount"
     static let quickOpenHotKey = "quickOpenHotKey", spacing = "spacing"
     static let keepOpenWithoutNotch = "keepOpenWithoutNotch", revealNewIcons = "revealNewIcons"
-    static let fillWithoutNotch = "fillWithoutNotch"
+    static let fillWithoutNotch = "fillWithoutNotch", hideWithMacOS = "hideWithMacOS"
     static let layoutShortcuts = "layoutShortcuts"
     static let iconShortcuts = "iconShortcuts", suggestUntuck = "suggestUntuck", warnAboutNotch = "warnAboutNotch"
     static let autoCheckUpdates = "autoCheckUpdates", autoInstallUpdates = "autoInstallUpdates"
@@ -233,7 +238,7 @@ struct TuckSettings: Equatable {
     /// Every key a setting is loaded from, for watching `defaults write`.
     static let all = [openOn, autoHide, autoHideSeconds, startOpen, iconStyle, showDivider, showTooltip, hotKey,
                       collapseOnAppSwitch, openWhileDragging, alwaysHidden, trackTucked, showCount,
-                      quickOpenHotKey, spacing, keepOpenWithoutNotch, fillWithoutNotch, revealNewIcons, iconShortcuts,
+                      quickOpenHotKey, spacing, keepOpenWithoutNotch, fillWithoutNotch, hideWithMacOS, revealNewIcons, iconShortcuts,
                       layoutShortcuts,
                       suggestUntuck, warnAboutNotch, autoCheckUpdates, autoInstallUpdates,
                       collapsedLength, customHotKey]
@@ -265,6 +270,7 @@ struct TuckSettings: Equatable {
     s.spacing = IconSpacing(rawValue: d.string(forKey: Key.spacing) ?? "") ?? s.spacing
     s.keepOpenWithoutNotch = bool(Key.keepOpenWithoutNotch, s.keepOpenWithoutNotch)
     s.fillWithoutNotch = bool(Key.fillWithoutNotch, s.fillWithoutNotch)
+    s.hideWithMacOS = bool(Key.hideWithMacOS, s.hideWithMacOS)
     s.revealNewIcons = bool(Key.revealNewIcons, s.revealNewIcons)
     s.suggestUntuck = bool(Key.suggestUntuck, s.suggestUntuck)
     s.warnAboutNotch = bool(Key.warnAboutNotch, s.warnAboutNotch)
@@ -315,6 +321,7 @@ struct TuckSettings: Equatable {
     put(spacing, base.spacing, Key.spacing, spacing.rawValue)
     put(keepOpenWithoutNotch, base.keepOpenWithoutNotch, Key.keepOpenWithoutNotch, keepOpenWithoutNotch)
     put(fillWithoutNotch, base.fillWithoutNotch, Key.fillWithoutNotch, fillWithoutNotch)
+    put(hideWithMacOS, base.hideWithMacOS, Key.hideWithMacOS, hideWithMacOS)
     put(revealNewIcons, base.revealNewIcons, Key.revealNewIcons, revealNewIcons)
     put(suggestUntuck, base.suggestUntuck, Key.suggestUntuck, suggestUntuck)
     put(warnAboutNotch, base.warnAboutNotch, Key.warnAboutNotch, warnAboutNotch)

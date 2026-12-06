@@ -21,7 +21,7 @@ import Testing
     s.iconStyle = .triangle; s.showDivider = false; s.showTooltip = false; s.hotKey = .ctrlOptCmdT
     s.collapseOnAppSwitch = false; s.openWhileDragging = true; s.alwaysHidden = true
     s.trackTucked = true; s.showCount = false; s.quickOpenHotKey = .optCmdSlash; s.spacing = .tight
-    s.keepOpenWithoutNotch = true; s.fillWithoutNotch = false; s.revealNewIcons = false; s.iconShortcuts = ["com.x|Wi-Fi|0": 3]
+    s.keepOpenWithoutNotch = true; s.fillWithoutNotch = false; s.hideWithMacOS = false; s.revealNewIcons = false; s.iconShortcuts = ["com.x|Wi-Fi|0": 3]
     s.layoutShortcuts = ["Work": 1, "Home": 2]
     s.suggestUntuck = false; s.warnAboutNotch = false; s.autoCheckUpdates = true; s.autoInstallUpdates = true
     s.save(to: d)

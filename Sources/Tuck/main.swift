@@ -48,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     model.untuck = { [weak self] item in self?.status.untuck(item) }
     model.refreshTucked = { [weak self] in self?.status.withFreshScan { _ in } }
     model.resetLayout = { [weak self] in self?.status.resetLayout() }
+    model.retryRestriction = { [weak self] in self?.status.retryRestriction() }
     model.forgetUsage = { [weak self] in self?.forgetUsage() }
     model.showGuide = { [weak self] in self?.showGuide() }
     model.layouts = IconLayouts.load(from: .standard)
@@ -72,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       guard let self else { return }
       Diagnostics.copy(state: .init(mode: String(describing: self.status.mode), misplaced: self.status.isMisplaced,
                                     tuckedCount: self.status.tucked.count, hiddenByNotch: self.status.hiddenByNotch.count,
-                                    fill: self.status.fillSummary))
+                                    fill: self.status.fillSummary, restriction: self.status.restrictionSummary))
     }
     guide.onFinish = { [weak self] in self?.status.endGuide() }
     status.onTuckedChange = { [weak self] items in self?.model.tucked = items }
@@ -137,6 +138,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     panelModel.hasHiddenSection = status.hasHiddenSection
     panelModel.misplaced = status.isMisplaced
     model?.menuBarHasNotch = (status.menuBarScreen?.safeAreaInsets.top ?? 0) > 0
+    model?.restriction = status.restrictionStatus
     panelModel.tucked = status.tucked.map(\.item)
     panelModel.newIconKeys = status.newIconKeys
     let s = status.settings

@@ -71,6 +71,29 @@ final class StatusController: NSObject {
   var arrowMoveObservers: [NSObjectProtocol] = []
   /// When the fill last changed the layout itself (its own arrow moves).
   var fillAppliedAt: Date?
+  /// macOS 27's visibility restriction (StatusController+Restriction):
+  /// whether it hides the current mode, the apps kept for each mode as last
+  /// scanned, apps with icons on both sides, and what watches for it.
+  let restriction = MenuBarRestriction()
+  let captureWatch = CaptureWatch()
+  var concealed = false
+  var shownApps: Set<String>?
+  var openShownApps: Set<String>?
+  var splitApps: Set<String> = []
+  /// How far the arrow's right edge was from its display's when `shownApps`
+  /// was scanned: the same icons are right of it tucked away, so it stays
+  /// put unless macOS hid one of them. From the edge, not as a position:
+  /// the menu bar moves between displays, and icons line up on the right.
+  var shownArrowInset: CGFloat?
+  /// The last scan with no restriction held (what checks compare with),
+  /// where the arrow was then, and the apps named when the restriction
+  /// couldn't keep shown icons.
+  var shownScan: [BarItem] = []
+  var arrowScanMaxX: CGFloat?
+  var blockedNames: [String] = []
+  var restrictionScan: DispatchWorkItem?
+  var agentWatch: NSKeyValueObservation?
+  var menuBarAgentPID: pid_t?
   var menuObserver: AXObserver?
   var menuObservedPid: pid_t?
   var menuCheck: DispatchWorkItem?
@@ -129,6 +152,9 @@ final class StatusController: NSObject {
     self.guiding = guiding
     (arrow, divider) = Self.makeItems()
     super.init()
+    restriction.onFailure = { [weak self] in self?.restrictionFailed() }
+    loadShownApps()
+    captureWatch.onChange = { [weak self] inUse in self?.captureChanged(inUse) }
     configureItems()
 
     syncHiddenDivider()
@@ -320,7 +346,10 @@ final class StatusController: NSObject {
     log.info("mode \(String(describing: new), privacy: .public)\(self.misplaced ? " (misplaced)" : "", privacy: .public)")
     // Content first, then lengths, so the bar lays out once.
     if !new.expanded { newIconKeys = []; holdOpenUntil = nil }
-    if new == .collapsed, settings.fillWithoutNotch {
+    // macOS's restriction hides this mode where it can; the dividers then
+    // don't stretch (nothing to push off, so macOS overflows nothing).
+    concealed = applyConcealment(for: new, from: old, wasConcealed: concealed)
+    if new == .collapsed, settings.fillWithoutNotch, !concealed {
       let before = arrowPad
       arrowPad = lastArrowPad
       dividerFill = lastDividerFill
@@ -330,7 +359,8 @@ final class StatusController: NSObject {
       clearFill()
     }
     refresh()
-    let lengths = TuckLogic.lengths(new, hiddenSectionOK: new == .open && hiddenSectionOK())
+    let lengths = concealed ? (divider: TuckLogic.Length.fit, hidden: TuckLogic.Length.fit)
+      : TuckLogic.lengths(new, hiddenSectionOK: new == .open && hiddenSectionOK())
     hiddenStretched = new == .open && lengths.hidden == .stretch && hiddenDivider != nil
     // Order matters: shrink before stretching, so the bar never holds two
     // stretched dividers at once.
@@ -343,10 +373,11 @@ final class StatusController: NSObject {
       hiddenDivider?.length = lengths.hidden == .stretch ? (hiddenFill ?? stretchLength()) : length(lengths.hidden)
     }
 
-    if settings.fillWithoutNotch, new == .collapsed || hiddenStretched {
+    if settings.fillWithoutNotch, (new == .collapsed && !concealed) || hiddenStretched {
       fillChecks = 3
       scheduleFill()
     }
+    scheduleShownAppsScan()
     if expanded {
       restartAutoHide()
       startHoverWatch()
@@ -375,14 +406,14 @@ final class StatusController: NSObject {
 
   /// A new display or resolution changes the width that works.
   @objc private func screensChanged() {
-    if mode == .collapsed {
+    if mode == .collapsed, !concealed {
       dividerFill = nil; lastDividerFill = nil; lastArrowPad = 0; fillMemory = FillMemory(); menuEdges = [:]; menuEdgesReadAt = nil
       divider.length = stretchLength()
       fillChecks = 3
       scheduleFill()
     }
     hiddenFill = nil; hiddenRight = nil; hiddenMenuMaxX = nil; hiddenSlack = 0
-    if mode == .open, let h = hiddenDivider, hiddenSectionOK() {
+    if mode == .open, !concealed, let h = hiddenDivider, hiddenSectionOK() {
       h.length = stretchLength()
       if hiddenStretched { fillChecks = 3; scheduleFill() }
     }
@@ -446,6 +477,8 @@ final class StatusController: NSObject {
   }
 
   /// Stretching the hidden divider only makes sense left of the divider.
+  var hiddenSectionLeftOfDivider: Bool { hiddenSectionOK() }
+
   private func hiddenSectionOK() -> Bool {
     guard let h = hiddenDivider?.button?.window?.frame.minX else { return false }
     return canCollapse(dividerMinX: h, arrowMinX: divider.button?.window?.frame.minX)
