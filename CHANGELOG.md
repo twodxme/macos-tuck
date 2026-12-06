@@ -4,7 +4,7 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
-## Unreleased
+## 1.4.6
 
 - **No more « at the far left on macOS 27.** Tucked icons were pushed past the divider, so macOS 27 counted them as not fitting and showed its own « button for them at the left end of the icons: right after the app menu on a display without a notch. Now Tuck asks macOS to keep only the shown apps' icons on the menu bar (the visibility restriction macOS uses for exam mode), so nothing overflows and no « appears, on any display. New setting, on by default: **Take tucked icons off the menu bar** (Settings → Hiding), with a line saying what it's doing. Needs Accessibility, to see whose icons are shown; otherwise, and on older macOS, Tuck uses the divider as before.
 - macOS keeps or hides an app's icons together, and of its own keeps the clock, Control Center, battery, Wi-Fi, Bluetooth, sound, displays, keyboard and screen mirroring. Focus, Now Playing and Live Activities leave the bar while tucked away. The camera and microphone indicator would too, so Tuck uses the divider whenever a camera or microphone is on.
