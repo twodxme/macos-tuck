@@ -4,7 +4,7 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
-## Unreleased
+## 1.4.8
 
 - **An emoji for the arrow.** Settings → Appearance → Arrow has a new Emoji choice: type or choose any emoji (or character) and it stands in for the arrow, in the menu bar and in Tuck's menu. Pick an arrow style to go back.
 
