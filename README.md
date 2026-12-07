@@ -218,7 +218,8 @@ Settings has five sections in a sidebar: General, Hiding, Tucked Icons, Appearan
 | **Per-icon shortcuts** | none | ⌃⌥1 to ⌃⌥9, one icon each. All assigned ones are listed under *Icon shortcuts*, tucked right now or not. |
 | **Layout shortcuts** | none | ⌃⌥⇧1 to ⌃⌥⇧9, one layout each, picked beside it under *Layouts*. Pressing one applies that layout. Needs tracking, like the layouts themselves. |
 | **Quick open shortcut** | none | Same choices as the main shortcut; ignored if they clash. |
-| **Arrow** | Chevron | Arrow, Triangle, Double chevron, Dots, or Emoji: any emoji (or character) you type or choose, shown in place of the arrow whether open or tucked away. Emoji keep their colors; a letter or symbol follows the menu bar's light or dark look. |
+| **Arrow** | Chevron | Arrow, Triangle, Double chevron, Dots, or Emoji: any emoji (or character) you type or choose, shown in place of the arrow whether open or tucked away. Emoji keep their colors; a letter or symbol follows the menu bar's light or dark look. A preview above the choices shows the arrow tucked away and open. |
+| **Fade it while open** | on | With an emoji arrow: drawn faded while Tuck is open, since an emoji doesn't turn around like the arrow. |
 | **Show divider while open** | on | |
 | **Show tooltip on the arrow** | on | |
 | **Reset Layout** | | Settings → Hiding. Puts the arrow and divider back in order. |

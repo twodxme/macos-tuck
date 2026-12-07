@@ -21,6 +21,7 @@
 "Always shown" = "Toujours affichées";
 "Always-hidden section" = "Section toujours masquée";
 "An app right of the arrow can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this." = "Une app à droite de la flèche ne peut pas rester dans la barre des menus pendant que macOS masque les autres : Tuck utilise donc son séparateur. Mettre l’app à jour règle généralement le problème.";
+"An emoji doesn't turn around like the arrow, so fading it shows whether Tuck is open." = "Un émoji ne se retourne pas comme la flèche : estompé, il montre si Tuck est ouvert.";
 "Another of Tuck's shortcuts uses this combination" = "Un autre raccourci de Tuck utilise cette combinaison";
 "Another of Tuck's shortcuts uses this combination." = "Un autre raccourci de Tuck utilise cette combinaison.";
 "Another of Tuck's shortcuts uses this combination. Pick another." = "Un autre raccourci de Tuck utilise cette combinaison. Choisissez-en une autre.";
@@ -55,6 +56,7 @@
 "Custom" = "Personnalisé";
 "Delete" = "Supprimer";
 "Delete %@" = "Supprimer %@";
+"Displays without a notch" = "Écrans sans encoche";
 "Don't suggest this one again" = "Ne plus suggérer celle-ci";
 "Dots" = "Points";
 "Double" = "Double";
@@ -65,6 +67,7 @@
 "Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away." = "Faites glisser le séparateur de Tuck à gauche de sa flèche (maintenez ⌘ et faites glisser) pour qu’il puisse ranger des icônes.";
 "Each opens its icon's menu, tucked or not. Set them in the list above." = "Chacun ouvre le menu de son icône, rangée ou non. Définissez-les dans la liste ci-dessus.";
 "Emoji" = "Émoji";
+"Fade it while open" = "L’estomper quand c’est ouvert";
 "Fill the menu bar on displays without a notch" = "Remplir la barre des menus sur les écrans sans encoche";
 "Forget" = "Oublier";
 "Forget open counts" = "Oublier les compteurs d’ouverture";
@@ -112,6 +115,7 @@
 "Nothing tucked, or Tuck hasn't looked yet." = "Rien de rangé, ou Tuck n’a pas encore regardé.";
 "On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown." = "Sous macOS 27, macOS masque lui-même les icônes rangées et n’affiche pas de bouton « pour elles à gauche de la barre des menus. Nécessite l’accessibilité, pour voir quelles icônes sont affichées.";
 "Only updates Tuck can verify install by themselves" = "Seules les mises à jour que Tuck peut vérifier s’installent d’elles-mêmes";
+"Open" = "Ouvert";
 "Open %@" = "Ouvrir %@";
 "Open Settings…" = "Ouvrir les Réglages…";
 "Open on" = "Ouvrir au";
@@ -204,6 +208,7 @@
 "Tuck: hold Command and drag menu bar icons to the left of Tuck's divider to tuck them away." = "Tuck : maintenez la touche Commande enfoncée et faites glisser des icônes de la barre des menus à gauche du séparateur de Tuck pour les ranger.";
 "Tucked" = "Rangées";
 "Tucked Icons" = "Icônes rangées";
+"Tucked away" = "Rangé";
 "Tucked icons" = "Icônes rangées";
 "Tucked now" = "Rangées en ce moment";
 "Tucking away" = "Rangement";

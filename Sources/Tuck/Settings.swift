@@ -46,6 +46,10 @@ extension TuckSettings {
 
   /// Drawn in its own colors (an emoji), rather than as a template that
   /// follows the menu bar's light or dark look (a letter, digit or symbol).
+  /// How strongly the emoji is drawn: faded while open, if set to.
+  static let fadedEmojiAlpha: CGFloat = 0.45
+  func emojiAlpha(open: Bool) -> CGFloat { open && fadeEmojiWhenOpen ? Self.fadedEmojiAlpha : 1 }
+
   static func isColorEmoji(_ text: String) -> Bool {
     text.unicodeScalars.contains { $0.properties.isEmojiPresentation || $0 == "\u{FE0F}" }
   }
@@ -182,6 +186,9 @@ struct TuckSettings: Equatable {
   /// An emoji (or any one character) drawn in place of the arrow, open and
   /// tucked away alike; empty for the arrow `iconStyle` picks.
   var arrowEmoji = ""
+  /// The emoji is drawn faded while open, so open and tucked away look
+  /// different (an emoji doesn't turn around like the arrow).
+  var fadeEmojiWhenOpen = true
   var showDivider = true
   var showTooltip = true
   var hotKey: HotKeyPreset = .optCmdBackslash
@@ -248,7 +255,7 @@ struct TuckSettings: Equatable {
   enum Key {
     static let openOn = "openOn", autoHide = "autoHide", autoHideSeconds = "autoHideSeconds"
     static let startOpen = "startOpen", iconStyle = "iconStyle", showDivider = "showDivider"
-    static let arrowEmoji = "arrowEmoji"
+    static let arrowEmoji = "arrowEmoji", fadeEmojiWhenOpen = "fadeEmojiWhenOpen"
     static let showTooltip = "showTooltip", hotKey = "hotKey"
     static let collapseOnAppSwitch = "collapseOnAppSwitch", openWhileDragging = "openWhileDragging"
     static let alwaysHidden = "alwaysHidden", trackTucked = "trackTucked", showCount = "showCount"
@@ -261,7 +268,7 @@ struct TuckSettings: Equatable {
     static let autoCheckUpdates = "autoCheckUpdates", autoInstallUpdates = "autoInstallUpdates"
     static let collapsedLength = "collapsedLength", customHotKey = "customHotKey"
     /// Every key a setting is loaded from, for watching `defaults write`.
-    static let all = [openOn, autoHide, autoHideSeconds, startOpen, iconStyle, arrowEmoji, showDivider, showTooltip, hotKey,
+    static let all = [openOn, autoHide, autoHideSeconds, startOpen, iconStyle, arrowEmoji, fadeEmojiWhenOpen, showDivider, showTooltip, hotKey,
                       collapseOnAppSwitch, openWhileDragging, alwaysHidden, trackTucked, showCount,
                       quickOpenHotKey, spacing, keepOpenWithoutNotch, fillWithoutNotch, hideWithMacOS, hideUnkeepable, revealNewIcons, iconShortcuts,
                       layoutShortcuts,
@@ -284,6 +291,7 @@ struct TuckSettings: Equatable {
     s.startOpen = bool(Key.startOpen, s.startOpen)
     s.iconStyle = IconStyle(rawValue: d.string(forKey: Key.iconStyle) ?? "") ?? s.iconStyle
     s.arrowEmoji = Self.arrowEmoji(from: d.string(forKey: Key.arrowEmoji) ?? "")
+    s.fadeEmojiWhenOpen = bool(Key.fadeEmojiWhenOpen, s.fadeEmojiWhenOpen)
     s.showDivider = bool(Key.showDivider, s.showDivider)
     s.showTooltip = bool(Key.showTooltip, s.showTooltip)
     s.hotKey = HotKeyPreset(rawValue: d.string(forKey: Key.hotKey) ?? "") ?? s.hotKey
@@ -337,6 +345,7 @@ struct TuckSettings: Equatable {
     put(startOpen, base.startOpen, Key.startOpen, startOpen)
     put(iconStyle, base.iconStyle, Key.iconStyle, iconStyle.rawValue)
     put(arrowEmoji, base.arrowEmoji, Key.arrowEmoji, arrowEmoji)
+    put(fadeEmojiWhenOpen, base.fadeEmojiWhenOpen, Key.fadeEmojiWhenOpen, fadeEmojiWhenOpen)
     put(showDivider, base.showDivider, Key.showDivider, showDivider)
     put(showTooltip, base.showTooltip, Key.showTooltip, showTooltip)
     put(hotKey, base.hotKey, Key.hotKey, hotKey.rawValue)

@@ -30,14 +30,9 @@ lipo -create -output "$bin" \
   "$(swift build "${flags[@]}" --triple x86_64-apple-macosx13.0 --show-bin-path)/Tuck"
 strip -x "$bin"   # local symbols only; nothing at runtime needs them
 
-final=build/Tuck.app
-$dev && final="build/Tuck Dev.app"
-# Put together where macOS doesn't look for apps (no .app), and moved into
-# place once its Info.plist is final: macOS registers an app the moment it
-# appears, and a Dev build seen with Tuck's own Info.plist (before the edits
-# below) stays registered for tuck:// links, so they'd launch it.
-app=build/.assembling
-rm -rf "$app" "$final"
+app=build/Tuck.app
+$dev && app="build/Tuck Dev.app"
+rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin" "$app/Contents/MacOS/Tuck"
 cp Resources/Info.plist "$app/Contents/Info.plist"
@@ -60,10 +55,10 @@ if $dev; then
   plutil -replace CFBundleName -string "Tuck Dev" "$plist"
   plutil -replace CFBundleDisplayName -string "Tuck Dev" "$plist"
   plutil -replace CFBundleURLTypes.0.CFBundleURLName -string "$bundle_id" "$plist"
-  plutil -replace CFBundleURLTypes.0.CFBundleURLSchemes.0 -string "tuck-dev" "$plist"
+  # The whole list: replacing item 0 alone inserts before it instead, and
+  # the Dev build would claim tuck:// links too.
+  plutil -replace CFBundleURLTypes.0.CFBundleURLSchemes -json '["tuck-dev"]' "$plist"
 fi
-mv "$app" "$final"
-app=$final
 
 # Signed ad-hoc by default: enough to run locally. With SIGN_IDENTITY set
 # (CI sets it when the signing secrets exist; see scripts/make-signing-cert.sh)

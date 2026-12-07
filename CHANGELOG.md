@@ -4,6 +4,12 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- **Settings → Hiding is easier to scan.** What only matters on a display without a notch (staying open, taking tucked icons off the menu bar, filling the menu bar) has its own section, Displays without a notch. When filling the menu bar has nothing to do, that's said under its switch instead of in a row of its own.
+- **A preview of the arrow** in Settings → Appearance, tucked away and open, so a new style or emoji shows before you look up.
+- **The emoji arrow fades while Tuck is open** (new setting, on by default), since an emoji doesn't turn around like the arrow. Its field in Settings now looks like one.
+
 ## 1.4.8
 
 - **An emoji for the arrow.** Settings → Appearance → Arrow has a new Emoji choice: type or choose any emoji (or character) and it stands in for the arrow, in the menu bar and in Tuck's menu. Pick an arrow style to go back.

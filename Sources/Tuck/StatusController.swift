@@ -525,12 +525,13 @@ final class StatusController: NSObject {
   private var imageCache: [String: NSImage] = [:]
   private func arrowImage(open: Bool) -> NSImage? {
     let emoji = settings.arrowEmoji
-    let name = emoji.isEmpty ? settings.iconStyle.symbol(open: open) : "emoji:" + emoji
+    let alpha = settings.emojiAlpha(open: open)
+    let name = emoji.isEmpty ? settings.iconStyle.symbol(open: open) : "emoji:\(emoji):\(alpha)"
     if let cached = imageCache[name] { return cached }
     let description = open ? L("Tuck icons away") : L("Show tucked icons")
     let image = emoji.isEmpty
       ? NSImage(systemSymbolName: name, accessibilityDescription: description)
-      : Self.emojiImage(emoji, description: description)
+      : Self.emojiImage(emoji, alpha: alpha, description: description)
     if emoji.isEmpty { image?.isTemplate = true }
     imageCache[name] = image
     return image
@@ -539,13 +540,14 @@ final class StatusController: NSObject {
   /// `text` (one emoji or character) as a menu bar image, the height of a
   /// symbol: in its own colors if an emoji, else a template that follows the
   /// menu bar's light or dark look like the arrows do.
-  static func emojiImage(_ text: String, description: String) -> NSImage {
+  static func emojiImage(_ text: String, alpha: CGFloat = 1, description: String) -> NSImage {
     let string = NSAttributedString(string: text, attributes: [
       .font: NSFont.systemFont(ofSize: 14),
       .foregroundColor: NSColor.black,
     ])
     let size = string.size()
     let image = NSImage(size: NSSize(width: max(ceil(size.width), 12), height: 18), flipped: false) { rect in
+      NSGraphicsContext.current?.cgContext.setAlpha(alpha)
       string.draw(at: NSPoint(x: (rect.width - size.width) / 2, y: (rect.height - size.height) / 2))
       return true
     }

@@ -221,7 +221,7 @@ final class MenuPanel {
       style: .primary, height: 30, inset: 10,
       views: [s.arrowEmoji.isEmpty
                 ? symbol(s.iconStyle.symbol(open: model.expanded), size: 11, weight: .bold, width: 14)
-                : emojiLabel(s.arrowEmoji, width: 14),
+                : emojiLabel(s.arrowEmoji, width: 14, alpha: s.emojiAlpha(open: model.expanded)),
               label(model.expanded ? L("Tuck Away") : L("Show Tucked Icons"), size: 13, weight: .medium)],
       trailing: hotKey,
       help: model.expanded ? L("Tuck the icons left of the divider away") : L("Show the icons tucked left of the divider")
@@ -419,9 +419,10 @@ final class DrawerWindow: NSPanel {
 }
 
 /// The arrow's emoji, standing in for its symbol.
-@MainActor private func emojiLabel(_ text: String, width: CGFloat) -> NSTextField {
+@MainActor private func emojiLabel(_ text: String, width: CGFloat, alpha: CGFloat) -> NSTextField {
   let l = label(text, size: 12)
   l.alignment = .center
+  l.alphaValue = alpha
   pin(l, width: width + 4)
   return l
 }

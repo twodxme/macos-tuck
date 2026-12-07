@@ -21,6 +21,7 @@
 "Always shown" = "Siempre visibles";
 "Always-hidden section" = "Sección siempre oculta";
 "An app right of the arrow can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this." = "Una app a la derecha de la flecha no puede quedarse en la barra de menús mientras macOS oculta las demás, así que Tuck usa su separador. Actualizar la app suele solucionarlo.";
+"An emoji doesn't turn around like the arrow, so fading it shows whether Tuck is open." = "Un emoji no se gira como la flecha; atenuado, muestra si Tuck está abierto.";
 "Another of Tuck's shortcuts uses this combination" = "Otro atajo de Tuck usa esta combinación";
 "Another of Tuck's shortcuts uses this combination." = "Otro atajo de Tuck usa esta combinación.";
 "Another of Tuck's shortcuts uses this combination. Pick another." = "Otro atajo de Tuck usa esta combinación. Elige otra.";
@@ -55,6 +56,7 @@
 "Custom" = "Personalizado";
 "Delete" = "Eliminar";
 "Delete %@" = "Eliminar %@";
+"Displays without a notch" = "Pantallas sin notch";
 "Don't suggest this one again" = "No volver a sugerir este";
 "Dots" = "Puntos";
 "Double" = "Doble";
@@ -65,6 +67,7 @@
 "Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away." = "Arrastra el separador de Tuck a la izquierda de su flecha (mantén pulsado ⌘ y arrastra) para que pueda recoger iconos.";
 "Each opens its icon's menu, tucked or not. Set them in the list above." = "Cada uno abre el menú de su icono, esté recogido o no. Configúralos en la lista de arriba.";
 "Emoji" = "Emoji";
+"Fade it while open" = "Atenuarlo mientras está abierto";
 "Fill the menu bar on displays without a notch" = "Rellenar la barra de menús en pantallas sin notch";
 "Forget" = "Olvidar";
 "Forget open counts" = "Olvidar recuentos de aperturas";
@@ -112,6 +115,7 @@
 "Nothing tucked, or Tuck hasn't looked yet." = "Nada recogido, o Tuck aún no lo ha comprobado.";
 "On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown." = "En macOS 27, el propio macOS oculta los iconos recogidos y no muestra un botón « para ellos a la izquierda de la barra de menús. Necesita Accesibilidad para ver qué iconos se muestran.";
 "Only updates Tuck can verify install by themselves" = "Solo se instalan solas las actualizaciones que Tuck puede verificar";
+"Open" = "Abierto";
 "Open %@" = "Abrir %@";
 "Open Settings…" = "Abrir Ajustes…";
 "Open on" = "Abrir con";
@@ -204,6 +208,7 @@
 "Tuck: hold Command and drag menu bar icons to the left of Tuck's divider to tuck them away." = "Tuck: mantén pulsada la tecla Comando y arrastra iconos de la barra de menús a la izquierda del separador de Tuck para recogerlos.";
 "Tucked" = "Recogidos";
 "Tucked Icons" = "Iconos recogidos";
+"Tucked away" = "Recogido";
 "Tucked icons" = "Iconos recogidos";
 "Tucked now" = "Recogidos ahora";
 "Tucking away" = "Recoger";

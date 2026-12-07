@@ -21,6 +21,7 @@
 "Always shown" = "常に表示";
 "Always-hidden section" = "常に隠すセクション";
 "An app right of the arrow can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this." = "矢印の右にあるアプリが、macOS がほかを隠している間メニューバーに残れないため、Tuck は区切り線を使います。通常はアプリをアップデートすると解決します。";
+"An emoji doesn't turn around like the arrow, so fading it shows whether Tuck is open." = "絵文字は矢印のように向きが変わらないため、薄く表示して Tuck が開いているかを示します。";
 "Another of Tuck's shortcuts uses this combination" = "Tuck の別のショートカットがこの組み合わせを使っています";
 "Another of Tuck's shortcuts uses this combination." = "Tuck の別のショートカットがこの組み合わせを使っています。";
 "Another of Tuck's shortcuts uses this combination. Pick another." = "Tuck の別のショートカットがこの組み合わせを使っています。別のものを選んでください。";
@@ -55,6 +56,7 @@
 "Custom" = "カスタム";
 "Delete" = "削除";
 "Delete %@" = "%@ を削除";
+"Displays without a notch" = "ノッチのないディスプレイ";
 "Don't suggest this one again" = "この提案を今後表示しない";
 "Dots" = "ドット";
 "Double" = "二重";
@@ -65,6 +67,7 @@
 "Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away." = "Tuck の区切り線を矢印の左にドラッグしてください（⌘ キーを押しながらドラッグ）。これでアイコンをしまえるようになります。";
 "Each opens its icon's menu, tucked or not. Set them in the list above." = "それぞれ、しまっているかに関わらずアイコンのメニューを開きます。上の一覧で設定します。";
 "Emoji" = "絵文字";
+"Fade it while open" = "開いている間は薄く表示";
 "Fill the menu bar on displays without a notch" = "ノッチのないディスプレイではメニューバーを埋める";
 "Forget" = "消去";
 "Forget open counts" = "開いた回数を消去";
@@ -112,6 +115,7 @@
 "Nothing tucked, or Tuck hasn't looked yet." = "何もしまっていないか、Tuck がまだ確認していません。";
 "On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown." = "macOS 27 では macOS 自身がしまったアイコンを隠すので、メニューバーの左に « ボタンが表示されません。表示中のアイコンを確認するためにアクセシビリティが必要です。";
 "Only updates Tuck can verify install by themselves" = "Tuck が検証できたアップデートだけが自動でインストールされます";
+"Open" = "開いている";
 "Open %@" = "%@ を開く";
 "Open Settings…" = "設定を開く…";
 "Open on" = "開き方";
@@ -204,6 +208,7 @@
 "Tuck: hold Command and drag menu bar icons to the left of Tuck's divider to tuck them away." = "Tuck：Command キーを押しながらメニューバーのアイコンを Tuck の区切り線の左にドラッグするとしまえます。";
 "Tucked" = "しまったアイコン";
 "Tucked Icons" = "しまったアイコン";
+"Tucked away" = "しまっている";
 "Tucked icons" = "しまったアイコン";
 "Tucked now" = "現在しまっているアイコン";
 "Tucking away" = "しまう";

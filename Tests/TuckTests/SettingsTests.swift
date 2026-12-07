@@ -18,7 +18,7 @@ import Testing
     let d = defaults()
     var s = TuckSettings()
     s.openOn = .hover; s.autoHide = false; s.autoHideSeconds = 42; s.startOpen = true
-    s.iconStyle = .triangle; s.arrowEmoji = "🦊"; s.showDivider = false; s.showTooltip = false; s.hotKey = .ctrlOptCmdT
+    s.iconStyle = .triangle; s.arrowEmoji = "🦊"; s.fadeEmojiWhenOpen = false; s.showDivider = false; s.showTooltip = false; s.hotKey = .ctrlOptCmdT
     s.collapseOnAppSwitch = false; s.openWhileDragging = true; s.alwaysHidden = true
     s.trackTucked = true; s.showCount = false; s.quickOpenHotKey = .optCmdSlash; s.spacing = .tight
     s.keepOpenWithoutNotch = true; s.fillWithoutNotch = false; s.hideWithMacOS = false; s.hideUnkeepable = true; s.revealNewIcons = false; s.iconShortcuts = ["com.x|Wi-Fi|0": 3]
@@ -303,5 +303,13 @@ import Testing
     let d = defaults()
     d.set("ab🦊", forKey: TuckSettings.Key.arrowEmoji)
     #expect(TuckSettings.load(from: d).arrowEmoji == "🦊")
+  }
+
+  @Test func theEmojiFadesOnlyWhileOpenAndOnlyIfSet() {
+    var s = TuckSettings()
+    #expect(s.emojiAlpha(open: false) == 1)
+    #expect(s.emojiAlpha(open: true) == TuckSettings.fadedEmojiAlpha)
+    s.fadeEmojiWhenOpen = false
+    #expect(s.emojiAlpha(open: true) == 1)
   }
 }

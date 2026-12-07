@@ -324,6 +324,51 @@ private struct HidingPane: View {
     .accessibilityElement(children: .combine)
   }
 
+  /// macOS's restriction hides tucked icons (or is ready to): the fill then
+  /// only matters open, for the always-hidden section.
+  private var macOSHides: Bool {
+    switch model.restriction {
+    case .ready, .hiding, .hidingAnyway: true
+    default: false
+    }
+  }
+
+  /// The fill's switch, with what it's doing. When it has nothing to do,
+  /// that's said under its name, in one row, rather than in a row of its own.
+  @ViewBuilder private var fillRows: some View {
+    let idle: String? = !model.s.fillWithoutNotch ? nil
+      : macOSHides && !model.s.alwaysHidden ? L("Not needed: macOS takes tucked icons off the menu bar")
+      : model.trusted && model.menuBarHasNotch ? L("Not needed here: this display has a notch")
+      : nil
+    Toggle(isOn: $model.s.fillWithoutNotch) {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(L("Fill the menu bar on displays without a notch"))
+        if let idle { Text(idle).font(.caption).foregroundStyle(.secondary) }
+      }
+    }
+    .help(L("Keeps tucked icons from showing at the far left of a wide display. Needs Accessibility, to measure the app menu."))
+    if model.s.fillWithoutNotch, idle == nil {
+      // What it's doing, so a missing permission doesn't pass for the
+      // old far-left icons coming back.
+      HStack(spacing: 8) {
+        Circle()
+          .fill(model.trusted ? Color.green : Color.orange)
+          .frame(width: 8, height: 8)
+        Text(model.trusted ? L("Sizing the divider to the front app's menu") : L("Needs Accessibility permission"))
+          .font(.caption)
+        Spacer()
+        if !model.trusted {
+          Button(L("Open Settings…")) {
+            TuckedScanner.requestTrust()
+            SettingsModel.openSystemSettings("com.apple.preference.security?Privacy_Accessibility")
+          }
+          .controlSize(.small)
+        }
+      }
+      .accessibilityElement(children: .combine)
+    }
+  }
+
   /// For an app macOS can't keep: hide it too while tucked away, rather
   /// than fall back to the divider and its « button.
   private var hideUnkeepableToggle: some View {
@@ -366,6 +411,15 @@ private struct HidingPane: View {
         Toggle(L("Tuck away when I switch apps"), isOn: $model.s.collapseOnAppSwitch)
           .disabled(hover)
         Toggle(L("Open while ⌘-dragging menu bar icons"), isOn: $model.s.openWhileDragging)
+      } header: {
+        SectionTitle(L("Tucking away"))
+      } footer: {
+        Caption(hover
+                ? L("In hover mode Tuck closes once the pointer leaves the menu bar.")
+                : L("Tuck never closes under the pointer or while a menu is open."))
+      }
+
+      Section {
         Toggle(L("Stay open on displays without a notch"), isOn: $model.s.keepOpenWithoutNotch)
         Toggle(L("Take tucked icons off the menu bar"), isOn: $model.s.hideWithMacOS)
           .help(L("On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown."))
@@ -374,43 +428,9 @@ private struct HidingPane: View {
           if case .blocked = model.restriction { hideUnkeepableToggle }
           if case .hidingAnyway = model.restriction { hideUnkeepableToggle }
         }
-        Toggle(L("Fill the menu bar on displays without a notch"), isOn: $model.s.fillWithoutNotch)
-          .help(L("Keeps tucked icons from showing at the far left of a wide display. Needs Accessibility, to measure the app menu."))
-        if model.s.fillWithoutNotch, model.restriction == .hiding {
-          HStack(spacing: 8) {
-            Circle().fill(Color.secondary).frame(width: 8, height: 8)
-            Text(L("Not needed: macOS takes tucked icons off the menu bar")).font(.caption)
-            Spacer()
-          }
-          .accessibilityElement(children: .combine)
-        } else if model.s.fillWithoutNotch {
-          // What it's doing, so a missing permission doesn't pass for the
-          // old far-left icons coming back.
-          HStack(spacing: 8) {
-            Circle()
-              .fill(!model.trusted ? Color.orange : model.menuBarHasNotch ? Color.secondary : Color.green)
-              .frame(width: 8, height: 8)
-            Text(!model.trusted ? L("Needs Accessibility permission")
-                 : model.menuBarHasNotch ? L("Not needed here: this display has a notch")
-                 : L("Sizing the divider to the front app's menu"))
-              .font(.caption)
-            Spacer()
-            if !model.trusted {
-              Button(L("Open Settings…")) {
-                TuckedScanner.requestTrust()
-                SettingsModel.openSystemSettings("com.apple.preference.security?Privacy_Accessibility")
-              }
-              .controlSize(.small)
-            }
-          }
-          .accessibilityElement(children: .combine)
-        }
+        fillRows
       } header: {
-        SectionTitle(L("Tucking away"))
-      } footer: {
-        Caption(hover
-                ? L("In hover mode Tuck closes once the pointer leaves the menu bar.")
-                : L("Tuck never closes under the pointer or while a menu is open."))
+        SectionTitle(L("Displays without a notch"))
       }
 
       Section {
@@ -597,6 +617,9 @@ private struct AppearancePane: View {
   var body: some View {
     Form {
       Section {
+        ArrowPreview(s: model.s)
+          .frame(maxWidth: .infinity)
+          .padding(.vertical, 2)
         HStack(spacing: 8) {
           ForEach(IconStyle.allCases) { style in
             ArrowTile(label: style == .double ? L("Double") : style.label, accessibility: style.label,
@@ -624,6 +647,7 @@ private struct AppearancePane: View {
             Spacer()
             TextField(L("Emoji"), text: emoji)
               .labelsHidden()
+              .textFieldStyle(.roundedBorder)
               .multilineTextAlignment(.center)
               .frame(width: 44)
               .focused($emojiFocused)
@@ -634,6 +658,8 @@ private struct AppearancePane: View {
             .controlSize(.small)
           }
           .help(L("Type or choose an emoji (or any character) to show in place of the arrow."))
+          Toggle(L("Fade it while open"), isOn: $model.s.fadeEmojiWhenOpen)
+            .help(L("An emoji doesn't turn around like the arrow, so fading it shows whether Tuck is open."))
         }
       } header: {
         SectionTitle(L("Arrow"))
@@ -861,6 +887,51 @@ private struct TuckLogo: View {
       .frame(width: size * 1.24, height: size * 1.24)
       .frame(width: size, height: size)
       .accessibilityHidden(true)
+  }
+}
+
+/// The arrow as it'll look in the menu bar, tucked away and open, beside
+/// stand-in icons: picking a style or an emoji shows its effect here.
+private struct ArrowPreview: View {
+  let s: TuckSettings
+
+  var body: some View {
+    HStack(spacing: 18) {
+      bar(open: false, caption: L("Tucked away"))
+      bar(open: true, caption: L("Open"))
+    }
+    .accessibilityHidden(true)
+  }
+
+  private func bar(open: Bool, caption: String) -> some View {
+    VStack(spacing: 5) {
+      HStack(spacing: 7) {
+        if open {
+          dots(2)
+          RoundedRectangle(cornerRadius: 1).fill(Color.primary.opacity(0.7)).frame(width: 2, height: 13)
+        }
+        glyph(open: open)
+        dots(3)
+      }
+      .padding(.horizontal, 10)
+      .frame(height: 24)
+      .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.primary.opacity(0.06)))
+      Text(caption).font(.system(size: 10)).foregroundStyle(.secondary)
+    }
+  }
+
+  @ViewBuilder private func glyph(open: Bool) -> some View {
+    if s.arrowEmoji.isEmpty {
+      Image(systemName: s.iconStyle.symbol(open: open)).font(.system(size: 11, weight: .bold))
+    } else {
+      Text(verbatim: s.arrowEmoji).font(.system(size: 13)).opacity(s.emojiAlpha(open: open))
+    }
+  }
+
+  private func dots(_ n: Int) -> some View {
+    ForEach(0..<n, id: \.self) { _ in
+      RoundedRectangle(cornerRadius: 2).fill(Color.primary.opacity(0.3)).frame(width: 9, height: 9)
+    }
   }
 }
 

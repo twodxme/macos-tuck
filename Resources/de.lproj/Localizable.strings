@@ -21,6 +21,7 @@
 "Always shown" = "Immer sichtbar";
 "Always-hidden section" = "Bereich „Immer ausgeblendet“";
 "An app right of the arrow can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this." = "Eine App rechts vom Pfeil kann nicht in der Menüleiste bleiben, während macOS die anderen ausblendet, daher verwendet Tuck seine Trennlinie. Ein Update der App behebt das meist.";
+"An emoji doesn't turn around like the arrow, so fading it shows whether Tuck is open." = "Ein Emoji dreht sich nicht wie der Pfeil um. Abgeblendet zeigt es, ob Tuck offen ist.";
 "Another of Tuck's shortcuts uses this combination" = "Ein anderer Tuck-Kurzbefehl nutzt diese Kombination";
 "Another of Tuck's shortcuts uses this combination." = "Ein anderer Tuck-Kurzbefehl nutzt diese Kombination.";
 "Another of Tuck's shortcuts uses this combination. Pick another." = "Ein anderer Tuck-Kurzbefehl nutzt diese Kombination. Wählen Sie eine andere.";
@@ -55,6 +56,7 @@
 "Custom" = "Eigener";
 "Delete" = "Löschen";
 "Delete %@" = "%@ löschen";
+"Displays without a notch" = "Displays ohne Notch";
 "Don't suggest this one again" = "Diesen nicht mehr vorschlagen";
 "Dots" = "Punkte";
 "Double" = "Doppelt";
@@ -65,6 +67,7 @@
 "Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away." = "Ziehen Sie Tucks Trennlinie links neben den Pfeil (⌘ gedrückt halten und ziehen), damit Tuck Symbole verstauen kann.";
 "Each opens its icon's menu, tucked or not. Set them in the list above." = "Jeder öffnet das Menü seines Symbols, ob verstaut oder nicht. Legen Sie sie in der Liste oben fest.";
 "Emoji" = "Emoji";
+"Fade it while open" = "Beim Öffnen abblenden";
 "Fill the menu bar on displays without a notch" = "Menüleiste auf Bildschirmen ohne Notch ausfüllen";
 "Forget" = "Vergessen";
 "Forget open counts" = "Öffnungszähler vergessen";
@@ -112,6 +115,7 @@
 "Nothing tucked, or Tuck hasn't looked yet." = "Nichts verstaut, oder Tuck hat noch nicht nachgesehen.";
 "On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown." = "Unter macOS 27 blendet macOS verstaute Symbole selbst aus und zeigt dafür keine «-Taste links in der Menüleiste. Benötigt die Bedienungshilfen, um zu sehen, welche Symbole angezeigt werden.";
 "Only updates Tuck can verify install by themselves" = "Nur Updates, die Tuck prüfen kann, installieren sich selbst";
+"Open" = "Offen";
 "Open %@" = "%@ öffnen";
 "Open Settings…" = "Einstellungen öffnen …";
 "Open on" = "Öffnen durch";
@@ -204,6 +208,7 @@
 "Tuck: hold Command and drag menu bar icons to the left of Tuck's divider to tuck them away." = "Tuck: Halten Sie die Befehlstaste gedrückt und ziehen Sie Menüleistensymbole links neben Tucks Trennlinie, um sie zu verstauen.";
 "Tucked" = "Verstaut";
 "Tucked Icons" = "Verstaute Symbole";
+"Tucked away" = "Verstaut";
 "Tucked icons" = "Verstaute Symbole";
 "Tucked now" = "Gerade verstaut";
 "Tucking away" = "Verstauen";

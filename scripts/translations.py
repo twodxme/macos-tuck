@@ -14,6 +14,16 @@ Machine-assisted translations: corrections from native speakers welcome.
 LANGS = ["de", "fr", "es", "ja", "zh-Hans"]
 
 T = {
+"Displays without a notch": ("Displays ohne Notch", "Écrans sans encoche", "Pantallas sin notch", "ノッチのないディスプレイ", "无刘海的显示器"),
+"Fade it while open": ("Beim Öffnen abblenden", "L’estomper quand c’est ouvert", "Atenuarlo mientras está abierto", "開いている間は薄く表示", "打开时淡化显示"),
+"An emoji doesn't turn around like the arrow, so fading it shows whether Tuck is open.": (
+  "Ein Emoji dreht sich nicht wie der Pfeil um. Abgeblendet zeigt es, ob Tuck offen ist.",
+  "Un émoji ne se retourne pas comme la flèche : estompé, il montre si Tuck est ouvert.",
+  "Un emoji no se gira como la flecha; atenuado, muestra si Tuck está abierto.",
+  "絵文字は矢印のように向きが変わらないため、薄く表示して Tuck が開いているかを示します。",
+  "表情符号不会像箭头那样转向，淡化显示可以表明 Tuck 是否已打开。"),
+"Tucked away": ("Verstaut", "Rangé", "Recogido", "しまっている", "已收起"),
+"Open": ("Offen", "Ouvert", "Abierto", "開いている", "已打开"),
 "Emoji": ("Emoji", "Émoji", "Emoji", "絵文字", "表情符号"),
 "Choose…": ("Auswählen …", "Choisir…", "Elegir…", "選択…", "选择…"),
 "Type or choose an emoji (or any character) to show in place of the arrow.": (

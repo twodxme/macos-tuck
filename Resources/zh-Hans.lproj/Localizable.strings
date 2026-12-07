@@ -21,6 +21,7 @@
 "Always shown" = "始终显示";
 "Always-hidden section" = "始终隐藏区域";
 "An app right of the arrow can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this." = "箭头右侧的某个应用无法在 macOS 隐藏其他图标时留在菜单栏中，因此 Tuck 使用其分隔线。更新该应用通常可以解决。";
+"An emoji doesn't turn around like the arrow, so fading it shows whether Tuck is open." = "表情符号不会像箭头那样转向，淡化显示可以表明 Tuck 是否已打开。";
 "Another of Tuck's shortcuts uses this combination" = "Tuck 的另一个快捷键已使用此组合";
 "Another of Tuck's shortcuts uses this combination." = "Tuck 的另一个快捷键已使用此组合。";
 "Another of Tuck's shortcuts uses this combination. Pick another." = "Tuck 的另一个快捷键已使用此组合。请另选一个。";
@@ -55,6 +56,7 @@
 "Custom" = "自定";
 "Delete" = "删除";
 "Delete %@" = "删除 %@";
+"Displays without a notch" = "无刘海的显示器";
 "Don't suggest this one again" = "不再建议此项";
 "Dots" = "圆点";
 "Double" = "双";
@@ -65,6 +67,7 @@
 "Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away." = "将 Tuck 的分隔线拖到其箭头左侧（按住 ⌘ 拖移），这样它才能收起图标。";
 "Each opens its icon's menu, tucked or not. Set them in the list above." = "每个快捷键都会打开对应图标的菜单，无论是否收起。在上方列表中设置。";
 "Emoji" = "表情符号";
+"Fade it while open" = "打开时淡化显示";
 "Fill the menu bar on displays without a notch" = "在无刘海的显示器上填满菜单栏";
 "Forget" = "忘记";
 "Forget open counts" = "忘记打开次数";
@@ -112,6 +115,7 @@
 "Nothing tucked, or Tuck hasn't looked yet." = "没有收起的图标，或 Tuck 还没查看。";
 "On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown." = "在 macOS 27 上，由 macOS 自己隐藏收起的图标，因此菜单栏左侧不会为它们显示 « 按钮。需要辅助功能权限，以查看哪些图标在显示。";
 "Only updates Tuck can verify install by themselves" = "只有 Tuck 能验证的更新才会自动安装";
+"Open" = "已打开";
 "Open %@" = "打开 %@";
 "Open Settings…" = "打开设置…";
 "Open on" = "打开方式";
@@ -204,6 +208,7 @@
 "Tuck: hold Command and drag menu bar icons to the left of Tuck's divider to tuck them away." = "Tuck：按住 Command 键将菜单栏图标拖到 Tuck 分隔线左侧即可收起。";
 "Tucked" = "已收起";
 "Tucked Icons" = "收起的图标";
+"Tucked away" = "已收起";
 "Tucked icons" = "收起的图标";
 "Tucked now" = "当前收起";
 "Tucking away" = "收起";
