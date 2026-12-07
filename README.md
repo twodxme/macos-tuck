@@ -35,7 +35,7 @@ With [Homebrew](https://brew.sh):
 ```bash
 brew tap twodxme/tap
 brew trust twodxme/tap      # newer Homebrew asks you to trust third-party taps
-brew install --cask tuck
+brew install --cask twodxme/tap/tuck   # the full name: Homebrew has another app called Tuck
 ```
 
 Or download `Tuck.zip` from the [latest release](https://github.com/twodxme/macos-tuck/releases/latest), unzip it, and move Tuck.app to /Applications.
@@ -96,7 +96,7 @@ Tuck sits in your menu bar all day, so here is exactly what it does and doesn't 
 Quit Tuck from its menu, then delete it. Tuck's divider goes with the app, so every icon comes back.
 
 ```bash
-brew uninstall --zap --cask tuck          # Homebrew: app and settings
+brew uninstall --zap --cask twodxme/tap/tuck   # Homebrew: app and settings
 # or by hand:
 rm -rf /Applications/Tuck.app
 defaults delete com.twodxme.tuck

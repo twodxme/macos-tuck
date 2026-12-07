@@ -98,4 +98,4 @@ if [[ -z "$pr" ]]; then
   pr="tuck-$version"
 fi
 gh pr merge -R "$tap" "$pr" --squash --delete-branch
-echo "Cask bumped: brew upgrade tuck"
+echo "Cask bumped: brew upgrade --cask twodxme/tap/tuck"
