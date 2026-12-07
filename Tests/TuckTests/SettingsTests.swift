@@ -18,7 +18,7 @@ import Testing
     let d = defaults()
     var s = TuckSettings()
     s.openOn = .hover; s.autoHide = false; s.autoHideSeconds = 42; s.startOpen = true
-    s.iconStyle = .triangle; s.showDivider = false; s.showTooltip = false; s.hotKey = .ctrlOptCmdT
+    s.iconStyle = .triangle; s.arrowEmoji = "🦊"; s.showDivider = false; s.showTooltip = false; s.hotKey = .ctrlOptCmdT
     s.collapseOnAppSwitch = false; s.openWhileDragging = true; s.alwaysHidden = true
     s.trackTucked = true; s.showCount = false; s.quickOpenHotKey = .optCmdSlash; s.spacing = .tight
     s.keepOpenWithoutNotch = true; s.fillWithoutNotch = false; s.hideWithMacOS = false; s.hideUnkeepable = true; s.revealNewIcons = false; s.iconShortcuts = ["com.x|Wi-Fi|0": 3]
@@ -276,5 +276,32 @@ import Testing
     #expect(BarItem(app: "iStat Menus Menubar", label: "CPU 19%", frame: r, pid: 1).displayName == "iStat Menus Menubar: CPU 19%")
     #expect(BarItem(app: "MenuBarAgent", label: "", frame: r, pid: 1).displayName == "System item")
     #expect(BarItem(app: "MenuBarAgent", label: "Wi-Fi", frame: r, pid: 1).displayName == "Wi-Fi")
+  }
+
+  @Test func arrowEmojiKeepsOneCharacter() {
+    #expect(TuckSettings.arrowEmoji(from: "") == "")
+    #expect(TuckSettings.arrowEmoji(from: "  \n") == "")
+    #expect(TuckSettings.arrowEmoji(from: "🦊") == "🦊")
+    // Typing or picking another after the first replaces it.
+    #expect(TuckSettings.arrowEmoji(from: "🦊🐙") == "🐙")
+    // Sequences count as one: a flag, a skin tone, a family.
+    #expect(TuckSettings.arrowEmoji(from: "🇳🇱") == "🇳🇱")
+    #expect(TuckSettings.arrowEmoji(from: "👍🏽") == "👍🏽")
+    #expect(TuckSettings.arrowEmoji(from: "👨‍👩‍👧") == "👨‍👩‍👧")
+    #expect(TuckSettings.arrowEmoji(from: " T ") == "T")
+  }
+
+  @Test func emojiDrawInColorAndCharactersFollowTheMenuBar() {
+    #expect(TuckSettings.isColorEmoji("🦊"))
+    #expect(TuckSettings.isColorEmoji("❤️"))
+    #expect(!TuckSettings.isColorEmoji("T"))
+    #expect(!TuckSettings.isColorEmoji("→"))
+    #expect(!TuckSettings.isColorEmoji("1"))
+  }
+
+  @Test func aStoredEmojiIsCleanedOnLoad() {
+    let d = defaults()
+    d.set("ab🦊", forKey: TuckSettings.Key.arrowEmoji)
+    #expect(TuckSettings.load(from: d).arrowEmoji == "🦊")
   }
 }

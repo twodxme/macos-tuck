@@ -36,6 +36,21 @@ enum OpenOn: String, CaseIterable, Identifiable {
   var label: String { self == .click ? L("Click") : L("Hover") }
 }
 
+extension TuckSettings {
+  /// What the arrow's emoji field keeps of `text`: its last character (so
+  /// typing or picking another replaces the one there), nothing for blank.
+  /// One character, emoji sequences (flags, skin tones, families) included.
+  static func arrowEmoji(from text: String) -> String {
+    text.trimmingCharacters(in: .whitespacesAndNewlines).last.map(String.init) ?? ""
+  }
+
+  /// Drawn in its own colors (an emoji), rather than as a template that
+  /// follows the menu bar's light or dark look (a letter, digit or symbol).
+  static func isColorEmoji(_ text: String) -> Bool {
+    text.unicodeScalars.contains { $0.properties.isEmojiPresentation || $0 == "\u{FE0F}" }
+  }
+}
+
 /// Global shortcut presets. A free-form recorder would need a lot of UI for
 /// little gain; these cover the common picks and avoid system shortcuts.
 enum HotKeyPreset: String, CaseIterable, Identifiable {
@@ -164,6 +179,9 @@ struct TuckSettings: Equatable {
   var autoHideSeconds = 10
   var startOpen = false
   var iconStyle: IconStyle = .chevron
+  /// An emoji (or any one character) drawn in place of the arrow, open and
+  /// tucked away alike; empty for the arrow `iconStyle` picks.
+  var arrowEmoji = ""
   var showDivider = true
   var showTooltip = true
   var hotKey: HotKeyPreset = .optCmdBackslash
@@ -230,6 +248,7 @@ struct TuckSettings: Equatable {
   enum Key {
     static let openOn = "openOn", autoHide = "autoHide", autoHideSeconds = "autoHideSeconds"
     static let startOpen = "startOpen", iconStyle = "iconStyle", showDivider = "showDivider"
+    static let arrowEmoji = "arrowEmoji"
     static let showTooltip = "showTooltip", hotKey = "hotKey"
     static let collapseOnAppSwitch = "collapseOnAppSwitch", openWhileDragging = "openWhileDragging"
     static let alwaysHidden = "alwaysHidden", trackTucked = "trackTucked", showCount = "showCount"
@@ -242,7 +261,7 @@ struct TuckSettings: Equatable {
     static let autoCheckUpdates = "autoCheckUpdates", autoInstallUpdates = "autoInstallUpdates"
     static let collapsedLength = "collapsedLength", customHotKey = "customHotKey"
     /// Every key a setting is loaded from, for watching `defaults write`.
-    static let all = [openOn, autoHide, autoHideSeconds, startOpen, iconStyle, showDivider, showTooltip, hotKey,
+    static let all = [openOn, autoHide, autoHideSeconds, startOpen, iconStyle, arrowEmoji, showDivider, showTooltip, hotKey,
                       collapseOnAppSwitch, openWhileDragging, alwaysHidden, trackTucked, showCount,
                       quickOpenHotKey, spacing, keepOpenWithoutNotch, fillWithoutNotch, hideWithMacOS, hideUnkeepable, revealNewIcons, iconShortcuts,
                       layoutShortcuts,
@@ -264,6 +283,7 @@ struct TuckSettings: Equatable {
     }
     s.startOpen = bool(Key.startOpen, s.startOpen)
     s.iconStyle = IconStyle(rawValue: d.string(forKey: Key.iconStyle) ?? "") ?? s.iconStyle
+    s.arrowEmoji = Self.arrowEmoji(from: d.string(forKey: Key.arrowEmoji) ?? "")
     s.showDivider = bool(Key.showDivider, s.showDivider)
     s.showTooltip = bool(Key.showTooltip, s.showTooltip)
     s.hotKey = HotKeyPreset(rawValue: d.string(forKey: Key.hotKey) ?? "") ?? s.hotKey
@@ -316,6 +336,7 @@ struct TuckSettings: Equatable {
     put(seconds, base.autoHideSeconds, Key.autoHideSeconds, seconds)
     put(startOpen, base.startOpen, Key.startOpen, startOpen)
     put(iconStyle, base.iconStyle, Key.iconStyle, iconStyle.rawValue)
+    put(arrowEmoji, base.arrowEmoji, Key.arrowEmoji, arrowEmoji)
     put(showDivider, base.showDivider, Key.showDivider, showDivider)
     put(showTooltip, base.showTooltip, Key.showTooltip, showTooltip)
     put(hotKey, base.hotKey, Key.hotKey, hotKey.rawValue)

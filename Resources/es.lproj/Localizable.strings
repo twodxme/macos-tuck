@@ -37,6 +37,7 @@
 "Check for updates automatically" = "Buscar actualizaciones automáticamente";
 "Checking…" = "Comprobando…";
 "Chevron" = "Ángulo";
+"Choose…" = "Elegir…";
 "Clear the open counts and the suggestions you turned down" = "Borrar los recuentos de aperturas y las sugerencias rechazadas";
 "Click" = "Clic";
 "Compact" = "Compacto";
@@ -63,6 +64,7 @@
 "Download opens it in your browser." = "«Descargar» lo abre en tu navegador.";
 "Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away." = "Arrastra el separador de Tuck a la izquierda de su flecha (mantén pulsado ⌘ y arrastra) para que pueda recoger iconos.";
 "Each opens its icon's menu, tucked or not. Set them in the list above." = "Cada uno abre el menú de su icono, esté recogido o no. Configúralos en la lista de arriba.";
+"Emoji" = "Emoji";
 "Fill the menu bar on displays without a notch" = "Rellenar la barra de menús en pantallas sin notch";
 "Forget" = "Olvidar";
 "Forget open counts" = "Olvidar recuentos de aperturas";
@@ -208,6 +210,7 @@
 "Tucks itself away after %d seconds" = "Se recoge tras %d segundos";
 "Tucks itself away after 1 second" = "Se recoge tras 1 segundo";
 "Tucks menu bar icons away behind an arrow.\nFree and open source, MIT License." = "Recoge los iconos de la barra de menús tras una flecha.\nGratis y de código abierto, licencia MIT.";
+"Type or choose an emoji (or any character) to show in place of the arrow." = "Escribe o elige un emoji (o cualquier carácter) para mostrarlo en lugar de la flecha.";
 "Untuck" = "Sacar";
 "Untuck %@" = "Sacar %@";
 "Up to date, checked %@" = "Actualizado, comprobado a las %@";

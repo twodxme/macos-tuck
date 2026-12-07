@@ -219,7 +219,9 @@ final class MenuPanel {
     let hotKey = s.hotKeyLabel.map { label($0, size: 11, weight: .medium, color: .secondaryLabelColor) }
     rows.append(HoverButton(
       style: .primary, height: 30, inset: 10,
-      views: [symbol(s.iconStyle.symbol(open: model.expanded), size: 11, weight: .bold, width: 14),
+      views: [s.arrowEmoji.isEmpty
+                ? symbol(s.iconStyle.symbol(open: model.expanded), size: 11, weight: .bold, width: 14)
+                : emojiLabel(s.arrowEmoji, width: 14),
               label(model.expanded ? L("Tuck Away") : L("Show Tucked Icons"), size: 13, weight: .medium)],
       trailing: hotKey,
       help: model.expanded ? L("Tuck the icons left of the divider away") : L("Show the icons tucked left of the divider")
@@ -414,6 +416,14 @@ final class DrawerWindow: NSPanel {
   v.contentTintColor = .labelColor
   if let width { pin(v, width: width) }
   return v
+}
+
+/// The arrow's emoji, standing in for its symbol.
+@MainActor private func emojiLabel(_ text: String, width: CGFloat) -> NSTextField {
+  let l = label(text, size: 12)
+  l.alignment = .center
+  pin(l, width: width + 4)
+  return l
 }
 
 @MainActor private func pin(_ v: NSView, width: CGFloat? = nil, height: CGFloat? = nil) {

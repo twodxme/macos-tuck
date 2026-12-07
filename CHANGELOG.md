@@ -4,6 +4,10 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- **An emoji for the arrow.** Settings → Appearance → Arrow has a new Emoji choice: type or choose any emoji (or character) and it stands in for the arrow, in the menu bar and in Tuck's menu. Pick an arrow style to go back.
+
 ## 1.4.7
 
 - **When macOS can't keep an app's icons** (iStat Menus 7.3: 7.5 is announced but not out yet), Settings → Hiding now offers **Hide those icons too while tucked away**, off by default. On, tucked away, macOS hides that app along with the tucked ones, so no « appears; open, Tuck uses the divider, so its icons show as usual.

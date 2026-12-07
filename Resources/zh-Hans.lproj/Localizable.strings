@@ -37,6 +37,7 @@
 "Check for updates automatically" = "自动检查更新";
 "Checking…" = "正在检查…";
 "Chevron" = "尖角";
+"Choose…" = "选择…";
 "Clear the open counts and the suggestions you turned down" = "清除打开次数和已拒绝的建议";
 "Click" = "点按";
 "Compact" = "紧凑";
@@ -63,6 +64,7 @@
 "Download opens it in your browser." = "“下载”会在浏览器中打开。";
 "Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away." = "将 Tuck 的分隔线拖到其箭头左侧（按住 ⌘ 拖移），这样它才能收起图标。";
 "Each opens its icon's menu, tucked or not. Set them in the list above." = "每个快捷键都会打开对应图标的菜单，无论是否收起。在上方列表中设置。";
+"Emoji" = "表情符号";
 "Fill the menu bar on displays without a notch" = "在无刘海的显示器上填满菜单栏";
 "Forget" = "忘记";
 "Forget open counts" = "忘记打开次数";
@@ -208,6 +210,7 @@
 "Tucks itself away after %d seconds" = "%d 秒后自动收起";
 "Tucks itself away after 1 second" = "1 秒后自动收起";
 "Tucks menu bar icons away behind an arrow.\nFree and open source, MIT License." = "将菜单栏图标收到箭头后面。\n免费开源，MIT 许可证。";
+"Type or choose an emoji (or any character) to show in place of the arrow." = "输入或选择一个表情符号（或任意字符），显示在箭头的位置。";
 "Untuck" = "取出";
 "Untuck %@" = "取出 %@";
 "Up to date, checked %@" = "已是最新，检查于 %@";

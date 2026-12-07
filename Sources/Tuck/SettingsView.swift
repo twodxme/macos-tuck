@@ -585,17 +585,56 @@ private struct TuckedPane: View {
 
 private struct AppearancePane: View {
   @ObservedObject var model: SettingsModel
+  /// The emoji tile is picked: its field shows even while emptied for a
+  /// new one (the arrow comes back only when another tile is picked).
+  @State private var emojiPicked = false
+  @FocusState private var emojiFocused: Bool
+
+  private var emoji: Binding<String> {
+    Binding(get: { model.s.arrowEmoji }, set: { model.s.arrowEmoji = TuckSettings.arrowEmoji(from: $0) })
+  }
 
   var body: some View {
     Form {
       Section {
         HStack(spacing: 8) {
           ForEach(IconStyle.allCases) { style in
-            ArrowTile(style: style, selected: model.s.iconStyle == style) { model.s.iconStyle = style }
+            ArrowTile(label: style == .double ? L("Double") : style.label, accessibility: style.label,
+                      selected: !emojiPicked && model.s.iconStyle == style) {
+              emojiPicked = false
+              model.s.arrowEmoji = ""
+              model.s.iconStyle = style
+            } glyph: {
+              Image(systemName: style.symbols.left).font(.system(size: 15, weight: .semibold))
+            }
+          }
+          ArrowTile(label: L("Emoji"), accessibility: L("Emoji"), selected: emojiPicked) {
+            emojiPicked = true
+            if model.s.arrowEmoji.isEmpty { model.s.arrowEmoji = "🙂" }
+            emojiFocused = true
+          } glyph: {
+            Text(verbatim: model.s.arrowEmoji.isEmpty ? "🙂" : model.s.arrowEmoji).font(.system(size: 17))
           }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 2)
+        if emojiPicked {
+          HStack {
+            Text(L("Emoji"))
+            Spacer()
+            TextField(L("Emoji"), text: emoji)
+              .labelsHidden()
+              .multilineTextAlignment(.center)
+              .frame(width: 44)
+              .focused($emojiFocused)
+            Button(L("Choose…")) {
+              emojiFocused = true
+              DispatchQueue.main.async { NSApp.orderFrontCharacterPalette(nil) }
+            }
+            .controlSize(.small)
+          }
+          .help(L("Type or choose an emoji (or any character) to show in place of the arrow."))
+        }
       } header: {
         SectionTitle(L("Arrow"))
       }
@@ -620,6 +659,7 @@ private struct AppearancePane: View {
         Caption(L("Changes spacing for every app's icon, so more fit beside the notch. Apps pick it up when they relaunch; log out to apply it everywhere."))
       }
     }
+    .onAppear { emojiPicked = !model.s.arrowEmoji.isEmpty }
   }
 }
 
@@ -824,19 +864,20 @@ private struct TuckLogo: View {
   }
 }
 
-private struct ArrowTile: View {
-  let style: IconStyle
+private struct ArrowTile<Glyph: View>: View {
+  let label: String
+  let accessibility: String
   let selected: Bool
   let action: () -> Void
+  @ViewBuilder let glyph: () -> Glyph
   @State private var hovering = false
 
   var body: some View {
     Button(action: action) {
       VStack(spacing: 6) {
-        Image(systemName: style.symbols.left)
-          .font(.system(size: 15, weight: .semibold))
+        glyph()
           .frame(height: 22)
-        Text(style == .double ? L("Double") : style.label)
+        Text(label)
           .font(.system(size: 10))
           .lineLimit(1)
           .minimumScaleFactor(0.8)
@@ -852,7 +893,7 @@ private struct ArrowTile: View {
     }
     .buttonStyle(.plain)
     .onHover { hovering = $0 }
-    .accessibilityLabel(style.label)
+    .accessibilityLabel(accessibility)
     .accessibilityAddTraits(selected ? [.isSelected] : [])
   }
 }

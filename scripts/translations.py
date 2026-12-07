@@ -14,6 +14,14 @@ Machine-assisted translations: corrections from native speakers welcome.
 LANGS = ["de", "fr", "es", "ja", "zh-Hans"]
 
 T = {
+"Emoji": ("Emoji", "Émoji", "Emoji", "絵文字", "表情符号"),
+"Choose…": ("Auswählen …", "Choisir…", "Elegir…", "選択…", "选择…"),
+"Type or choose an emoji (or any character) to show in place of the arrow.": (
+  "Geben Sie ein Emoji (oder ein beliebiges Zeichen) ein oder wählen Sie eines, das anstelle des Pfeils erscheint.",
+  "Saisissez ou choisissez un émoji (ou n’importe quel caractère) à afficher à la place de la flèche.",
+  "Escribe o elige un emoji (o cualquier carácter) para mostrarlo en lugar de la flecha.",
+  "矢印の代わりに表示する絵文字（または任意の文字）を入力するか選択します。",
+  "输入或选择一个表情符号（或任意字符），显示在箭头的位置。"),
 "macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away": (
   "macOS nimmt verstaute Symbole aus der Menüleiste, beim Verstauen auch eine App, die es nicht behalten kann",
   "macOS retire les icônes rangées de la barre des menus, et une app qu’il ne peut pas garder quand tout est rangé",
