@@ -31,6 +31,7 @@
 "Arrow" = "箭头";
 "Arrow and divider" = "箭头和分隔线";
 "Auto-hide" = "自动隐藏";
+"Avoids the « button at the left of the menu bar. When Tuck is open, the app's icons show as usual." = "避免菜单栏左侧出现 « 按钮。Tuck 打开时，该 App 的图标照常显示。";
 "Changes spacing for every app's icon, so more fit beside the notch. Apps pick it up when they relaunch; log out to apply it everywhere." = "更改所有应用图标的间距，让刘海旁能放下更多图标。应用重新打开后生效；退出登录后全部生效。";
 "Check Now" = "立即检查";
 "Check for updates automatically" = "自动检查更新";
@@ -72,6 +73,7 @@
 "Got it" = "知道了";
 "Hide Always-Hidden Icons" = "隐藏始终隐藏的图标";
 "Hide on app switch" = "切换应用时隐藏";
+"Hide those icons too while tucked away" = "收起时也隐藏这些图标";
 "Hiding" = "隐藏";
 "Hold ⌘ and drag a menu bar icon left of Tuck's divider ( | ) to tuck it, right of the arrow to bring it back." = "按住 ⌘ 将菜单栏图标拖到 Tuck 分隔线（ | ）左侧即可收起，拖到箭头右侧即可恢复。";
 "Hold ⌘ and drag menu bar icons to the left of this line. Click the arrow to show or hide them." = "按住 ⌘ 将菜单栏图标拖到这条线左侧。点按箭头即可显示或隐藏它们。";
@@ -222,6 +224,8 @@
 "macOS default" = "macOS 默认";
 "macOS puts a new app's icon behind the divider; Tuck peeks so you see it" = "macOS 会把新应用的图标放到分隔线后面；Tuck 会短暂打开让你看到";
 "macOS takes tucked icons off the menu bar" = "macOS 正将收起的图标移出菜单栏";
+"macOS takes tucked icons off the menu bar, and %@ too while tucked away" = "macOS 会将收起的图标移出菜单栏，收起时 %@ 也会移出";
+"macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away" = "macOS 会将收起的图标移出菜单栏，收起时也会移出它无法保留的一个 App";
 "macOS uses this shortcut itself" = "macOS 自身使用此快捷键";
 "macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another." = "macOS 自身使用此快捷键（系统设置中的键盘快捷键），因此不会传给 Tuck。请另选一个。";
 "macOS uses this shortcut itself, so it won't reach Tuck." = "macOS 自身使用此快捷键，因此不会传给 Tuck。";

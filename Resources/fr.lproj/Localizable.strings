@@ -31,6 +31,7 @@
 "Arrow" = "Flèche";
 "Arrow and divider" = "Flèche et séparateur";
 "Auto-hide" = "Masquer automatiquement";
+"Avoids the « button at the left of the menu bar. When Tuck is open, the app's icons show as usual." = "Évite le bouton « à gauche de la barre des menus. Quand Tuck est ouvert, les icônes de l’app s’affichent normalement.";
 "Changes spacing for every app's icon, so more fit beside the notch. Apps pick it up when they relaunch; log out to apply it everywhere." = "Modifie l’espacement des icônes de toutes les apps pour en loger plus à côté de l’encoche. Les apps l’appliquent en se relançant ; fermez la session pour l’appliquer partout.";
 "Check Now" = "Vérifier maintenant";
 "Check for updates automatically" = "Rechercher les mises à jour automatiquement";
@@ -72,6 +73,7 @@
 "Got it" = "Compris";
 "Hide Always-Hidden Icons" = "Masquer les icônes toujours masquées";
 "Hide on app switch" = "Masquer au changement d’app";
+"Hide those icons too while tucked away" = "Masquer aussi ces icônes quand tout est rangé";
 "Hiding" = "Masquage";
 "Hold ⌘ and drag a menu bar icon left of Tuck's divider ( | ) to tuck it, right of the arrow to bring it back." = "Maintenez ⌘ et faites glisser une icône de la barre des menus à gauche du séparateur de Tuck ( | ) pour la ranger, à droite de la flèche pour la ressortir.";
 "Hold ⌘ and drag menu bar icons to the left of this line. Click the arrow to show or hide them." = "Maintenez ⌘ et faites glisser des icônes de la barre des menus à gauche de cette ligne. Cliquez sur la flèche pour les afficher ou les masquer.";
@@ -222,6 +224,8 @@
 "macOS default" = "Par défaut de macOS";
 "macOS puts a new app's icon behind the divider; Tuck peeks so you see it" = "macOS place l’icône d’une nouvelle app derrière le séparateur ; Tuck s’ouvre un instant pour que vous la voyiez";
 "macOS takes tucked icons off the menu bar" = "macOS retire les icônes rangées de la barre des menus";
+"macOS takes tucked icons off the menu bar, and %@ too while tucked away" = "macOS retire les icônes rangées de la barre des menus, et %@ aussi quand tout est rangé";
+"macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away" = "macOS retire les icônes rangées de la barre des menus, et une app qu’il ne peut pas garder quand tout est rangé";
 "macOS uses this shortcut itself" = "macOS utilise lui-même ce raccourci";
 "macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another." = "macOS utilise lui-même ce raccourci (Raccourcis clavier dans Réglages Système) : il n’atteindra pas Tuck. Choisissez-en un autre.";
 "macOS uses this shortcut itself, so it won't reach Tuck." = "macOS utilise lui-même ce raccourci : il n’atteindra pas Tuck.";

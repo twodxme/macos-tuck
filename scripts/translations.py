@@ -14,6 +14,30 @@ Machine-assisted translations: corrections from native speakers welcome.
 LANGS = ["de", "fr", "es", "ja", "zh-Hans"]
 
 T = {
+"macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away": (
+  "macOS nimmt verstaute Symbole aus der Menüleiste, beim Verstauen auch eine App, die es nicht behalten kann",
+  "macOS retire les icônes rangées de la barre des menus, et une app qu’il ne peut pas garder quand tout est rangé",
+  "macOS quita los iconos recogidos de la barra de menús, y una app que no puede conservar mientras están recogidos",
+  "macOS がしまったアイコンをメニューバーから外し、しまっている間は残せないアプリも外します",
+  "macOS 会将收起的图标移出菜单栏，收起时也会移出它无法保留的一个 App"),
+"macOS takes tucked icons off the menu bar, and %@ too while tucked away": (
+  "macOS nimmt verstaute Symbole aus der Menüleiste, beim Verstauen auch %@",
+  "macOS retire les icônes rangées de la barre des menus, et %@ aussi quand tout est rangé",
+  "macOS quita los iconos recogidos de la barra de menús, y también %@ mientras están recogidos",
+  "macOS がしまったアイコンをメニューバーから外し、しまっている間は %@ も外します",
+  "macOS 会将收起的图标移出菜单栏，收起时 %@ 也会移出"),
+"Hide those icons too while tucked away": (
+  "Diese Symbole beim Verstauen auch ausblenden",
+  "Masquer aussi ces icônes quand tout est rangé",
+  "Ocultar también esos iconos mientras están recogidos",
+  "しまっている間はそれらのアイコンも隠す",
+  "收起时也隐藏这些图标"),
+"Avoids the « button at the left of the menu bar. When Tuck is open, the app's icons show as usual.": (
+  "Vermeidet die «-Taste links in der Menüleiste. Ist Tuck offen, erscheinen die Symbole der App wie gewohnt.",
+  "Évite le bouton « à gauche de la barre des menus. Quand Tuck est ouvert, les icônes de l’app s’affichent normalement.",
+  "Evita el botón « a la izquierda de la barra de menús. Con Tuck abierto, los iconos de la app se muestran como siempre.",
+  "メニューバー左側の « ボタンを避けます。Tuck を開いている間は、そのアプリのアイコンはいつも通り表示されます。",
+  "避免菜单栏左侧出现 « 按钮。Tuck 打开时，该 App 的图标照常显示。"),
 "%d icons are hidden behind the notch. Tuck some away to make room.": (
   "%d Symbole sind hinter der Notch verborgen. Verstauen Sie einige, um Platz zu schaffen.",
   "%d icônes sont cachées derrière l’encoche. Rangez-en quelques-unes pour faire de la place.",

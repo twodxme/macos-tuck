@@ -301,6 +301,10 @@ private struct HidingPane: View {
       ? L("An app right of the arrow can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this.")
       : L("%@ can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this.",
           ListFormatter.localizedString(byJoining: names)))
+    case .hidingAnyway(let names): (.green, names.isEmpty
+      ? L("macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away")
+      : L("macOS takes tucked icons off the menu bar, and %@ too while tucked away",
+          ListFormatter.localizedString(byJoining: names)))
     }
     HStack(alignment: .firstTextBaseline, spacing: 8) {
       Circle().fill(color).frame(width: 8, height: 8)
@@ -318,6 +322,13 @@ private struct HidingPane: View {
       }
     }
     .accessibilityElement(children: .combine)
+  }
+
+  /// For an app macOS can't keep: hide it too while tucked away, rather
+  /// than fall back to the divider and its « button.
+  private var hideUnkeepableToggle: some View {
+    Toggle(L("Hide those icons too while tucked away"), isOn: $model.s.hideUnkeepable)
+      .help(L("Avoids the « button at the left of the menu bar. When Tuck is open, the app's icons show as usual."))
   }
 
   var body: some View {
@@ -360,6 +371,8 @@ private struct HidingPane: View {
           .help(L("On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown."))
         if model.s.hideWithMacOS, model.restriction != .off {
           restrictionStatusRow
+          if case .blocked = model.restriction { hideUnkeepableToggle }
+          if case .hidingAnyway = model.restriction { hideUnkeepableToggle }
         }
         Toggle(L("Fill the menu bar on displays without a notch"), isOn: $model.s.fillWithoutNotch)
           .help(L("Keeps tucked icons from showing at the far left of a wide display. Needs Accessibility, to measure the app menu."))

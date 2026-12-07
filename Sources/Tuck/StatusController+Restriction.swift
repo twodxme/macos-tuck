@@ -9,6 +9,9 @@ enum RestrictionStatus: Equatable {
   /// macOS couldn't keep these shown apps' icons (named when Tuck can tell
   /// which), so the divider hides instead.
   case blocked([String])
+  /// As `blocked`, but set to hide those apps too while tucked away
+  /// (`hideUnkeepable`): the restriction hides, and the divider only open.
+  case hidingAnyway([String])
   /// Ready, but nothing to hide right now (open).
   case ready
 }
@@ -33,7 +36,9 @@ enum RestrictionStatus: Equatable {
 /// hid shown icons: an app it can't tell apart (iStat Menus before 7.5.1,
 /// started by a launch agent, is one). Tuck then hides with the divider
 /// while that app shows (or, when it can't tell which, while that set of
-/// apps shows), remembered with versions so an update tries again.
+/// apps shows), remembered with versions so an update tries again. With
+/// `hideUnkeepable` on, tucked away it hides with the restriction anyway,
+/// that app included (no « button); open, the divider hides, so it shows.
 ///
 /// Until a first scan, and whenever the restriction can't be used, the
 /// divider stretches as before. Not used while a camera or microphone is on
@@ -58,7 +63,8 @@ extension StatusController {
   func concealSet(for mode: Mode) -> Set<String>? {
     // A scan this session first: the checks compare with it.
     guard mayConceal, hides(mode), shownArrowInset != nil else { return nil }
-    guard let set = mode == .collapsed ? shownApps : openShownApps, !isBlocked(set) else { return nil }
+    guard let set = mode == .collapsed ? shownApps : openShownApps,
+          !isBlocked(set) || (mode == .collapsed && settings.hideUnkeepable) else { return nil }
     return set.union(Concealment.ownBundleIDs)
   }
 
@@ -179,10 +185,15 @@ extension StatusController {
           let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
           let suspects = Concealment.suspects(self.shownScan, shownFrom: x, lost: moved - allowance, running: running)
           self.blockedNames = suspects.map { id in self.shownScan.first { $0.bundleID == id }?.app ?? id }
-          log.info("restriction hid shown icons (arrow moved \(Int(moved), privacy: .public)): using the divider")
           self.block(suspects.isEmpty ? set : Set(suspects), whole: suspects.isEmpty)
-          self.setMode(self.mode)
-          return
+          guard checkedIn == .collapsed, self.settings.hideUnkeepable else {
+            log.info("restriction hid shown icons (arrow moved \(Int(moved), privacy: .public)): using the divider")
+            self.setMode(self.mode)
+            return
+          }
+          // Set to hide them too while tucked away: keep the restriction.
+          log.info("restriction hid shown icons (arrow moved \(Int(moved), privacy: .public)): hiding them anyway, as set")
+          self.onStateChange()
         }
       }
       // Hidden icons report where they were when hidden: still the right
@@ -271,7 +282,8 @@ extension StatusController {
     guard TuckedScanner.isTrusted else { return .needsAccess }
     if captureWatch.inUse { return .paused }
     if let set = shownApps, isBlocked(set) {
-      return .blocked(blockedNames.isEmpty ? storedBlockedNames : blockedNames)
+      let names = blockedNames.isEmpty ? storedBlockedNames : blockedNames
+      return settings.hideUnkeepable ? .hidingAnyway(names) : .blocked(names)
     }
     if concealed { return .hiding }
     return shownApps == nil ? .learning : .ready
@@ -289,6 +301,7 @@ extension StatusController {
     case .ready: parts = ["ready"]
     case .hiding: parts = ["hiding"]
     case .blocked(let names): parts = ["blocked by \(names.isEmpty ? "an app" : "\(names.count) app(s)")"]
+    case .hidingAnyway(let names): parts = ["hiding \(names.isEmpty ? "an app" : "\(names.count) app(s)") it can't keep, as set"]
     }
     if let n = restriction.allowed?.count { parts.append("\(n) apps shown") }
     if !splitApps.isEmpty { parts.append("\(splitApps.count) apps on both sides") }

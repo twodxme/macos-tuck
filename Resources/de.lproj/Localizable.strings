@@ -31,6 +31,7 @@
 "Arrow" = "Pfeil";
 "Arrow and divider" = "Pfeil und Trennlinie";
 "Auto-hide" = "Automatisch ausblenden";
+"Avoids the « button at the left of the menu bar. When Tuck is open, the app's icons show as usual." = "Vermeidet die «-Taste links in der Menüleiste. Ist Tuck offen, erscheinen die Symbole der App wie gewohnt.";
 "Changes spacing for every app's icon, so more fit beside the notch. Apps pick it up when they relaunch; log out to apply it everywhere." = "Ändert den Abstand aller App-Symbole, damit mehr neben die Notch passen. Apps übernehmen ihn beim Neustart; melden Sie sich ab, um ihn überall anzuwenden.";
 "Check Now" = "Jetzt prüfen";
 "Check for updates automatically" = "Automatisch nach Updates suchen";
@@ -72,6 +73,7 @@
 "Got it" = "Verstanden";
 "Hide Always-Hidden Icons" = "Immer ausgeblendete Symbole ausblenden";
 "Hide on app switch" = "Beim App-Wechsel ausblenden";
+"Hide those icons too while tucked away" = "Diese Symbole beim Verstauen auch ausblenden";
 "Hiding" = "Ausblenden";
 "Hold ⌘ and drag a menu bar icon left of Tuck's divider ( | ) to tuck it, right of the arrow to bring it back." = "Halten Sie ⌘ gedrückt und ziehen Sie ein Menüleistensymbol links neben Tucks Trennlinie ( | ), um es zu verstauen, oder rechts neben den Pfeil, um es zurückzuholen.";
 "Hold ⌘ and drag menu bar icons to the left of this line. Click the arrow to show or hide them." = "Halten Sie ⌘ gedrückt und ziehen Sie Menüleistensymbole links neben diese Linie. Klicken Sie auf den Pfeil, um sie ein- oder auszublenden.";
@@ -222,6 +224,8 @@
 "macOS default" = "macOS-Standard";
 "macOS puts a new app's icon behind the divider; Tuck peeks so you see it" = "macOS legt das Symbol einer neuen App hinter die Trennlinie; Tuck blendet es kurz ein, damit Sie es sehen";
 "macOS takes tucked icons off the menu bar" = "macOS nimmt verstaute Symbole aus der Menüleiste";
+"macOS takes tucked icons off the menu bar, and %@ too while tucked away" = "macOS nimmt verstaute Symbole aus der Menüleiste, beim Verstauen auch %@";
+"macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away" = "macOS nimmt verstaute Symbole aus der Menüleiste, beim Verstauen auch eine App, die es nicht behalten kann";
 "macOS uses this shortcut itself" = "macOS nutzt diesen Kurzbefehl selbst";
 "macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another." = "macOS nutzt diesen Kurzbefehl selbst (Tastaturkurzbefehle in den Systemeinstellungen), daher erreicht er Tuck nicht. Wählen Sie einen anderen.";
 "macOS uses this shortcut itself, so it won't reach Tuck." = "macOS nutzt diesen Kurzbefehl selbst, daher erreicht er Tuck nicht.";

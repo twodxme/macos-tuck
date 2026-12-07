@@ -31,6 +31,7 @@
 "Arrow" = "矢印";
 "Arrow and divider" = "矢印と区切り線";
 "Auto-hide" = "自動で隠す";
+"Avoids the « button at the left of the menu bar. When Tuck is open, the app's icons show as usual." = "メニューバー左側の « ボタンを避けます。Tuck を開いている間は、そのアプリのアイコンはいつも通り表示されます。";
 "Changes spacing for every app's icon, so more fit beside the notch. Apps pick it up when they relaunch; log out to apply it everywhere." = "すべてのアプリのアイコン間隔を変更し、ノッチの横により多く収まるようにします。アプリの再起動後に反映され、ログアウトするとすべてに反映されます。";
 "Check Now" = "今すぐ確認";
 "Check for updates automatically" = "アップデートを自動で確認";
@@ -72,6 +73,7 @@
 "Got it" = "了解";
 "Hide Always-Hidden Icons" = "常に隠すアイコンを隠す";
 "Hide on app switch" = "アプリ切り替え時に隠す";
+"Hide those icons too while tucked away" = "しまっている間はそれらのアイコンも隠す";
 "Hiding" = "非表示";
 "Hold ⌘ and drag a menu bar icon left of Tuck's divider ( | ) to tuck it, right of the arrow to bring it back." = "⌘ キーを押しながらメニューバーのアイコンを Tuck の区切り線（ | ）の左にドラッグするとしまえます。矢印の右にドラッグすると元に戻ります。";
 "Hold ⌘ and drag menu bar icons to the left of this line. Click the arrow to show or hide them." = "⌘ キーを押しながらメニューバーのアイコンをこの線の左にドラッグします。矢印をクリックすると表示／非表示が切り替わります。";
@@ -222,6 +224,8 @@
 "macOS default" = "macOS の標準";
 "macOS puts a new app's icon behind the divider; Tuck peeks so you see it" = "macOS は新しいアプリのアイコンを区切り線の後ろに置くため、Tuck が一瞬開いて表示します";
 "macOS takes tucked icons off the menu bar" = "macOS がしまったアイコンをメニューバーから外しています";
+"macOS takes tucked icons off the menu bar, and %@ too while tucked away" = "macOS がしまったアイコンをメニューバーから外し、しまっている間は %@ も外します";
+"macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away" = "macOS がしまったアイコンをメニューバーから外し、しまっている間は残せないアプリも外します";
 "macOS uses this shortcut itself" = "macOS がこのショートカットを使っています";
 "macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another." = "macOS がこのショートカットを使っているため（システム設定のキーボードショートカット）、Tuck には届きません。別のものを選んでください。";
 "macOS uses this shortcut itself, so it won't reach Tuck." = "macOS がこのショートカットを使っているため、Tuck には届きません。";
