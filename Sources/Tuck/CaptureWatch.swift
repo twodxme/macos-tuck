@@ -9,25 +9,75 @@ import Foundation
 /// macOS's own camera and microphone indicator off the menu bar. That
 /// indicator is a privacy promise, so Tuck lets go of the restriction while
 /// either is in use, and tucks icons away with the divider meanwhile.
+///
+/// The deciding is here; reading the hardware is `CaptureDevices`' job, so
+/// tests can stand in for it.
 @MainActor
 final class CaptureWatch {
   private(set) var inUse = false
   /// `inUse` changed.
   var onChange: (Bool) -> Void = { _ in }
 
+  private let devices: CaptureDevices
+  private var started = false
+
+  /// `devices` nil: the real ones.
+  init(devices: CaptureDevices? = nil) {
+    self.devices = devices ?? SystemCaptureDevices()
+  }
+
+  func start() {
+    guard !started else { return }
+    started = true
+    devices.watch { [weak self] in self?.update() }
+    // Read now, without telling: start runs inside a mode change, which
+    // reads `inUse` itself.
+    inUse = devices.anyInUse
+  }
+
+  func stop() {
+    guard started else { return }
+    started = false
+    devices.unwatch()
+    inUse = false
+  }
+
+  private func update() {
+    guard started else { return }
+    let now = devices.anyInUse
+    guard now != inUse else { return }
+    inUse = now
+    onChange(now)
+  }
+}
+
+/// Microphones and cameras, as `CaptureWatch` needs them.
+@MainActor
+protocol CaptureDevices: AnyObject {
+  /// Whether any app is recording from a microphone or using a camera.
+  var anyInUse: Bool { get }
+  /// Calls `changed` on the main queue whenever `anyInUse` may have changed.
+  func watch(_ changed: @escaping @MainActor () -> Void)
+  func unwatch()
+}
+
+/// The real ones, through CoreAudio and CoreMediaIO.
+@MainActor
+final class SystemCaptureDevices: CaptureDevices {
   /// Audio process objects (one per process using audio), each watched
   /// for recording: a device's own "running" state is also true while it
   /// only plays (a headset, an audio interface), which isn't capture.
   private var audioProcesses: [AudioObjectID] = []
   private var cameras: [CMIOObjectID] = []
   private let queue = DispatchQueue.main
-  private var started = false
+  private var watching = false
+  private var changed: @MainActor () -> Void = {}
 
   /// What the listener blocks hold instead of `self`: they're called on the
   /// main queue, but typed as callable from anywhere, so they mustn't
   /// capture a main-actor object directly.
   private final class Target: @unchecked Sendable {
-    weak var watch: CaptureWatch?
+    weak var devices: SystemCaptureDevices?
   }
   private let target = Target()
 
@@ -39,51 +89,45 @@ final class CaptureWatch {
 
   init() {
     let t = target
-    audioListener = { _, _ in MainActor.assumeIsolated { t.watch?.update() } }
-    audioListListener = { _, _ in MainActor.assumeIsolated { t.watch?.watchAudioDevices(); t.watch?.update() } }
-    cameraListener = { _, _ in MainActor.assumeIsolated { t.watch?.update() } }
-    cameraListListener = { _, _ in MainActor.assumeIsolated { t.watch?.watchCameras(); t.watch?.update() } }
-    target.watch = self
+    audioListener = { _, _ in MainActor.assumeIsolated { t.devices?.changed() } }
+    audioListListener = { _, _ in MainActor.assumeIsolated { t.devices?.watchAudioProcesses(); t.devices?.changed() } }
+    cameraListener = { _, _ in MainActor.assumeIsolated { t.devices?.changed() } }
+    cameraListListener = { _, _ in MainActor.assumeIsolated { t.devices?.watchCameras(); t.devices?.changed() } }
+    target.devices = self
   }
 
-  func start() {
-    guard !started else { return }
-    started = true
+  var anyInUse: Bool {
+    audioProcesses.contains { Self.audioRecording($0) } || cameras.contains { Self.cameraRunning($0) }
+  }
+
+  func watch(_ changed: @escaping @MainActor () -> Void) {
+    self.changed = changed
+    guard !watching else { return }
+    watching = true
     var processes = Self.address(kAudioHardwarePropertyProcessObjectList)
     AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &processes, queue, audioListListener)
     var cams = Self.cmioAddress(CMIOObjectPropertySelector(kCMIOHardwarePropertyDevices))
     CMIOObjectAddPropertyListenerBlock(CMIOObjectID(kCMIOObjectSystemObject), &cams, queue, cameraListListener)
-    watchAudioDevices()
+    watchAudioProcesses()
     watchCameras()
-    // Read now, without telling: start runs inside a mode change, which
-    // reads `inUse` itself.
-    inUse = audioProcesses.contains { Self.audioRecording($0) } || cameras.contains { Self.cameraRunning($0) }
   }
 
-  func stop() {
-    guard started else { return }
-    started = false
+  func unwatch() {
+    changed = {}
+    guard watching else { return }
+    watching = false
     var processes = Self.address(kAudioHardwarePropertyProcessObjectList)
     AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &processes, queue, audioListListener)
     var cams = Self.cmioAddress(CMIOObjectPropertySelector(kCMIOHardwarePropertyDevices))
     CMIOObjectRemovePropertyListenerBlock(CMIOObjectID(kCMIOObjectSystemObject), &cams, queue, cameraListListener)
-    unwatchAudioDevices()
+    unwatchAudioProcesses()
     unwatchCameras()
-    inUse = false
-  }
-
-  private func update() {
-    guard started else { return }
-    let now = audioProcesses.contains { Self.audioRecording($0) } || cameras.contains { Self.cameraRunning($0) }
-    guard now != inUse else { return }
-    inUse = now
-    onChange(now)
   }
 
   // MARK: microphones
 
-  private func watchAudioDevices() {
-    unwatchAudioDevices()
+  private func watchAudioProcesses() {
+    unwatchAudioProcesses()
     audioProcesses = Self.list(kAudioHardwarePropertyProcessObjectList)
     for p in audioProcesses {
       var a = Self.address(kAudioProcessPropertyIsRunningInput)
@@ -91,7 +135,7 @@ final class CaptureWatch {
     }
   }
 
-  private func unwatchAudioDevices() {
+  private func unwatchAudioProcesses() {
     for p in audioProcesses {
       var a = Self.address(kAudioProcessPropertyIsRunningInput)
       AudioObjectRemovePropertyListenerBlock(p, &a, queue, audioListener)
