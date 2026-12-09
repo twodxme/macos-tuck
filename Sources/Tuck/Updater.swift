@@ -321,10 +321,7 @@ final class Updater: ObservableObject {
     try FileManager.default.moveItem(at: tmp, to: zip)
     // Reading and hashing a few megabytes: off the main thread, so the
     // menu bar doesn't stall.
-    let (zipData, digest) = try await Task.detached(priority: .userInitiated) {
-      let data = try Data(contentsOf: zip)
-      return (data, SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined())
-    }.value
+    let (zipData, digest) = try await Task.detached(priority: .userInitiated) { try Self.readAndHash(zip) }.value
     guard digest == expected else { throw UpdateError(L("The download doesn't match its checksum.")) }
 
     // 2. Signed with Tuck's update key: required once this copy has one.
@@ -358,13 +355,8 @@ final class Updater: ObservableObject {
     // 5. Its code signature intact, and, if this copy is signed with a
     //    certificate, signed with the same one.
     //    A strict check of every file: off the main thread too.
-    nonisolated(unsafe) let requirement = Self.selfRequirement
-    let validity = await Task.detached(priority: .userInitiated) { () -> OSStatus? in
-      var code: SecStaticCode?
-      guard SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code else { return nil }
-      let flags = SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures | kSecCSCheckNestedCode)
-      return SecStaticCodeCheckValidity(code, flags, requirement)
-    }.value
+    let requirement = Requirement(value: Self.selfRequirement)
+    let validity = await Task.detached(priority: .userInitiated) { Self.codeValidity(of: app, requirement) }.value
     guard let validity else { throw UpdateError(L("The download's signature is unreadable.")) }
     guard validity == errSecSuccess else {
       throw UpdateError(Self.selfRequirement == nil ? L("The download's code signature is broken.")
@@ -375,6 +367,25 @@ final class Updater: ObservableObject {
       throw UpdateError(L("This release isn't signed, so Tuck can't verify it. Download it instead."))
     }
     return app
+  }
+
+  /// A file's bytes and their SHA-256, as hex.
+  nonisolated private static func readAndHash(_ url: URL) throws -> (Data, String) {
+    let data = try Data(contentsOf: url)
+    return (data, SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined())
+  }
+
+  /// A SecRequirement is immutable once made, so safe to read from
+  /// another thread; the box says so to the compiler.
+  private struct Requirement: @unchecked Sendable { let value: SecRequirement? }
+
+  /// The strict code signature check of every file in `app`, against
+  /// `requirement` when there is one; nil if the signature is unreadable.
+  nonisolated private static func codeValidity(of app: URL, _ requirement: Requirement) -> OSStatus? {
+    var code: SecStaticCode?
+    guard SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code else { return nil }
+    let flags = SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures | kSecCSCheckNestedCode)
+    return SecStaticCodeCheckValidity(code, flags, requirement.value)
   }
 
   /// Swaps the new app in where this one lives, in one step.
