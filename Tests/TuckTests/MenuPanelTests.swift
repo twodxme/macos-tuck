@@ -69,4 +69,161 @@ import Testing
     #expect(heights["tracking-full"]! > heights["tracking-empty"]!)
     #expect(heights["everything"]! > heights["tracking-full"]!)
   }
+
+  // MARK: - what it shows and does
+
+  /// Its buttons hold the panel weakly: keep each one alive for the test.
+  final class Keep { var panels: [MenuPanel] = [] }
+  let keep = Keep()
+
+  func card(_ model: PanelModel, _ s: TuckSettings = TuckSettings()) -> NSView {
+    let panel = MenuPanel(model: model, settings: SettingsModel(settings: s, updater: Updater()))
+    keep.panels.append(panel)
+    let view = panel.previewCard()
+    view.frame = NSRect(origin: .zero, size: view.fittingSize)
+    view.layoutSubtreeIfNeeded()
+    return view
+  }
+
+  func buttons(_ v: NSView) -> [NSView] {
+    (v.accessibilityRole() == .button ? [v] : []) + v.subviews.flatMap(buttons)
+  }
+
+  func labels(_ v: NSView) -> [String] { buttons(v).compactMap { $0.accessibilityLabel() } }
+
+  func texts(_ v: NSView) -> [String] {
+    ((v as? NSTextField).map { [$0.stringValue] } ?? []) + v.subviews.flatMap(texts)
+  }
+
+  func press(_ label: String, in v: NSView) {
+    let b = buttons(v).first { $0.accessibilityLabel() == label }
+    #expect(b != nil, "no button \(label) among \(labels(v))")
+    _ = b?.accessibilityPerformPress()
+  }
+
+  @Test func statusSaysHowManyAreTuckedOnlyWhenTracking() {
+    #expect(MenuPanel.statusText(showingAll: true, expanded: true, tracking: true, tucked: 3) == "All shown")
+    #expect(MenuPanel.statusText(showingAll: false, expanded: true, tracking: true, tucked: 3) == "Showing")
+    #expect(MenuPanel.statusText(showingAll: false, expanded: false, tracking: true, tucked: 3) == "3 tucked")
+    #expect(MenuPanel.statusText(showingAll: false, expanded: false, tracking: true, tucked: 0) == "Tucked")
+    #expect(MenuPanel.statusText(showingAll: false, expanded: false, tracking: false, tucked: 3) == "Tucked")
+  }
+
+  @Test func listsTenThenCountsTheRest() {
+    #expect(MenuPanel.listing(0) == (0, 0))
+    #expect(MenuPanel.listing(10) == (10, 0))
+    #expect(MenuPanel.listing(13) == (10, 3))
+  }
+
+  @Test func sitsUnderTheArrowAndStaysOnScreen() {
+    let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
+    let w = MenuPanel.width + 2 * MenuPanel.margin
+    // Centered under the arrow.
+    let x = MenuPanel.originX(under: CGRect(x: 700, y: 876, width: 40, height: 24), inset: 0, width: w, screen: screen)
+    #expect(x + w / 2 == 720)
+    // Under the drawn part of a filled-out arrow (blank space on its left).
+    let filled = MenuPanel.originX(under: CGRect(x: 600, y: 876, width: 140, height: 24), inset: 100, width: w, screen: screen)
+    #expect(filled + w / 2 == 720)
+    // Near either edge, kept 6 points in (the shadow margin may go past).
+    #expect(MenuPanel.originX(under: CGRect(x: 1420, y: 876, width: 20, height: 24), inset: 0, width: w, screen: screen)
+            == 1440 - 6 - w + MenuPanel.margin)
+    #expect(MenuPanel.originX(under: CGRect(x: 0, y: 876, width: 20, height: 24), inset: 0, width: w, screen: screen)
+            == 6 - MenuPanel.margin)
+    // On a display left of the main one.
+    let left = CGRect(x: -1920, y: 0, width: 1920, height: 1080)
+    #expect(MenuPanel.originX(under: CGRect(x: -1920, y: 1056, width: 20, height: 24), inset: 0, width: w, screen: left)
+            == -1920 + 6 - MenuPanel.margin)
+  }
+
+  @Test func mainButtonFollowsTheStateAndToggles() {
+    let m = PanelModel()
+    var toggled = 0
+    m.toggle = { toggled += 1 }
+    press("Show Tucked Icons", in: card(m))
+    m.expanded = true
+    press("Tuck Away", in: card(m))
+    #expect(toggled == 2)
+  }
+
+  @Test func optionalRowsShowOnlyWhenTheyApply() {
+    let plain = labels(card(PanelModel()))
+    #expect(!plain.contains { $0.contains("Always-Hidden") })
+    #expect(!plain.contains { $0.hasPrefix("Update to Tuck") })
+    #expect(!plain.contains("Reset Layout"))
+
+    let m = PanelModel()
+    m.hasHiddenSection = true; m.update = "9.9"; m.misplaced = true
+    var calls: [String] = []
+    m.toggleAll = { calls.append("all") }
+    m.installUpdate = { calls.append("update") }
+    m.resetLayout = { calls.append("reset") }
+    let v = card(m)
+    press("Show Always-Hidden Icons Too", in: v)
+    press("Update to Tuck 9.9", in: v)
+    press("Reset Layout", in: v)
+    #expect(calls == ["all", "update", "reset"])
+    #expect(texts(v).contains("Tuck's divider is right of its arrow, so nothing can be tucked away."))
+
+    m.showingAll = true
+    #expect(labels(card(m)).contains("Hide Always-Hidden Icons"))
+  }
+
+  @Test func tuckedCardOnlyWhenTracking() {
+    let m = PanelModel()
+    #expect(!texts(card(m)).contains("TUCKED"))
+    var s = TuckSettings()
+    s.trackTucked = true
+    #expect(texts(card(m, s)).contains("TUCKED"))
+  }
+
+  @Test func tuckedListOpensAndSuggests() throws {
+    // Lists icons only with Accessibility; without it, it asks for it.
+    var s = TuckSettings()
+    s.trackTucked = true
+    let m = PanelModel()
+    m.tucked = (0..<12).map { item("app\($0)", CGFloat(100 + $0 * 30)) }
+    guard TuckedScanner.isTrusted else {
+      #expect(labels(card(m, s)).contains("Allow Accessibility to list icons"))
+      return
+    }
+    m.newIconKeys = [m.tucked[0].key]
+    m.suggestion = m.tucked[1]
+    var opened: [String] = [], untucked: [String] = [], dismissed: [String] = [], settings = 0
+    m.openTucked = { opened.append($0.app) }
+    m.untuck = { untucked.append($0.app) }
+    m.dismissSuggestion = { dismissed.append($0.app) }
+    m.openTuckedSettings = { settings += 1 }
+    let v = card(m, s)
+    let names = labels(v)
+    #expect(names.contains(m.tucked[0].displayName + ", new"))
+    #expect(names.contains(m.tucked[9].displayName))
+    #expect(!names.contains(m.tucked[10].displayName))
+    press(m.tucked[2].displayName, in: v)
+    press("and 2 more…", in: v)
+    press("Untuck \(m.tucked[1].displayName)", in: v)
+    press("Don't suggest this one again", in: v)
+    #expect(opened == ["app2"] && untucked == ["app1"] && dismissed == ["app1"] && settings == 1)
+  }
+
+  @Test func notchNoteCountsIcons() {
+    var s = TuckSettings()
+    s.trackTucked = true
+    let m = PanelModel()
+    m.hiddenByNotch = 1
+    #expect(texts(card(m, s)).contains("1 icon is hidden behind the notch. Tuck some away to make room."))
+    m.hiddenByNotch = 3
+    #expect(texts(card(m, s)).contains("3 icons are hidden behind the notch. Tuck some away to make room."))
+  }
+
+  @Test func footerOpensSettingsAndHelp() {
+    let m = PanelModel()
+    var calls: [String] = []
+    m.openSettings = { calls.append("settings") }
+    m.showHelp = { calls.append("help") }
+    let v = card(m)
+    press("Settings…", in: v)
+    press("How to Tuck Icons", in: v)
+    #expect(calls == ["settings", "help"])
+    #expect(labels(v).contains("Quit Tuck"))  // not pressed: it quits
+  }
 }

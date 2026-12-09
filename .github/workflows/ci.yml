@@ -12,6 +12,8 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Strings up to date
+        run: python3 scripts/strings.py --check
       - name: Test
         run: swift test
       - name: Build app
@@ -31,4 +33,4 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: ShellCheck
-        run: shellcheck scripts/release.sh
+        run: shellcheck scripts/*.sh

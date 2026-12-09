@@ -225,4 +225,110 @@ enum Concealment {
     let hidden = Set(items.filter { $0.frame.minX < x - 2 }.compactMap(\.bundleID))
     return shown.intersection(hidden)
   }
+
+  /// `known` updated by a scan: apps with an icon right of `x` join, apps
+  /// with icons only left of it leave, apps not seen stay as they were.
+  static func learn(_ items: [BarItem], shownFrom x: CGFloat, into known: Set<String>?) -> Set<String> {
+    let shown = shownApps(items, shownFrom: x).subtracting(ownBundleIDs)
+    let seen = Set(items.compactMap(\.bundleID))
+    return (known ?? []).subtracting(seen).union(shown)
+  }
+
+  /// Whether `mode` hides anything: tucked away, or open with the
+  /// always-hidden section in place left of the divider.
+  static func hides(_ mode: Mode, hiddenSectionInPlace: Bool) -> Bool {
+    mode == .collapsed || (mode == .open && hiddenSectionInPlace)
+  }
+
+  /// The apps to keep on the bar, or nil to hide with the divider (or not
+  /// at all). `shown` is what scans learned for this mode; `scanned`,
+  /// whether this session has scanned yet (the check compares with it).
+  /// Blocked apps make it the divider, unless set to hide them anyway
+  /// (`hideUnkeepable`), which applies while tucked away only.
+  static func keepSet(mayConceal: Bool, hides: Bool, scanned: Bool, shown: Set<String>?,
+                      collapsed: Bool, hideUnkeepable: Bool, isBlocked: (Set<String>) -> Bool) -> Set<String>? {
+    guard mayConceal, hides, scanned, let shown else { return nil }
+    guard !isBlocked(shown) || (collapsed && hideUnkeepable) else { return nil }
+    return shown.union(ownBundleIDs)
+  }
+
+  /// What a check under the restriction found.
+  enum CheckOutcome: Equatable {
+    /// The arrow stayed put (within what macOS's own items explain).
+    case kept
+    /// Shown icons went: block them and hide with the divider.
+    case useDivider
+    /// Shown icons went, but they're set to be hidden too while tucked
+    /// away: block them and keep the restriction.
+    case hideAnyway
+  }
+
+  /// The arrow moved `moved` points toward the edge; macOS's own items
+  /// account for `allowance` of it. More than 8 beyond means shown icons
+  /// were hidden.
+  static func outcome(moved: CGFloat, allowance: CGFloat, collapsed: Bool, hideUnkeepable: Bool) -> CheckOutcome {
+    guard moved > allowance + 8 else { return .kept }
+    return collapsed && hideUnkeepable ? .hideAnyway : .useDivider
+  }
+
+  /// The apps the restriction couldn't keep, remembered with their versions
+  /// (in the `restrictionBlocked` default), so an update gets another try.
+  /// Either culprits found by width, or, when Tuck couldn't tell which, the
+  /// whole set that was shown (the last four).
+  struct BlockList: Equatable {
+    /// Culprit bundle ID → version.
+    var apps: [String: String] = [:]
+    /// Sets blocked whole: bundle ID → version, for each app in the set.
+    var sets: [[String: String]] = []
+    /// The names to show in Settings.
+    var names: [String] = []
+
+    init() {}
+
+    init(_ stored: [String: Any]?) {
+      apps = stored?["apps"] as? [String: String] ?? [:]
+      sets = stored?["sets"] as? [[String: String]] ?? []
+      names = stored?["names"] as? [String] ?? []
+    }
+
+    var stored: [String: Any] { ["apps": apps, "sets": sets, "names": names] }
+
+    /// Adds `ids` (Tuck itself never counts) at their current versions.
+    mutating func block(_ ids: Set<String>, whole: Bool, names more: [String], version: (String) -> String) {
+      let ids = ids.subtracting(ownBundleIDs)
+      if whole {
+        sets.append(Dictionary(uniqueKeysWithValues: ids.map { ($0, version($0)) }))
+        sets = Array(sets.suffix(4))
+      } else {
+        for id in ids { apps[id] = version(id) }
+      }
+      names = Set(names).union(more).sorted()
+    }
+
+    /// Showing `set` would hide an app the restriction can't keep: a
+    /// culprit among them, or exactly a set blocked whole, each at the
+    /// version it was blocked at.
+    func blocks(_ set: Set<String>, version: (String) -> String) -> Bool {
+      let ids = set.subtracting(ownBundleIDs)
+      if apps.contains(where: { id, v in ids.contains(id) && version(id) == v }) { return true }
+      return sets.contains { versions in
+        Set(versions.keys) == ids && ids.allSatisfy { versions[$0] == version($0) }
+      }
+    }
+  }
+}
+
+extension RestrictionStatus {
+  /// The status from what Tuck knows; `blocked` is nil unless the shown
+  /// apps are blocked, else the names to give.
+  static func from(hideWithMacOS: Bool, available: Bool, trusted: Bool, captureInUse: Bool,
+                   blocked: [String]?, hideUnkeepable: Bool, concealed: Bool, scanned: Bool) -> RestrictionStatus {
+    guard hideWithMacOS else { return .off }
+    guard available else { return .unavailable }
+    guard trusted else { return .needsAccess }
+    if captureInUse { return .paused }
+    if let names = blocked { return hideUnkeepable ? .hidingAnyway(names) : .blocked(names) }
+    if concealed { return .hiding }
+    return scanned ? .ready : .learning
+  }
 }

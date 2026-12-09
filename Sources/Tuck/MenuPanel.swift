@@ -152,9 +152,7 @@ final class MenuPanel {
     let size = card.fittingSize
     let m = Self.margin
     let outer = NSSize(width: size.width + 2 * m, height: size.height + m + Self.gap)
-    let inset = min(anchorInset(), anchor.frame.width)
-    var x = anchor.frame.minX + inset + (anchor.frame.width - inset) / 2 - outer.width / 2
-    x = min(max(x, screen.frame.minX + 6 - m), screen.frame.maxX - 6 - outer.width + m)
+    let x = Self.originX(under: anchor.frame, inset: anchorInset(), width: outer.width, screen: screen.frame)
     w.setFrame(NSRect(x: x, y: anchor.frame.minY - outer.height, width: outer.width, height: outer.height), display: false)
     slider.frame = NSRect(x: m, y: m, width: size.width, height: size.height)
     slider.subviews.forEach { $0.removeFromSuperview() }
@@ -207,10 +205,31 @@ final class MenuPanel {
   }
 
   private var statusText: String {
-    if model.showingAll { return L("All shown") }
-    if model.expanded { return L("Showing") }
-    let n = model.tucked.count
-    return settings.s.trackTucked && n > 0 ? L("%d tucked", n) : L("Tucked")
+    Self.statusText(showingAll: model.showingAll, expanded: model.expanded,
+                    tracking: settings.s.trackTucked, tucked: model.tucked.count)
+  }
+
+  /// The header's state: how many are tucked, when Tuck keeps a list.
+  static func statusText(showingAll: Bool, expanded: Bool, tracking: Bool, tucked n: Int) -> String {
+    if showingAll { return L("All shown") }
+    if expanded { return L("Showing") }
+    return tracking && n > 0 ? L("%d tucked", n) : L("Tucked")
+  }
+
+  /// The tucked icons listed by name; the rest are counted, with a way to
+  /// Settings, so the panel stays short.
+  static let listLimit = 10
+  static func listing(_ count: Int) -> (listed: Int, more: Int) {
+    (min(count, listLimit), max(0, count - listLimit))
+  }
+
+  /// The window's left edge (`width` wide, shadow margins included):
+  /// centered under the arrow's drawn part (`inset` is blank space on its
+  /// left), kept 6 points inside the screen, shadow margins aside.
+  static func originX(under anchor: CGRect, inset: CGFloat, width: CGFloat, screen: CGRect) -> CGFloat {
+    let inset = min(max(inset, 0), anchor.width)
+    let x = anchor.minX + inset + (anchor.width - inset) / 2 - width / 2
+    return min(max(x, screen.minX + 6 - margin), screen.maxX - 6 - width + margin)
   }
 
   private func header() -> NSView {
@@ -271,7 +290,7 @@ final class MenuPanel {
       note.maximumNumberOfLines = 2
       rows.append(note)
     } else {
-      for item in model.tucked.prefix(10) {
+      for item in model.tucked.prefix(Self.listing(model.tucked.count).listed) {
         let name = label(item.displayName, size: 12)
         name.lineBreakMode = .byTruncatingTail
         let isNew = model.newIconKeys.contains(item.key)
@@ -287,8 +306,7 @@ final class MenuPanel {
         rows.append(row)
       }
     }
-    if model.tucked.count > 10 {
-      let more = model.tucked.count - 10
+    if case let more = Self.listing(model.tucked.count).more, more > 0 {
       rows.append(HoverButton(style: .plain, height: 22, inset: 6,
                               views: [label(L("and %d more…", more), size: 11, color: .secondaryLabelColor)],
                               help: L("See them all in Settings")) { [weak self] in

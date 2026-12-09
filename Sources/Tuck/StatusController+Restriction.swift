@@ -55,17 +55,16 @@ extension StatusController {
   /// Whether `mode` hides anything: tucked away, or open with the
   /// always-hidden section in place.
   func hides(_ mode: Mode) -> Bool {
-    mode == .collapsed || (mode == .open && hasHiddenSection && hiddenSectionLeftOfDivider)
+    Concealment.hides(mode, hiddenSectionInPlace: hasHiddenSection && hiddenSectionLeftOfDivider)
   }
 
   /// The apps to keep on the bar in `mode`, or nil to hide with the divider
   /// (or not at all).
   func concealSet(for mode: Mode) -> Set<String>? {
-    // A scan this session first: the checks compare with it.
-    guard mayConceal, hides(mode), shownArrowInset != nil else { return nil }
-    guard let set = mode == .collapsed ? shownApps : openShownApps,
-          !isBlocked(set) || (mode == .collapsed && settings.hideUnkeepable) else { return nil }
-    return set.union(Concealment.ownBundleIDs)
+    Concealment.keepSet(mayConceal: mayConceal, hides: hides(mode), scanned: shownArrowInset != nil,
+                        shown: mode == .collapsed ? shownApps : openShownApps,
+                        collapsed: mode == .collapsed, hideUnkeepable: settings.hideUnkeepable,
+                        isBlocked: isBlocked)
   }
 
   /// Holds or lets go of the restriction for the mode being set (`old` and
@@ -143,8 +142,8 @@ extension StatusController {
       let (items, elsewhere) = Concealment.split(found.map(\.item), barY: place.barY)
       let kept = Set(elsewhere.compactMap(\.bundleID)).subtracting([Concealment.menuBarAgent])
       let before = (self.shownApps, self.openShownApps)
-      self.shownApps = Self.learn(items, shownFrom: place.maxX, into: self.shownApps).union(kept)
-      if let h = hiddenMaxX { self.openShownApps = Self.learn(items, shownFrom: h, into: self.openShownApps).union(kept) }
+      self.shownApps = Concealment.learn(items, shownFrom: place.maxX, into: self.shownApps).union(kept)
+      if let h = hiddenMaxX { self.openShownApps = Concealment.learn(items, shownFrom: h, into: self.openShownApps).union(kept) }
       self.saveShownApps()
       self.shownArrowInset = place.inset
       self.arrowScanMaxX = place.maxX
@@ -154,14 +153,6 @@ extension StatusController {
       // Hiding with the divider until now: over to the restriction.
       if self.hides(self.mode), self.concealSet(for: self.mode) != nil { self.setMode(self.mode) }
     }
-  }
-
-  /// `known` updated by a scan: apps with an icon right of `x` join, apps
-  /// with icons only left of it leave, apps not seen stay as they were.
-  private static func learn(_ items: [BarItem], shownFrom x: CGFloat, into known: Set<String>?) -> Set<String> {
-    let shown = Concealment.shownApps(items, shownFrom: x).subtracting(Concealment.ownBundleIDs)
-    let seen = Set(items.compactMap(\.bundleID))
-    return (known ?? []).subtracting(seen).union(shown)
   }
 
   /// Under the restriction, once macOS has applied it: the arrow should be
@@ -181,12 +172,14 @@ extension StatusController {
         let gap = Concealment.iconGap(self.shownScan, shownFrom: x)
         let allowance = Concealment.lostSystemWidth(before: self.shownScan, after: items, shownFrom: x, gap: gap)
         let moved = expected - now.inset
-        if moved > allowance + 8 {
+        let outcome = Concealment.outcome(moved: moved, allowance: allowance, collapsed: checkedIn == .collapsed,
+                                          hideUnkeepable: self.settings.hideUnkeepable)
+        if outcome != .kept {
           let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
           let suspects = Concealment.suspects(self.shownScan, shownFrom: x, lost: moved - allowance, running: running)
           self.blockedNames = suspects.map { id in self.shownScan.first { $0.bundleID == id }?.app ?? id }
           self.block(suspects.isEmpty ? set : Set(suspects), whole: suspects.isEmpty)
-          guard checkedIn == .collapsed, self.settings.hideUnkeepable else {
+          guard outcome == .hideAnyway else {
             log.info("restriction hid shown icons (arrow moved \(Int(moved), privacy: .public)): using the divider")
             self.setMode(self.mode)
             return
@@ -199,7 +192,7 @@ extension StatusController {
       // Hidden icons report where they were when hidden: still the right
       // side, so an icon dragged across before tucking away is followed.
       let boundary = checkedIn == .collapsed ? place.maxX : (self.hiddenDivider?.button?.window?.frame.maxX ?? place.maxX)
-      let learned = Self.learn(items, shownFrom: boundary, into: checkedIn == .collapsed ? self.shownApps : self.openShownApps)
+      let learned = Concealment.learn(items, shownFrom: boundary, into: checkedIn == .collapsed ? self.shownApps : self.openShownApps)
       if checkedIn == .collapsed { self.shownApps = learned } else { self.openShownApps = learned }
       self.saveShownApps()
       if let next = self.concealSet(for: checkedIn), next != set {
@@ -211,43 +204,21 @@ extension StatusController {
 
   // MARK: - remembered state
 
+  private var blockList: Concealment.BlockList {
+    get { Concealment.BlockList(UserDefaults.standard.dictionary(forKey: Self.blockedKey)) }
+    set { UserDefaults.standard.set(newValue.stored, forKey: Self.blockedKey) }
+  }
+
   /// Remembers that the restriction can't keep `apps` (the culprits, or
   /// with `whole` the full set shown), with each one's version: an update
   /// changes it, and Tuck tries again. Added to what's already remembered.
   private func block(_ apps: Set<String>, whole: Bool) {
-    var stored = UserDefaults.standard.dictionary(forKey: Self.blockedKey) ?? [:]
-    let ids = apps.subtracting(Concealment.ownBundleIDs)
-    if whole {
-      var sets = stored["sets"] as? [[String: String]] ?? []
-      sets.append(Dictionary(uniqueKeysWithValues: ids.map { ($0, Self.version(of: $0)) }))
-      stored["sets"] = Array(sets.suffix(4))
-    } else {
-      var culprits = stored["apps"] as? [String: String] ?? [:]
-      for id in ids { culprits[id] = Self.version(of: id) }
-      stored["apps"] = culprits
-    }
-    var names = Set(stored["names"] as? [String] ?? [])
-    names.formUnion(blockedNames)
-    stored["names"] = names.sorted()
-    UserDefaults.standard.set(stored, forKey: Self.blockedKey)
+    blockList.block(apps, whole: whole, names: blockedNames, version: Self.version)
   }
 
-  /// Showing `set` would hide an app the restriction can't keep: a culprit
-  /// among them, or exactly a set blocked whole, at the same versions.
+  /// Showing `set` would hide an app the restriction can't keep.
   private func isBlocked(_ set: Set<String>) -> Bool {
-    guard let stored = UserDefaults.standard.dictionary(forKey: Self.blockedKey) else { return false }
-    let apps = set.subtracting(Concealment.ownBundleIDs)
-    let culprits = stored["apps"] as? [String: String] ?? [:]
-    if culprits.contains(where: { id, version in apps.contains(id) && Self.version(of: id) == version }) { return true }
-    let sets = stored["sets"] as? [[String: String]] ?? []
-    return sets.contains { versions in
-      Set(versions.keys) == apps && apps.allSatisfy { versions[$0] == Self.version(of: $0) }
-    }
-  }
-
-  /// The names saved with the blocks, after a relaunch.
-  private var storedBlockedNames: [String] {
-    UserDefaults.standard.dictionary(forKey: Self.blockedKey)?["names"] as? [String] ?? []
+    UserDefaults.standard.dictionary(forKey: Self.blockedKey) != nil && blockList.blocks(set, version: Self.version)
   }
 
   /// Settings' Try Again: forget the blocks and hide that way again.
@@ -277,16 +248,13 @@ extension StatusController {
   // MARK: - status
 
   var restrictionStatus: RestrictionStatus {
-    guard settings.hideWithMacOS else { return .off }
-    guard MenuBarRestriction.isAvailable else { return .unavailable }
-    guard TuckedScanner.isTrusted else { return .needsAccess }
-    if captureWatch.inUse { return .paused }
-    if let set = shownApps, isBlocked(set) {
-      let names = (blockedNames.isEmpty ? storedBlockedNames : blockedNames).map(Concealment.appName(fromProcess:))
-      return settings.hideUnkeepable ? .hidingAnyway(names) : .blocked(names)
+    var blocked: [String]?
+    if settings.hideWithMacOS, let set = shownApps, isBlocked(set) {
+      blocked = (blockedNames.isEmpty ? blockList.names : blockedNames).map(Concealment.appName(fromProcess:))
     }
-    if concealed { return .hiding }
-    return shownApps == nil ? .learning : .ready
+    return .from(hideWithMacOS: settings.hideWithMacOS, available: MenuBarRestriction.isAvailable,
+                 trusted: TuckedScanner.isTrusted, captureInUse: captureWatch.inUse, blocked: blocked,
+                 hideUnkeepable: settings.hideUnkeepable, concealed: concealed, scanned: shownApps != nil)
   }
 
   /// One line for Copy Diagnostics.
