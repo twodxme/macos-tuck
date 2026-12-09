@@ -69,6 +69,8 @@ final class StatusController: NSObject {
   /// right of it came or went) and the front app's windows (its menu may
   /// change with them).
   var arrowMoveObservers: [NSObjectProtocol] = []
+  /// The arrow window `arrowMoveObservers` watch.
+  weak var arrowObservedWindow: NSWindow?
   /// When the fill last changed the layout itself (its own arrow moves).
   var fillAppliedAt: Date?
   /// macOS 27's visibility restriction (StatusController+Restriction):
@@ -77,6 +79,8 @@ final class StatusController: NSObject {
   let restriction = MenuBarRestriction()
   let captureWatch = CaptureWatch()
   var concealed = false
+  /// macOS refused the restriction (see `restrictionFailed`).
+  var restrictionRefused = false
   var shownApps: Set<String>?
   var openShownApps: Set<String>?
   var splitApps: Set<String> = []
@@ -280,10 +284,16 @@ final class StatusController: NSObject {
 
   // MARK: - state
 
-  func toggle() { TuckLogic.toggled(mode) == .collapsed ? collapse() : expand() }
+  /// A click, the shortcut or the menu: someone asked, so a restriction
+  /// macOS refused earlier gets another try.
+  func toggle() {
+    restrictionRefused = false
+    TuckLogic.toggled(mode) == .collapsed ? collapse() : expand()
+  }
 
   /// ⌥-click: show the always-hidden icons too, or back to plain open.
   func toggleAll() {
+    restrictionRefused = false
     let next = TuckLogic.toggledAll(mode, hasHiddenSection: hiddenDivider != nil)
     next == .collapsed ? collapse() : setMode(next)
   }
@@ -297,7 +307,9 @@ final class StatusController: NSObject {
   /// Tucks away for a reason other than a click or the shortcut (timer,
   /// app switch, hover), unless this display is one to stay open on.
   func autoCollapse() {
-    guard mayCollapseOnItsOwn, !peeking else { return }
+    // Not partway through a layout: it opens Tuck to move icons and tucks
+    // away again itself when done.
+    guard mayCollapseOnItsOwn, !peeking, layoutRun == nil else { return }
     collapse()
   }
 

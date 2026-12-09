@@ -4,9 +4,22 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- **Updates must carry Tuck's update signature.** If the signature file is missing or can't be fetched, Tuck no longer falls back to checking the certificate alone; it stops and says so.
+- **If macOS turns down hiding tucked icons, Tuck stops asking again and again.** It uses its divider, says so in Settings → Displays with a Try Again button, and asks again the next time you open or tuck away.
+- **Untucking two icons quickly, or untucking during a layout, no longer mixes up the moves.** Icons move one at a time.
+- **Tuck no longer tucks itself away in the middle of applying a layout.**
+- **After Reset Layout, Tuck again notices icons coming and going right of the arrow** when filling the menu bar.
+- **An update can't start twice**, and if Tuck can't restart itself after updating, it stays open and asks you to reopen it instead of quitting.
+- **Checking an update no longer freezes the menu bar** while it hashes and verifies the download.
+- **The arrow's tooltip says right-click opens Tuck's menu** (it said Settings).
+- **"Take tucked icons off the menu bar" has its own section in Settings → Displays**, since it works on every display, not only ones without a notch.
+- **French and Spanish say "1 rangée" and "1 recogido"**, not "1 rangées" and "1 recogidos".
+
 ## 1.4.10
 
-- **Settings has a Displays section.** Staying open, taking tucked icons off the menu bar and filling the menu bar (all only for displays without a notch) moved there from Hiding, which is now shorter. When they need Accessibility, one notice at the top asks once, instead of a row under each switch.
+- **Settings has a Displays section.** Staying open and filling the menu bar (for displays without a notch), and taking tucked icons off the menu bar (every display), moved there from Hiding, which is now shorter. When they need Accessibility, one notice at the top asks once, instead of a row under each switch.
 - **What each of those switches does is written under it**, not only in a tooltip.
 - **If the divider ends up right of the arrow, Settings → Hiding says so at the top**, with Reset Layout beside it, instead of at the bottom of the page.
 - **The same names in the menu and in Settings:** Tuck away automatically, Tuck away on app switch, Always-hidden section. "Start open" is now "Show tucked icons at launch", and "Fade it while open" is "Fade the emoji while open".

@@ -15,6 +15,12 @@ struct Release: Equatable, Sendable {
   var notes: String
 }
 
+/// Whether this copy needs a download's Ed25519 signature: always, once
+/// it has the update key built in. A missing or unreachable signature
+/// file then stops the install; it never downgrades to the certificate
+/// check alone, which would leave one key between Tuck and a forged update.
+func requiresUpdateSignature(publicKey: String) -> Bool { !publicKey.isEmpty }
+
 /// Checks a release zip's Ed25519 signature (base64, as Tuck.zip.sig holds
 /// it) against a public key (base64, raw 32 bytes).
 func verifyUpdateSignature(_ data: Data, signature: String, publicKey: String) -> Bool {
@@ -75,6 +81,14 @@ func release(version: String, signed: Bool) -> Release {
                  notes: "")
 }
 
+/// Whether a Homebrew cask install receipt (INSTALL_RECEIPT.json) comes
+/// from Tuck's tap, not Homebrew's unrelated `tuck` cask.
+func caskReceiptIsTuck(_ data: Data) -> Bool {
+  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+  let tap = (json?["source"] as? [String: Any])?["tap"] as? String
+  return tap?.lowercased() == "twodxme/tap"
+}
+
 /// The hex digest in a `shasum -a 256` line ("<hex>  Tuck.zip").
 func checksum(fromShasumLine text: String) -> String? {
   let hex = text.split(whereSeparator: \.isWhitespace).first.map(String.init)?.lowercased()
@@ -89,11 +103,10 @@ func checksum(fromShasumLine text: String) -> String? {
 /// An update installed in place skips macOS's first-launch check, so it
 /// must prove it comes from Tuck's releases: the zip carries an Ed25519
 /// signature made with Tuck's update key, checked against the public key
-/// built into this copy (as Sparkle does). If this copy is also signed with
-/// a certificate, the download must be signed with the same one. A release
-/// without a signature installs only on the certificate check; a copy that
-/// can do neither opens the download in the browser, where macOS's usual
-/// first-launch check applies.
+/// built into this copy (as Sparkle does), and required. If this copy is
+/// also signed with a certificate, the download must be signed with the
+/// same one. A copy that can do neither opens the download in the browser,
+/// where macOS's usual first-launch check applies.
 @MainActor
 final class Updater: ObservableObject {
   enum State: Equatable {
@@ -111,6 +124,9 @@ final class Updater: ObservableObject {
   /// A newer version than this one, from the last check that found one.
   /// Kept through notes and failed installs, so the menu keeps offering it.
   @Published private(set) var available: Release?
+  /// An install under way: one at a time, whatever a check in flight does
+  /// to `state` meanwhile.
+  private var installing = false
   var onChange: () -> Void = {}
 
   /// The public half of Tuck's update key (scripts/update-key.swift).
@@ -158,9 +174,15 @@ final class Updater: ObservableObject {
       && (!updatePublicKey.isEmpty || selfRequirement != nil)
   }
 
-  /// Installed by Homebrew's cask (it keeps a record in its Caskroom).
+  /// Installed by Tuck's Homebrew cask. Homebrew's own `tuck` cask (another
+  /// app) uses the same Caskroom folder, so the install receipt must name
+  /// Tuck's tap; a Homebrew too old to write receipts goes by the folder.
   static var installedWithHomebrew: Bool {
-    ["/opt/homebrew/Caskroom/tuck", "/usr/local/Caskroom/tuck"].contains { FileManager.default.fileExists(atPath: $0) }
+    ["/opt/homebrew/Caskroom/tuck", "/usr/local/Caskroom/tuck"].contains { room in
+      guard FileManager.default.fileExists(atPath: room) else { return false }
+      guard let receipt = FileManager.default.contents(atPath: room + "/.metadata/INSTALL_RECEIPT.json") else { return true }
+      return caskReceiptIsTuck(receipt)
+    }
   }
 
   /// The full name: Homebrew's own `tuck` cask is another app.
@@ -225,15 +247,12 @@ final class Updater: ObservableObject {
       guard http?.statusCode == 200, let landed = http?.url, let version = versionFromReleasePage(landed) else {
         throw UpdateError(L("GitHub didn't describe a release Tuck can use."))
       }
-      // Is there an update signature beside the zip? (Releases before the
-      // update key have none.)
-      let base = release(version: version, signed: true)
-      var sigRequest = URLRequest(url: base.signatureURL!)
-      sigRequest.httpMethod = "HEAD"
-      let sigCode = ((try? await session.data(for: sigRequest))?.1 as? HTTPURLResponse)?.statusCode
-      let release = sigCode == 200 ? base : Tuck.release(version: version, signed: false)
+      // Its signature is fetched, and required, when installing.
+      let release = Tuck.release(version: version, signed: !Self.updatePublicKey.isEmpty)
       UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastCheckKey)
       log.info("latest release \(release.version, privacy: .public), running \(Self.currentVersion, privacy: .public)")
+      // An install started while this asked: leave its state alone.
+      if installing { return nil }
       if isNewer(release.version, than: Self.currentVersion) {
         available = release
         set(.available(release))
@@ -243,7 +262,7 @@ final class Updater: ObservableObject {
       set(.upToDate(checked: Date()))
       return nil
     } catch {
-      set(.failed(L("Couldn't check: %@", error.localizedDescription)))
+      if !installing { set(.failed(L("Couldn't check: %@", error.localizedDescription))) }
       return nil
     }
   }
@@ -253,7 +272,7 @@ final class Updater: ObservableObject {
   /// Installs `release` in place and relaunches, or, when this copy can't
   /// verify a download (see the type's doc), opens it in the browser.
   func install(_ release: Release) {
-    if case .installing = state { return } // one at a time
+    guard !installing else { return } // one at a time
     // Decided before downloading anything: a release this copy has no way
     // to verify (no signature, no certificate to match) is never unpacked.
     guard Self.canInstallInPlace, release.signatureURL != nil || Self.selfRequirement != nil, !AppVariant.isDev else {
@@ -267,8 +286,10 @@ final class Updater: ObservableObject {
       }
       return
     }
+    installing = true
     set(.installing(release))
     Task {
+      defer { installing = false }
       let dir = FileManager.default.temporaryDirectory.appendingPathComponent("tuck-update-\(UUID().uuidString)")
       defer { try? FileManager.default.removeItem(at: dir) }
       do {
@@ -276,7 +297,9 @@ final class Updater: ObservableObject {
         try replaceRunningApp(with: app)
         // Now, not in the defer: relaunching quits Tuck before that runs.
         try? FileManager.default.removeItem(at: dir)
-        relaunch()
+        if !relaunch() {
+          set(.note(L("Tuck %@ is installed. Quit Tuck and open it again to start using it.", release.version)))
+        }
       } catch {
         log.error("update failed: \(error.localizedDescription, privacy: .public)")
         set(.failed(L("Couldn't install %@: %@", release.version, error.localizedDescription)))
@@ -296,15 +319,23 @@ final class Updater: ObservableObject {
     let (tmp, _) = try await session.download(from: release.zipURL)
     let zip = dir.appendingPathComponent("Tuck.zip")
     try FileManager.default.moveItem(at: tmp, to: zip)
-    let zipData = try Data(contentsOf: zip)
-    let digest = SHA256.hash(data: zipData).map { String(format: "%02x", $0) }.joined()
+    // Reading and hashing a few megabytes: off the main thread, so the
+    // menu bar doesn't stall.
+    let (zipData, digest) = try await Task.detached(priority: .userInitiated) {
+      let data = try Data(contentsOf: zip)
+      return (data, SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined())
+    }.value
     guard digest == expected else { throw UpdateError(L("The download doesn't match its checksum.")) }
 
-    // 2. Signed with Tuck's update key, when the release carries a signature.
+    // 2. Signed with Tuck's update key: required once this copy has one.
     var signed = false
+    if requiresUpdateSignature(publicKey: Self.updatePublicKey), release.signatureURL == nil {
+      throw UpdateError(L("The download isn't signed with Tuck's update key."))
+    }
     if let sigURL = release.signatureURL {
-      let (sigData, _) = try await session.data(from: sigURL)
-      guard verifyUpdateSignature(zipData, signature: String(decoding: sigData, as: UTF8.self),
+      let (sigData, sigResponse) = try await session.data(from: sigURL)
+      guard (sigResponse as? HTTPURLResponse)?.statusCode == 200,
+            verifyUpdateSignature(zipData, signature: String(decoding: sigData, as: UTF8.self),
                                   publicKey: Self.updatePublicKey) else {
         throw UpdateError(L("The download isn't signed with Tuck's update key."))
       }
@@ -326,12 +357,16 @@ final class Updater: ObservableObject {
 
     // 5. Its code signature intact, and, if this copy is signed with a
     //    certificate, signed with the same one.
-    var code: SecStaticCode?
-    guard SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code else {
-      throw UpdateError(L("The download's signature is unreadable."))
-    }
-    let flags = SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures | kSecCSCheckNestedCode)
-    guard SecStaticCodeCheckValidity(code, flags, Self.selfRequirement) == errSecSuccess else {
+    //    A strict check of every file: off the main thread too.
+    nonisolated(unsafe) let requirement = Self.selfRequirement
+    let validity = await Task.detached(priority: .userInitiated) { () -> OSStatus? in
+      var code: SecStaticCode?
+      guard SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code else { return nil }
+      let flags = SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures | kSecCSCheckNestedCode)
+      return SecStaticCodeCheckValidity(code, flags, requirement)
+    }.value
+    guard let validity else { throw UpdateError(L("The download's signature is unreadable.")) }
+    guard validity == errSecSuccess else {
       throw UpdateError(Self.selfRequirement == nil ? L("The download's code signature is broken.")
                                                     : L("The download isn't signed by Tuck's certificate."))
     }
@@ -349,15 +384,21 @@ final class Updater: ObservableObject {
     log.info("installed update at \(target.path, privacy: .public)")
   }
 
-  /// Opens the new copy once this one has quit (one Tuck at a time).
-  private func relaunch() {
+  /// Opens the new copy once this one has quit (one Tuck at a time). False,
+  /// with Tuck still running, if the helper couldn't start: quitting then
+  /// would leave nothing to open it again.
+  private func relaunch() -> Bool {
     let pid = ProcessInfo.processInfo.processIdentifier
     let p = Process()
     p.executableURL = URL(fileURLWithPath: "/bin/sh")
     p.arguments = ["-c", "while kill -0 \(pid) 2>/dev/null; do sleep 0.2; done; /usr/bin/open \"$0\"",
                    Bundle.main.bundlePath]
-    try? p.run()
+    do { try p.run() } catch {
+      log.error("relaunch failed: \(error.localizedDescription, privacy: .public)")
+      return false
+    }
     NSApp.terminate(nil)
+    return true
   }
 
   private func run(_ tool: String, _ args: [String]) async throws {

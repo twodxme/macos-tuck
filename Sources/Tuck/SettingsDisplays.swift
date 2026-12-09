@@ -19,6 +19,7 @@ struct DisplaysPane: View {
     case .unavailable: (.secondary, L("Needs macOS 27: Tuck uses its divider"))
     case .paused: (.secondary, L("Paused while a camera or microphone is on, so its indicator stays"))
     case .learning: (.secondary, L("Learning which icons are shown…"))
+    case .refused: (.orange, L("macOS turned this down just now, so Tuck uses its divider."))
     case .ready, .hiding: (.green, L("macOS takes tucked icons off the menu bar"))
     case .blocked(let names): (.orange, names.isEmpty
       ? L("An app right of the arrow can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this.")
@@ -34,7 +35,7 @@ struct DisplaysPane: View {
         Circle().fill(color).frame(width: 8, height: 8)
         Text(text).font(.caption).fixedSize(horizontal: false, vertical: true)
         Spacer()
-        if case .blocked = model.restriction {
+        if model.restriction.offersRetry {
           Button(L("Try Again")) { model.retryRestriction() }
             .controlSize(.small)
         }
@@ -70,8 +71,8 @@ struct DisplaysPane: View {
         }
       }
 
+      // Every display: macOS's restriction doesn't depend on a notch.
       Section {
-        Toggle(L("Stay open on displays without a notch"), isOn: $model.s.keepOpenWithoutNotch)
         Toggle(isOn: $model.s.hideWithMacOS) {
           Subtitled(L("Take tucked icons off the menu bar"),
                     L("On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown."))
@@ -87,6 +88,12 @@ struct DisplaysPane: View {
           default: EmptyView()
           }
         }
+      } header: {
+        SectionTitle(L("All displays"))
+      }
+
+      Section {
+        Toggle(L("Stay open on displays without a notch"), isOn: $model.s.keepOpenWithoutNotch)
         fillRows
       } header: {
         SectionTitle(L("Displays without a notch"))

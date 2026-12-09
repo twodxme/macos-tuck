@@ -15,6 +15,7 @@
 "Accessibility allowed" = "Bedienungshilfen erlaubt";
 "Accessibility lets Tuck see which icons are tucked and move them for you. Nothing leaves your Mac." = "Mit Bedienungshilfen sieht Tuck, welche Symbole verstaut sind, und kann sie für Sie verschieben. Nichts verlässt Ihren Mac.";
 "After" = "Nach";
+"All displays" = "Alle Displays";
 "All shown" = "Alle sichtbar";
 "Allow Accessibility to list icons" = "Bedienungshilfen erlauben, um Symbole aufzulisten";
 "Already switched on, but still not working?" = "Bereits aktiviert, funktioniert aber nicht?";
@@ -148,7 +149,7 @@
 "Repairing…" = "Wird repariert …";
 "Report an Issue" = "Problem melden";
 "Reset Layout" = "Anordnung zurücksetzen";
-"Right-click for settings" = "Rechtsklick für Einstellungen";
+"Right-click for Tuck's menu" = "Rechtsklick für das Tuck-Menü";
 "Same as the main shortcut, so it's off." = "Wie der Hauptkurzbefehl, daher deaktiviert.";
 "Same as ⌥-clicking the arrow" = "Wie ⌥-Klick auf den Pfeil";
 "Save Current" = "Aktuelle sichern";
@@ -201,6 +202,7 @@
 "Try Again" = "Erneut versuchen";
 "Tuck" = "Tuck";
 "Tuck %@ is available" = "Tuck %@ ist verfügbar";
+"Tuck %@ is installed. Quit Tuck and open it again to start using it." = "Tuck %@ ist installiert. Beenden Sie Tuck und öffnen Sie es erneut, um es zu verwenden.";
 "Tuck Away" = "Verstauen";
 "Tuck Settings" = "Tuck-Einstellungen";
 "Tuck always-hidden divider" = "Tuck-Trennlinie für immer Ausgeblendetes";
@@ -246,6 +248,7 @@
 "macOS takes tucked icons off the menu bar" = "macOS nimmt verstaute Symbole aus der Menüleiste";
 "macOS takes tucked icons off the menu bar, and %@ too while tucked away" = "macOS nimmt verstaute Symbole aus der Menüleiste, beim Verstauen auch %@";
 "macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away" = "macOS nimmt verstaute Symbole aus der Menüleiste, beim Verstauen auch eine App, die es nicht behalten kann";
+"macOS turned this down just now, so Tuck uses its divider." = "macOS hat das gerade abgelehnt, daher nutzt Tuck seinen Trenner.";
 "macOS uses this shortcut itself" = "macOS nutzt diesen Kurzbefehl selbst";
 "macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another." = "macOS nutzt diesen Kurzbefehl selbst (Tastaturkurzbefehle in den Systemeinstellungen), daher erreicht er Tuck nicht. Wählen Sie einen anderen.";
 "macOS uses this shortcut itself, so it won't reach Tuck." = "macOS nutzt diesen Kurzbefehl selbst, daher erreicht er Tuck nicht.";

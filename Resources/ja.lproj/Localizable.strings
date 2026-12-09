@@ -15,6 +15,7 @@
 "Accessibility allowed" = "アクセシビリティを許可済み";
 "Accessibility lets Tuck see which icons are tucked and move them for you. Nothing leaves your Mac." = "アクセシビリティを許可すると、Tuck はしまっているアイコンを確認し、代わりに移動できます。情報が Mac の外に送られることはありません。";
 "After" = "待ち時間";
+"All displays" = "すべてのディスプレイ";
 "All shown" = "すべて表示中";
 "Allow Accessibility to list icons" = "アイコンを一覧するにはアクセシビリティを許可";
 "Already switched on, but still not working?" = "オンなのに動かない場合は？";
@@ -148,7 +149,7 @@
 "Repairing…" = "修復中…";
 "Report an Issue" = "問題を報告";
 "Reset Layout" = "配置をリセット";
-"Right-click for settings" = "右クリックで設定";
+"Right-click for Tuck's menu" = "右クリックで Tuck のメニュー";
 "Same as the main shortcut, so it's off." = "メインのショートカットと同じなのでオフです。";
 "Same as ⌥-clicking the arrow" = "矢印の ⌥-クリックと同じ";
 "Save Current" = "現在の状態を保存";
@@ -201,6 +202,7 @@
 "Try Again" = "再試行";
 "Tuck" = "Tuck";
 "Tuck %@ is available" = "Tuck %@ が利用できます";
+"Tuck %@ is installed. Quit Tuck and open it again to start using it." = "Tuck %@ をインストールしました。Tuck を終了してもう一度開くと使えます。";
 "Tuck Away" = "しまう";
 "Tuck Settings" = "Tuck の設定";
 "Tuck always-hidden divider" = "Tuck の常に隠す区切り線";
@@ -246,6 +248,7 @@
 "macOS takes tucked icons off the menu bar" = "macOS がしまったアイコンをメニューバーから外しています";
 "macOS takes tucked icons off the menu bar, and %@ too while tucked away" = "macOS がしまったアイコンをメニューバーから外し、しまっている間は %@ も外します";
 "macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away" = "macOS がしまったアイコンをメニューバーから外し、しまっている間は残せないアプリも外します";
+"macOS turned this down just now, so Tuck uses its divider." = "macOS がこれを拒否したため、Tuck は区切りを使います。";
 "macOS uses this shortcut itself" = "macOS がこのショートカットを使っています";
 "macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another." = "macOS がこのショートカットを使っているため（システム設定のキーボードショートカット）、Tuck には届きません。別のものを選んでください。";
 "macOS uses this shortcut itself, so it won't reach Tuck." = "macOS がこのショートカットを使っているため、Tuck には届きません。";

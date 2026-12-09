@@ -15,6 +15,7 @@
 "Accessibility allowed" = "已允许辅助功能";
 "Accessibility lets Tuck see which icons are tucked and move them for you. Nothing leaves your Mac." = "辅助功能让 Tuck 能看到哪些图标已收起，并替你移动它们。任何数据都不会离开你的 Mac。";
 "After" = "延迟";
+"All displays" = "所有显示器";
 "All shown" = "已全部显示";
 "Allow Accessibility to list icons" = "允许辅助功能以列出图标";
 "Already switched on, but still not working?" = "已开启但仍不起作用？";
@@ -148,7 +149,7 @@
 "Repairing…" = "正在修复…";
 "Report an Issue" = "报告问题";
 "Reset Layout" = "重置布局";
-"Right-click for settings" = "右键点按打开设置";
+"Right-click for Tuck's menu" = "右键点按打开 Tuck 菜单";
 "Same as the main shortcut, so it's off." = "与主快捷键相同，因此已关闭。";
 "Same as ⌥-clicking the arrow" = "与按住 ⌥ 点按箭头相同";
 "Save Current" = "存储当前";
@@ -201,6 +202,7 @@
 "Try Again" = "重试";
 "Tuck" = "Tuck";
 "Tuck %@ is available" = "Tuck %@ 现已推出";
+"Tuck %@ is installed. Quit Tuck and open it again to start using it." = "Tuck %@ 已安装。退出 Tuck 并重新打开即可使用。";
 "Tuck Away" = "收起";
 "Tuck Settings" = "Tuck 设置";
 "Tuck always-hidden divider" = "Tuck 始终隐藏分隔线";
@@ -246,6 +248,7 @@
 "macOS takes tucked icons off the menu bar" = "macOS 正将收起的图标移出菜单栏";
 "macOS takes tucked icons off the menu bar, and %@ too while tucked away" = "macOS 会将收起的图标移出菜单栏，收起时 %@ 也会移出";
 "macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away" = "macOS 会将收起的图标移出菜单栏，收起时也会移出它无法保留的一个 App";
+"macOS turned this down just now, so Tuck uses its divider." = "macOS 刚刚拒绝了此操作，因此 Tuck 改用分隔符。";
 "macOS uses this shortcut itself" = "macOS 自身使用此快捷键";
 "macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another." = "macOS 自身使用此快捷键（系统设置中的键盘快捷键），因此不会传给 Tuck。请另选一个。";
 "macOS uses this shortcut itself, so it won't reach Tuck." = "macOS 自身使用此快捷键，因此不会传给 Tuck。";

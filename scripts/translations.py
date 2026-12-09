@@ -13,6 +13,16 @@ Machine-assisted translations: corrections from native speakers welcome.
 
 LANGS = ["de", "fr", "es", "ja", "zh-Hans"]
 
+# Keys whose wording follows the count, per language: CLDR plural forms
+# ("one", "other"), written to Localizable.stringsdict. The plain entry in
+# T stays as the fallback. French uses "one" for 0 and 1 too.
+PLURALS = {
+"%d tucked": {
+  "fr": {"one": "%d rangée", "other": "%d rangées"},
+  "es": {"one": "%d recogido", "other": "%d recogidos"},
+},
+}
+
 T = {
 "Displays": ("Bildschirme", "Écrans", "Pantallas", "ディスプレイ", "显示器"),
 "Fade the emoji while open": ("Emoji beim Öffnen abblenden", "Estomper l’émoji quand c’est ouvert", "Atenuar el emoji mientras está abierto", "開いている間は絵文字を薄く表示", "打开时淡化表情符号"),
@@ -67,6 +77,7 @@ T = {
   "Para instalar actualizaciones desde aquí, mueve Tuck a tu carpeta Aplicaciones. Mientras tanto, «Descargar» abre la versión en tu navegador.",
   "ここからアップデートをインストールするには、Tuck をアプリケーションフォルダに移動してください。それまでは「ダウンロード」でリリースをブラウザに開きます。",
   "要从这里安装更新，请将 Tuck 移到“应用程序”文件夹。在此之前，“下载”会在浏览器中打开该版本。"),
+"All displays": ("Alle Displays", "Tous les écrans", "Todas las pantallas", "すべてのディスプレイ", "所有显示器"),
 "Displays without a notch": ("Displays ohne Notch", "Écrans sans encoche", "Pantallas sin notch", "ノッチのないディスプレイ", "无刘海的显示器"),
 "An emoji doesn't turn around like the arrow, so fading it shows whether Tuck is open.": (
   "Ein Emoji dreht sich nicht wie der Pfeil um. Abgeblendet zeigt es, ob Tuck offen ist.",
@@ -356,7 +367,9 @@ T = {
 "Repairing…": ("Wird repariert …", "Réparation…", "Reparando…", "修復中…", "正在修复…"),
 "Report an Issue": ("Problem melden", "Signaler un problème", "Informar de un problema", "問題を報告", "报告问题"),
 "Reset Layout": ("Anordnung zurücksetzen", "Réinitialiser la disposition", "Restablecer disposición", "配置をリセット", "重置布局"),
-"Right-click for settings": ("Rechtsklick für Einstellungen", "Clic droit pour les réglages", "Clic derecho para ajustes", "右クリックで設定", "右键点按打开设置"),
+"Right-click for Tuck's menu": ("Rechtsklick für das Tuck-Menü", "Clic droit pour le menu de Tuck", "Clic derecho para el menú de Tuck", "右クリックで Tuck のメニュー", "右键点按打开 Tuck 菜单"),
+"Tuck %@ is installed. Quit Tuck and open it again to start using it.": ("Tuck %@ ist installiert. Beenden Sie Tuck und öffnen Sie es erneut, um es zu verwenden.", "Tuck %@ est installé. Quittez Tuck et rouvrez-le pour l’utiliser.", "Tuck %@ está instalado. Sal de Tuck y vuelve a abrirlo para usarlo.", "Tuck %@ をインストールしました。Tuck を終了してもう一度開くと使えます。", "Tuck %@ 已安装。退出 Tuck 并重新打开即可使用。"),
+"macOS turned this down just now, so Tuck uses its divider.": ("macOS hat das gerade abgelehnt, daher nutzt Tuck seinen Trenner.", "macOS vient de le refuser : Tuck utilise donc son séparateur.", "macOS lo acaba de rechazar, así que Tuck usa su separador.", "macOS がこれを拒否したため、Tuck は区切りを使います。", "macOS 刚刚拒绝了此操作，因此 Tuck 改用分隔符。"),
 "Same as the main shortcut, so it's off.": ("Wie der Hauptkurzbefehl, daher deaktiviert.", "Identique au raccourci principal, donc désactivé.", "Igual que el atajo principal, así que está desactivado.", "メインのショートカットと同じなのでオフです。", "与主快捷键相同，因此已关闭。"),
 "Same as ⌥-clicking the arrow": ("Wie ⌥-Klick auf den Pfeil", "Comme un ⌥-clic sur la flèche", "Igual que ⌥-clic en la flecha", "矢印の ⌥-クリックと同じ", "与按住 ⌥ 点按箭头相同"),
 "Scripting": ("Skripte", "Scripts", "Scripts", "スクリプト", "脚本"),

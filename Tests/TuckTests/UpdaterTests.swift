@@ -72,4 +72,17 @@ import Testing
     #expect(!requirementNamesCertificate(#"cdhash H"691ee6b07920ecbb2bcd1f11335c7fc4aa7217e7" or cdhash H"7b42fb946ff054fdd17a5bf06a86c956e8db694c""#))
     #expect(!requirementNamesCertificate(""))
   }
+
+  @MainActor @Test func aCopyWithTheUpdateKeyAlwaysNeedsTheSignature() {
+    // A missing .sig never falls back to the certificate check alone.
+    #expect(requiresUpdateSignature(publicKey: Updater.updatePublicKey))
+    #expect(!requiresUpdateSignature(publicKey: ""))
+  }
+
+  @Test func homebrewReceiptMustNameTucksTap() {
+    func receipt(_ tap: String) -> Data { Data(#"{"source": {"tap": "\#(tap)", "version": "1.4.10"}}"#.utf8) }
+    #expect(caskReceiptIsTuck(receipt("twodxme/tap")))
+    #expect(!caskReceiptIsTuck(receipt("homebrew/cask")))  // Homebrew's other `tuck`
+    #expect(!caskReceiptIsTuck(Data("not json".utf8)))
+  }
 }

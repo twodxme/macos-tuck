@@ -319,14 +319,23 @@ enum Concealment {
 }
 
 extension RestrictionStatus {
+  /// Settings offers Try Again.
+  var offersRetry: Bool {
+    switch self {
+    case .blocked, .refused: true
+    default: false
+    }
+  }
+
   /// The status from what Tuck knows; `blocked` is nil unless the shown
   /// apps are blocked, else the names to give.
-  static func from(hideWithMacOS: Bool, available: Bool, trusted: Bool, captureInUse: Bool,
+  static func from(hideWithMacOS: Bool, available: Bool, trusted: Bool, captureInUse: Bool, refused: Bool = false,
                    blocked: [String]?, hideUnkeepable: Bool, concealed: Bool, scanned: Bool) -> RestrictionStatus {
     guard hideWithMacOS else { return .off }
     guard available else { return .unavailable }
     guard trusted else { return .needsAccess }
     if captureInUse { return .paused }
+    if refused { return .refused }
     if let names = blocked { return hideUnkeepable ? .hidingAnyway(names) : .blocked(names) }
     if concealed { return .hiding }
     return scanned ? .ready : .learning

@@ -184,7 +184,14 @@ extension StatusController {
   /// after one): those already measure again, and measuring for them too
   /// could feed on itself.
   private func watchArrow(_ on: Bool) {
+    // Watching another window (Reset Layout made a new arrow), or off: let go.
+    if !on || arrowObservedWindow !== arrow.button?.window {
+      arrowMoveObservers.forEach(NotificationCenter.default.removeObserver)
+      arrowMoveObservers = []
+      arrowObservedWindow = nil
+    }
     if on, arrowMoveObservers.isEmpty, let window = arrow.button?.window {
+      arrowObservedWindow = window
       arrowMoveObservers = [NSWindow.didMoveNotification, NSWindow.didResizeNotification].map { name in
         NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
           MainActor.assumeIsolated {

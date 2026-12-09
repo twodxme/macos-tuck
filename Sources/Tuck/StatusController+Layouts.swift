@@ -22,7 +22,7 @@ extension StatusController {
     guard canScan else { return }
     if move == 0 {
       // One at a time: two interleaved would drag icons back and forth.
-      guard layoutRun == nil else { log.info("layout: already applying one"); return }
+      guard layoutRun == nil, !TuckedScanner.isDragging else { log.info("layout: already moving icons"); return }
       layoutRun = LayoutRun(wasCollapsed: !expanded)
     }
     guard move < Self.maxLayoutMoves else { log.info("layout: gave up after \(move) moves"); finishLayout(); return }

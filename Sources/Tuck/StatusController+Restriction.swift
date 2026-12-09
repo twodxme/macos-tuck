@@ -6,6 +6,9 @@ private let log = Logger(subsystem: AppVariant.bundleID, category: "status")
 /// What hiding with macOS's restriction is up to, for Settings.
 enum RestrictionStatus: Equatable {
   case off, unavailable, needsAccess, paused, learning, hiding
+  /// macOS turned the restriction down: the divider hides until Try Again
+  /// or the next time Tuck is opened or tucked away by hand.
+  case refused
   /// macOS couldn't keep these shown apps' icons (named when Tuck can tell
   /// which), so the divider hides instead.
   case blocked([String])
@@ -50,6 +53,7 @@ extension StatusController {
   /// Every condition for using the restriction but knowing whose icons to keep.
   var mayConceal: Bool {
     settings.hideWithMacOS && MenuBarRestriction.isAvailable && TuckedScanner.isTrusted && !captureWatch.inUse
+      && !restrictionRefused
   }
 
   /// Whether `mode` hides anything: tucked away, or open with the
@@ -223,6 +227,7 @@ extension StatusController {
 
   /// Settings' Try Again: forget the blocks and hide that way again.
   func retryRestriction() {
+    restrictionRefused = false
     UserDefaults.standard.removeObject(forKey: Self.blockedKey)
     blockedNames = []
     setMode(mode)
@@ -253,7 +258,8 @@ extension StatusController {
       blocked = (blockedNames.isEmpty ? blockList.names : blockedNames).map(Concealment.appName(fromProcess:))
     }
     return .from(hideWithMacOS: settings.hideWithMacOS, available: MenuBarRestriction.isAvailable,
-                 trusted: TuckedScanner.isTrusted, captureInUse: captureWatch.inUse, blocked: blocked,
+                 trusted: TuckedScanner.isTrusted, captureInUse: captureWatch.inUse,
+                 refused: restrictionRefused, blocked: blocked,
                  hideUnkeepable: settings.hideUnkeepable, concealed: concealed, scanned: shownApps != nil)
   }
 
@@ -264,6 +270,7 @@ extension StatusController {
     case .off: return "off"
     case .unavailable: return "unavailable"
     case .needsAccess: return "needs Accessibility"
+    case .refused: return "refused by macOS"
     case .paused: return "paused (camera or microphone on)"
     case .learning: parts = ["not scanned yet"]
     case .ready: parts = ["ready"]
@@ -288,8 +295,12 @@ extension StatusController {
     if hides(mode) { setMode(mode) } else { onStateChange() }
   }
 
-  /// macOS refused the restriction: back to the divider.
+  /// macOS refused the restriction: back to the divider, and no asking
+  /// again on every mode change (it would refuse again, in a loop, with
+  /// nothing hidden meanwhile). Asked again on Try Again, or when someone
+  /// opens or tucks away by hand.
   func restrictionFailed() {
+    restrictionRefused = true
     if concealed { setMode(mode) } else { onStateChange() }
   }
 

@@ -133,8 +133,11 @@ extension StatusController {
   /// Moves a tucked icon right of the arrow with the same ⌘-drag a person
   /// would use, then rescans.
   func untuck(_ item: BarItem) {
+    // One move at a time: a layout or another untuck is still dragging.
+    guard layoutRun == nil, !TuckedScanner.isDragging else { log.info("untuck: busy moving icons"); return }
     withFreshScan { [weak self] list in
-      guard let self, let i = matchItem(item, in: list.map(\.item)),
+      guard let self, self.layoutRun == nil, !TuckedScanner.isDragging,
+            let i = matchItem(item, in: list.map(\.item)),
             let arrowFrame = self.arrow.button?.window?.frame,
             let top = NSScreen.screens.first?.frame.maxY else { return }
       let found = list[i]

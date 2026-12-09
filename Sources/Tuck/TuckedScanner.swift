@@ -129,9 +129,16 @@ enum TuckedScanner {
   /// since the menu bar has been seen to check the keyboard state rather
   /// than the event. Its key-up is posted from a `defer`, so ⌘ is released
   /// on every way out of the drag and never left stuck system-wide.
-  static func commandDrag(from: CGPoint, to: CGPoint, done: @escaping @MainActor () -> Void) {
+  /// Drags run one after another on here: two at once would mix their
+  /// mouse events and let go of ⌘ in the middle of the other.
+  private static let dragQueue = DispatchQueue(label: "tuck.drag", qos: .userInitiated)
+  /// A drag under way (callers skip starting another).
+  @MainActor static private(set) var isDragging = false
+
+  @MainActor static func commandDrag(from: CGPoint, to: CGPoint, done: @escaping @MainActor () -> Void) {
     let back = CGEvent(source: nil)?.location ?? from
-    DispatchQueue.global(qos: .userInitiated).async {
+    isDragging = true
+    dragQueue.async {
       let src = CGEventSource(stateID: .hidSystemState)
       func post(_ t: CGEventType, _ p: CGPoint) {
         let e = CGEvent(mouseEventSource: src, mouseType: t, mouseCursorPosition: p, mouseButton: .left)
@@ -145,7 +152,7 @@ enum TuckedScanner {
       defer {
         CGEvent(keyboardEventSource: src, virtualKey: 0x37, keyDown: false)?.post(tap: .cghidEventTap)
         CGEvent(mouseEventSource: src, mouseType: .mouseMoved, mouseCursorPosition: back, mouseButton: .left)?.post(tap: .cghidEventTap)
-        DispatchQueue.main.async { MainActor.assumeIsolated { done() } }
+        DispatchQueue.main.async { MainActor.assumeIsolated { isDragging = false; done() } }
       }
       post(.mouseMoved, from)
       post(.leftMouseDown, from)

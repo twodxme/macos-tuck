@@ -9,7 +9,8 @@ import glob, os, re, sys
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(root, "scripts"))
-from translations import LANGS, T  # noqa: E402
+from translations import LANGS, PLURALS, T  # noqa: E402
+import plistlib  # noqa: E402
 
 def source_keys():
     keys = set()
@@ -35,7 +36,34 @@ def check():
         for lang, v in zip(LANGS, values):
             if placeholders(v) != placeholders(k):
                 problems.append(f"{lang}: placeholders differ: {k!r} -> {v!r}")
+    for k, langs in PLURALS.items():
+        if k not in T:
+            problems.append(f"plural forms for a key with no translation: {k}")
+        if len(placeholders(k)) != 1:
+            problems.append(f"plural key needs exactly one placeholder: {k}")
+        for lang, forms in langs.items():
+            if lang not in LANGS:
+                problems.append(f"plural forms for an unknown language {lang}: {k}")
+            if "other" not in forms:
+                problems.append(f"{lang}: plural forms need 'other': {k}")
+            for form, v in forms.items():
+                if placeholders(v) != placeholders(k):
+                    problems.append(f"{lang} ({form}): placeholders differ: {k!r} -> {v!r}")
     return problems
+
+def stringsdict(lang):
+    """The plural rules for `lang`, as Localizable.stringsdict holds them."""
+    out = {}
+    for k, langs in PLURALS.items():
+        forms = langs.get(lang)
+        if not forms:
+            continue
+        spec = placeholders(k)[0].lstrip("%")
+        rule = {"NSStringFormatSpecTypeKey": "NSStringPluralRuleType", "NSStringFormatValueTypeKey": spec}
+        for form, v in forms.items():
+            rule[form] = v.replace(placeholders(k)[0], "%" + spec)
+        out[k] = {"NSStringLocalizedFormatKey": "%#@n@", "n": rule}
+    return out
 
 def write():
     for i, lang in enumerate(LANGS):
@@ -46,6 +74,13 @@ def write():
             lines.append(f'"{k}" = "{T[k][i]}";')
         with open(os.path.join(d, "Localizable.strings"), "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
+        plurals = stringsdict(lang)
+        path = os.path.join(d, "Localizable.stringsdict")
+        if plurals:
+            with open(path, "wb") as f:
+                plistlib.dump(plurals, f, sort_keys=True)
+        elif os.path.exists(path):
+            os.remove(path)
     # English is the keys themselves; the file just lists English as a
     # language the app has.
     d = os.path.join(root, "Resources", "en.lproj")

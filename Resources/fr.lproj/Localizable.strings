@@ -15,6 +15,7 @@
 "Accessibility allowed" = "Accessibilité autorisée";
 "Accessibility lets Tuck see which icons are tucked and move them for you. Nothing leaves your Mac." = "L’accessibilité permet à Tuck de voir quelles icônes sont rangées et de les déplacer pour vous. Rien ne quitte votre Mac.";
 "After" = "Après";
+"All displays" = "Tous les écrans";
 "All shown" = "Toutes affichées";
 "Allow Accessibility to list icons" = "Autoriser l’accessibilité pour lister les icônes";
 "Already switched on, but still not working?" = "Déjà activée, mais ça ne marche toujours pas ?";
@@ -148,7 +149,7 @@
 "Repairing…" = "Réparation…";
 "Report an Issue" = "Signaler un problème";
 "Reset Layout" = "Réinitialiser la disposition";
-"Right-click for settings" = "Clic droit pour les réglages";
+"Right-click for Tuck's menu" = "Clic droit pour le menu de Tuck";
 "Same as the main shortcut, so it's off." = "Identique au raccourci principal, donc désactivé.";
 "Same as ⌥-clicking the arrow" = "Comme un ⌥-clic sur la flèche";
 "Save Current" = "Enregistrer l’actuelle";
@@ -201,6 +202,7 @@
 "Try Again" = "Réessayer";
 "Tuck" = "Tuck";
 "Tuck %@ is available" = "Tuck %@ est disponible";
+"Tuck %@ is installed. Quit Tuck and open it again to start using it." = "Tuck %@ est installé. Quittez Tuck et rouvrez-le pour l’utiliser.";
 "Tuck Away" = "Ranger";
 "Tuck Settings" = "Réglages de Tuck";
 "Tuck always-hidden divider" = "Séparateur « toujours masquées » de Tuck";
@@ -246,6 +248,7 @@
 "macOS takes tucked icons off the menu bar" = "macOS retire les icônes rangées de la barre des menus";
 "macOS takes tucked icons off the menu bar, and %@ too while tucked away" = "macOS retire les icônes rangées de la barre des menus, et %@ aussi quand tout est rangé";
 "macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away" = "macOS retire les icônes rangées de la barre des menus, et une app qu’il ne peut pas garder quand tout est rangé";
+"macOS turned this down just now, so Tuck uses its divider." = "macOS vient de le refuser : Tuck utilise donc son séparateur.";
 "macOS uses this shortcut itself" = "macOS utilise lui-même ce raccourci";
 "macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another." = "macOS utilise lui-même ce raccourci (Raccourcis clavier dans Réglages Système) : il n’atteindra pas Tuck. Choisissez-en un autre.";
 "macOS uses this shortcut itself, so it won't reach Tuck." = "macOS utilise lui-même ce raccourci : il n’atteindra pas Tuck.";

@@ -395,7 +395,7 @@ struct TuckSettings: Equatable {
     case (.click, false): second = L("Stays open until you close it")
     }
     let third = alwaysHidden ? L("⌥-click to show hidden icons too") + "\n" : ""
-    return "\(first)\n\(second)\n\(third)" + L("Right-click for settings")
+    return "\(first)\n\(second)\n\(third)" + L("Right-click for Tuck's menu")
   }
 }
 
