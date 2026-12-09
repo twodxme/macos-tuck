@@ -24,9 +24,11 @@ struct AboutPane: View {
           copied = true
           DispatchQueue.main.asyncAfter(deadline: .now() + 2) { copied = false }
         }
-        .help(L("Copies versions, display setup, changed settings and Tuck's recent log, for a bug report. No icon or app names; nothing is sent."))
       }
       .padding(.top, 8)
+      Caption(L("Copy Diagnostics copies versions, display setup, changed settings and Tuck's recent log, for a bug report. No icon or app names; nothing is sent."))
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: 380)
 
       VStack(alignment: .leading, spacing: 6) {
         SectionTitle(L("Scripting"))

@@ -9,6 +9,7 @@
 "1 second" = "1 秒";
 "A count of tucked icons on the arrow" = "箭头上显示收起图标的数量";
 "A list of tucked icons, each with an Untuck button" = "收起图标的列表，每个都有“取出”按钮";
+"A shortcut opens that icon's menu without untucking it." = "快捷键可打开该图标的菜单，而不必将其移出。";
 "A shortcut that applies this layout" = "应用此布局的快捷键";
 "A shortcut that opens this icon's menu without untucking it" = "无需取出即可打开此图标菜单的快捷键";
 "About" = "关于";
@@ -31,7 +32,6 @@
 "Apply" = "应用";
 "Apply %@" = "应用 %@";
 "Apply a saved layout" = "应用已存储的布局";
-"Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "“应用”或布局的快捷键会替你把图标移到分隔线另一侧。要根据专注模式或时间切换，请在“快捷指令”中创建打开 tuck://layout/Work 的自动化。";
 "Arrow" = "箭头";
 "Arrow and divider" = "箭头和分隔线";
 "Avoids the « button at the left of the menu bar. When Tuck is open, the app's icons show as usual." = "避免菜单栏左侧出现 « 按钮。Tuck 打开时，该 App 的图标照常显示。";
@@ -46,8 +46,8 @@
 "Compact" = "紧凑";
 "Copied" = "已拷贝";
 "Copied “%@”: paste it in Terminal to update." = "已拷贝“%@”：粘贴到“终端”中以更新。";
-"Copies versions, display setup, changed settings and Tuck's recent log, for a bug report. No icon or app names; nothing is sent." = "拷贝版本、显示器设置、已更改的设置和 Tuck 的近期日志，用于报告问题。不含图标或应用名称；不会发送任何内容。";
 "Copy Diagnostics" = "拷贝诊断信息";
+"Copy Diagnostics copies versions, display setup, changed settings and Tuck's recent log, for a bug report. No icon or app names; nothing is sent." = "“拷贝诊断信息”会拷贝版本、显示器设置、已更改的设置和 Tuck 的近期日志，用于报告问题。不含图标或应用名称；不会发送任何内容。";
 "Copy brew Command" = "拷贝 brew 命令";
 "Copy the brew upgrade command" = "拷贝 brew upgrade 命令";
 "Copy the command" = "拷贝命令";
@@ -106,6 +106,7 @@
 "Menu bar" = "菜单栏";
 "Menu bar, left to right: always-hidden icons, dashed divider, tucked icons, divider, Tuck's arrow, always-shown icons." = "菜单栏从左到右：始终隐藏的图标、虚线分隔线、收起的图标、分隔线、Tuck 的箭头、始终显示的图标。";
 "Menu bar, left to right: tucked icons, divider, Tuck's arrow, always-shown icons." = "菜单栏从左到右：收起的图标、分隔线、Tuck 的箭头、始终显示的图标。";
+"Move Tuck to your Applications folder to install updates from here." = "将 Tuck 移到“应用程序”文件夹，即可从这里安装更新。";
 "Move it right of the arrow, always in view" = "移到箭头右侧，始终可见";
 "Name, like Work" = "名称，例如“工作”";
 "Needs Accessibility permission" = "需要辅助功能权限";
@@ -120,7 +121,7 @@
 "Not needed: macOS takes tucked icons off the menu bar" = "无需：macOS 正将收起的图标移出菜单栏";
 "Nothing tucked, or Tuck hasn't looked yet." = "没有收起的图标，或 Tuck 还没查看。";
 "On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown." = "在 macOS 27 上，由 macOS 自己隐藏收起的图标，因此菜单栏左侧不会为它们显示 « 按钮。需要辅助功能权限，以查看哪些图标在显示。";
-"Only updates Tuck can verify install by themselves" = "只有 Tuck 能验证的更新才会自动安装";
+"Only updates signed with Tuck's update key install by themselves." = "只有用 Tuck 更新密钥签名的更新才会自动安装。";
 "Open" = "已打开";
 "Open %@" = "打开 %@";
 "Open Settings…" = "打开设置…";
@@ -153,6 +154,7 @@
 "Same as the main shortcut, so it's off." = "与主快捷键相同，因此已关闭。";
 "Same as ⌥-clicking the arrow" = "与按住 ⌥ 点按箭头相同";
 "Save Current" = "存储当前";
+"Save Current keeps which icons are tucked right now under that name. Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "“存储当前”会以该名称记下当前收起了哪些图标。“应用”或布局的快捷键会替你把图标移到分隔线另一侧。要根据专注模式或时间切换，请在“快捷指令”中创建打开 tuck://layout/Work 的自动化。";
 "Saved layouts of which icons are tucked" = "已存储的收起图标布局";
 "Saves which icons are tucked right now under this name" = "以此名称存储当前收起的图标";
 "Scripting" = "脚本";
@@ -162,9 +164,11 @@
 "Shortcut clashes with another of Tuck's" = "快捷键与 Tuck 的另一个快捷键冲突";
 "Shortcut for %@" = "%@ 的快捷键";
 "Shortcut used by macOS" = "macOS 已使用的快捷键";
+"Shortcut: %@" = "快捷键：%@";
 "Shortcuts that open a tucked icon's menu" = "打开已收起图标菜单的快捷键";
 "Show Always-Hidden Icons Too" = "同时显示始终隐藏的图标";
 "Show Me" = "显示位置";
+"Show Tuck's Menu" = "显示 Tuck 菜单";
 "Show Tucked Icons" = "显示收起的图标";
 "Show count on the arrow" = "在箭头上显示数量";
 "Show divider while open" = "打开时显示分隔线";
@@ -229,6 +233,7 @@
 "Tucks itself away after %d seconds" = "%d 秒后自动收起";
 "Tucks itself away after 1 second" = "1 秒后自动收起";
 "Tucks menu bar icons away behind an arrow.\nFree and open source, MIT License." = "将菜单栏图标收到箭头后面。\n免费开源，MIT 许可证。";
+"Turn on automatic checks first." = "请先打开自动检查。";
 "Type or choose an emoji (or any character) to show in place of the arrow." = "输入或选择一个表情符号（或任意字符），显示在箭头的位置。";
 "Untuck" = "取出";
 "Untuck %@" = "取出 %@";

@@ -16,6 +16,11 @@ the release workflow publishes the section matching the tag.
 - **The arrow's tooltip says right-click opens Tuck's menu** (it said Settings).
 - **"Take tucked icons off the menu bar" has its own section in Settings → Displays**, since it works on every display, not only ones without a notch.
 - **French and Spanish say "1 rangée" and "1 recogido"**, not "1 rangées" and "1 recogidos".
+- **Opening Tuck asks the apps about their menu bar icons once, not twice**, when it both lists tucked icons and hides with macOS.
+- **Copy Diagnostics no longer freezes the menu bar** while it reads Tuck's log.
+- **VoiceOver can open Tuck's menu** from the arrow's actions, and reads the shortcut beside the main button and the time beside "Tuck away automatically".
+- **⌘1 to ⌘6 switch between Settings' sections.**
+- **More explanations are written under their switches**: fading the emoji, showing new icons, installing updates automatically (including why it's off, when it is), icon shortcuts, saving a layout and Copy Diagnostics.
 
 ## 1.4.10
 

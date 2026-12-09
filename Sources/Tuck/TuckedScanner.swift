@@ -44,7 +44,26 @@ enum TuckedScanner {
 
   /// Every menu bar icon on screen except Tuck's own, in screen coordinates
   /// with a top-left origin (as Accessibility reports them).
-  static func scan(completion: @escaping @MainActor ([Found]) -> Void) {
+  /// The scan just started, and who waits on it. A scan asked for within
+  /// a moment of another shares its result (opening Tuck asks twice: for
+  /// the tucked list and for the icons shown), so every app is asked once.
+  /// Asked later, after a drag say, it gets a scan of its own: the shared
+  /// one may predate the change.
+  @MainActor private static var latest: (id: Int, started: Date)?
+  /// Each scan under way's callers, by scan.
+  @MainActor private static var callers: [Int: [@MainActor ([Found]) -> Void]] = [:]
+  @MainActor private static var scans = 0
+  static let shareWindow: TimeInterval = 0.15
+
+  @MainActor static func scan(completion: @escaping @MainActor ([Found]) -> Void) {
+    if let l = latest, callers[l.id] != nil, Date().timeIntervalSince(l.started) < shareWindow {
+      callers[l.id]?.append(completion)
+      return
+    }
+    scans += 1
+    let id = scans
+    latest = (id, Date())
+    callers[id] = [completion]
     let me = ProcessInfo.processInfo.processIdentifier
     let apps = NSWorkspace.shared.runningApplications
       // Background-only processes can't own menu bar icons; skipping them
@@ -59,7 +78,12 @@ enum TuckedScanner {
         results.set(i, items(apps[i]))
       }
       let all = numbered(results.all)
-      DispatchQueue.main.async { MainActor.assumeIsolated { completion(all) } }
+      DispatchQueue.main.async {
+        MainActor.assumeIsolated {
+          let waiting = callers.removeValue(forKey: id) ?? []
+          waiting.forEach { $0(all) }
+        }
+      }
     }
   }
 

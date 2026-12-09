@@ -106,6 +106,11 @@ extension StatusController {
   /// After a mode change: learn whose icons are shown, unless a restriction
   /// is held (its check scans instead).
   func scheduleShownAppsScan() {
+    shownScanRetries = 0
+    queueShownAppsScan()
+  }
+
+  private func queueShownAppsScan() {
     guard settings.hideWithMacOS, MenuBarRestriction.isAvailable, TuckedScanner.isTrusted, !restriction.isHeld else { return }
     restrictionScan?.cancel()
     let work = DispatchWorkItem { [weak self] in self?.scanShownApps() }
@@ -136,7 +141,15 @@ extension StatusController {
   private func scanShownApps() {
     restrictionScan = nil
     guard !restriction.isHeld else { return }
-    guard let place = arrowPlace else { scheduleShownAppsScan(); return }
+    guard let place = arrowPlace else {
+      // The bar hasn't placed the arrow yet: a few more tries (5 s), not
+      // forever (no display, say). The next mode or screen change asks again.
+      guard shownScanRetries < 10 else { log.info("shown apps scan: no arrow on screen, waiting"); return }
+      shownScanRetries += 1
+      queueShownAppsScan()
+      return
+    }
+    shownScanRetries = 0
     let hiddenMaxX = hasHiddenSection ? hiddenDivider?.button?.window?.frame.maxX : nil
     let scannedIn = mode
     TuckedScanner.scan { [weak self] found in
@@ -208,9 +221,19 @@ extension StatusController {
 
   // MARK: - remembered state
 
+  /// The remembered blocks, read from defaults once and kept in memory:
+  /// they're asked about at every mode change.
   private var blockList: Concealment.BlockList {
-    get { Concealment.BlockList(UserDefaults.standard.dictionary(forKey: Self.blockedKey)) }
-    set { UserDefaults.standard.set(newValue.stored, forKey: Self.blockedKey) }
+    get {
+      if let cached = RestrictionCache.blockList { return cached }
+      let list = Concealment.BlockList(UserDefaults.standard.dictionary(forKey: Self.blockedKey))
+      RestrictionCache.blockList = list
+      return list
+    }
+    set {
+      RestrictionCache.blockList = newValue
+      UserDefaults.standard.set(newValue.stored, forKey: Self.blockedKey)
+    }
   }
 
   /// Remembers that the restriction can't keep `apps` (the culprits, or
@@ -222,21 +245,29 @@ extension StatusController {
 
   /// Showing `set` would hide an app the restriction can't keep.
   private func isBlocked(_ set: Set<String>) -> Bool {
-    UserDefaults.standard.dictionary(forKey: Self.blockedKey) != nil && blockList.blocks(set, version: Self.version)
+    let list = blockList
+    return (!list.apps.isEmpty || !list.sets.isEmpty) && list.blocks(set, version: Self.version)
   }
 
   /// Settings' Try Again: forget the blocks and hide that way again.
   func retryRestriction() {
     restrictionRefused = false
     UserDefaults.standard.removeObject(forKey: Self.blockedKey)
+    RestrictionCache.blockList = nil
     blockedNames = []
     setMode(mode)
   }
 
+  /// An app's version as it runs, read from its Info.plist once per
+  /// process: an update means a new process, so a new read.
   private static func version(of bundleID: String) -> String {
-    guard let url = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first?.bundleURL,
-          let info = NSDictionary(contentsOf: url.appendingPathComponent("Contents/Info.plist")) else { return "?" }
-    return "\(info["CFBundleShortVersionString"] ?? "?") (\(info["CFBundleVersion"] ?? "?"))"
+    guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first,
+          let url = app.bundleURL else { return "?" }
+    if let cached = RestrictionCache.versions[bundleID], cached.pid == app.processIdentifier { return cached.version }
+    guard let info = NSDictionary(contentsOf: url.appendingPathComponent("Contents/Info.plist")) else { return "?" }
+    let version = "\(info["CFBundleShortVersionString"] ?? "?") (\(info["CFBundleVersion"] ?? "?"))"
+    RestrictionCache.versions[bundleID] = (app.processIdentifier, version)
+    return version
   }
 
   /// The apps seen shown while tucked away, kept across launches (the
@@ -332,4 +363,11 @@ extension StatusController {
   private static func currentMenuBarAgentPID() -> pid_t? {
     NSRunningApplication.runningApplications(withBundleIdentifier: Concealment.menuBarAgent).first?.processIdentifier
   }
+}
+
+/// What the restriction's checks would otherwise read from disk at every
+/// mode change.
+@MainActor private enum RestrictionCache {
+  static var blockList: Concealment.BlockList?
+  static var versions: [String: (pid: pid_t, version: String)] = [:]
 }

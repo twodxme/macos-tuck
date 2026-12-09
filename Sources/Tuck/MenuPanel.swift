@@ -245,6 +245,8 @@ final class MenuPanel {
       trailing: hotKey,
       help: model.expanded ? L("Tuck the icons left of the divider away") : L("Show the icons tucked left of the divider")
     ) { [weak self] in self?.model.toggle(); self?.close() })
+    // The shortcut shown on its right, for VoiceOver too.
+    if let shortcut = s.hotKeyLabel { rows.last?.setAccessibilityHelp(L("Shortcut: %@", shortcut)) }
     if model.hasHiddenSection {
       rows.append(HoverButton(
         style: .plain, height: 24, inset: 10,
@@ -638,6 +640,8 @@ private final class OptionRow: NSView {
     toggle.target = self
     toggle.action = #selector(flipped)
     toggle.setAccessibilityLabel(title)
+    // VoiceOver reads what's written beside the name too ("after 10s").
+    if let detail { toggle.setAccessibilityHelp(detail) }
     var views: [NSView] = [label(title, size: 12)]
     if let detail { views.append(label(detail, size: 11, color: .secondaryLabelColor)) }
     views += [NSView(), toggle]

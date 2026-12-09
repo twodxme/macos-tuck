@@ -9,6 +9,7 @@
 "1 second" = "1 segundo";
 "A count of tucked icons on the arrow" = "El número de iconos recogidos en la flecha";
 "A list of tucked icons, each with an Untuck button" = "Una lista de iconos recogidos, cada uno con un botón Sacar";
+"A shortcut opens that icon's menu without untucking it." = "Un atajo abre el menú de ese icono sin sacarlo.";
 "A shortcut that applies this layout" = "Un atajo que aplica esta disposición";
 "A shortcut that opens this icon's menu without untucking it" = "Un atajo que abre el menú de este icono sin sacarlo";
 "About" = "Acerca de";
@@ -31,7 +32,6 @@
 "Apply" = "Aplicar";
 "Apply %@" = "Aplicar %@";
 "Apply a saved layout" = "Aplicar una disposición guardada";
-"Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "«Aplicar», o el atajo de una disposición, mueve los iconos al otro lado del separador por ti. Para cambiar según un modo de concentración o la hora, crea en Atajos una automatización que abra tuck://layout/Work.";
 "Arrow" = "Flecha";
 "Arrow and divider" = "Flecha y separador";
 "Avoids the « button at the left of the menu bar. When Tuck is open, the app's icons show as usual." = "Evita el botón « a la izquierda de la barra de menús. Con Tuck abierto, los iconos de la app se muestran como siempre.";
@@ -46,8 +46,8 @@
 "Compact" = "Compacto";
 "Copied" = "Copiado";
 "Copied “%@”: paste it in Terminal to update." = "Se copió «%@»: pégalo en Terminal para actualizar.";
-"Copies versions, display setup, changed settings and Tuck's recent log, for a bug report. No icon or app names; nothing is sent." = "Copia versiones, configuración de pantallas, ajustes cambiados y el registro reciente de Tuck, para informar de un error. Sin nombres de iconos ni apps; no se envía nada.";
 "Copy Diagnostics" = "Copiar diagnóstico";
+"Copy Diagnostics copies versions, display setup, changed settings and Tuck's recent log, for a bug report. No icon or app names; nothing is sent." = "«Copiar diagnóstico» copia versiones, configuración de pantallas, ajustes cambiados y el registro reciente de Tuck, para informar de un error. Sin nombres de iconos ni apps; no se envía nada.";
 "Copy brew Command" = "Copiar comando de brew";
 "Copy the brew upgrade command" = "Copiar el comando brew upgrade";
 "Copy the command" = "Copiar el comando";
@@ -106,6 +106,7 @@
 "Menu bar" = "Barra de menús";
 "Menu bar, left to right: always-hidden icons, dashed divider, tucked icons, divider, Tuck's arrow, always-shown icons." = "Barra de menús, de izquierda a derecha: iconos siempre ocultos, separador discontinuo, iconos recogidos, separador, flecha de Tuck, iconos siempre visibles.";
 "Menu bar, left to right: tucked icons, divider, Tuck's arrow, always-shown icons." = "Barra de menús, de izquierda a derecha: iconos recogidos, separador, flecha de Tuck, iconos siempre visibles.";
+"Move Tuck to your Applications folder to install updates from here." = "Mueve Tuck a la carpeta Aplicaciones para instalar actualizaciones desde aquí.";
 "Move it right of the arrow, always in view" = "Moverlo a la derecha de la flecha, siempre a la vista";
 "Name, like Work" = "Nombre, como Trabajo";
 "Needs Accessibility permission" = "Necesita permiso de accesibilidad";
@@ -120,7 +121,7 @@
 "Not needed: macOS takes tucked icons off the menu bar" = "No hace falta: macOS quita los iconos recogidos de la barra de menús";
 "Nothing tucked, or Tuck hasn't looked yet." = "Nada recogido, o Tuck aún no lo ha comprobado.";
 "On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown." = "En macOS 27, el propio macOS oculta los iconos recogidos y no muestra un botón « para ellos a la izquierda de la barra de menús. Necesita Accesibilidad para ver qué iconos se muestran.";
-"Only updates Tuck can verify install by themselves" = "Solo se instalan solas las actualizaciones que Tuck puede verificar";
+"Only updates signed with Tuck's update key install by themselves." = "Solo se instalan solas las actualizaciones firmadas con la clave de Tuck.";
 "Open" = "Abierto";
 "Open %@" = "Abrir %@";
 "Open Settings…" = "Abrir Ajustes…";
@@ -153,6 +154,7 @@
 "Same as the main shortcut, so it's off." = "Igual que el atajo principal, así que está desactivado.";
 "Same as ⌥-clicking the arrow" = "Igual que ⌥-clic en la flecha";
 "Save Current" = "Guardar actual";
+"Save Current keeps which icons are tucked right now under that name. Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "«Guardar actual» guarda con ese nombre qué iconos están recogidos ahora. «Aplicar», o el atajo de una disposición, mueve los iconos al otro lado del separador por ti. Para cambiar según un modo de concentración o la hora, crea en Atajos una automatización que abra tuck://layout/Work.";
 "Saved layouts of which icons are tucked" = "Disposiciones guardadas de qué iconos están recogidos";
 "Saves which icons are tucked right now under this name" = "Guarda con este nombre qué iconos están recogidos ahora";
 "Scripting" = "Scripts";
@@ -162,9 +164,11 @@
 "Shortcut clashes with another of Tuck's" = "El atajo choca con otro de Tuck";
 "Shortcut for %@" = "Atajo para %@";
 "Shortcut used by macOS" = "Atajo usado por macOS";
+"Shortcut: %@" = "Atajo: %@";
 "Shortcuts that open a tucked icon's menu" = "Atajos que abren el menú de un icono recogido";
 "Show Always-Hidden Icons Too" = "Mostrar también los iconos siempre ocultos";
 "Show Me" = "Mostrar";
+"Show Tuck's Menu" = "Mostrar el menú de Tuck";
 "Show Tucked Icons" = "Mostrar iconos recogidos";
 "Show count on the arrow" = "Mostrar el número en la flecha";
 "Show divider while open" = "Mostrar separador mientras está abierto";
@@ -229,6 +233,7 @@
 "Tucks itself away after %d seconds" = "Se recoge tras %d segundos";
 "Tucks itself away after 1 second" = "Se recoge tras 1 segundo";
 "Tucks menu bar icons away behind an arrow.\nFree and open source, MIT License." = "Recoge los iconos de la barra de menús tras una flecha.\nGratis y de código abierto, licencia MIT.";
+"Turn on automatic checks first." = "Activa primero la búsqueda automática.";
 "Type or choose an emoji (or any character) to show in place of the arrow." = "Escribe o elige un emoji (o cualquier carácter) para mostrarlo en lugar de la flecha.";
 "Untuck" = "Sacar";
 "Untuck %@" = "Sacar %@";

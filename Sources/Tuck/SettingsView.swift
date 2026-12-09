@@ -74,8 +74,11 @@ private struct Sidebar: View {
       .padding(.top, 46)
       .padding(.bottom, 14)
 
-      ForEach(SettingsPane.allCases) { p in
+      // ⌘1–⌘6 switch panes from the keyboard, as in macOS's own settings
+      // windows (the rows themselves take no focus; see SidebarRow).
+      ForEach(Array(SettingsPane.allCases.enumerated()), id: \.element) { i, p in
         SidebarRow(pane: p, selected: pane == p) { pane = p }
+          .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
       }
       Spacer()
     }
@@ -102,6 +105,11 @@ private struct SidebarRow: View {
             .fill(selected ? Color.accentColor : Color.accentColor.opacity(0.14)))
         Text(pane.title).font(.system(size: 13))
         Spacer(minLength: 0)
+        if let n = SettingsPane.allCases.firstIndex(of: pane) {
+          Text("⌘\(n + 1)").font(.system(size: 11)).foregroundStyle(.tertiary)
+            .opacity(hovering || selected ? 1 : 0)
+            .accessibilityHidden(true)
+        }
       }
       .padding(.horizontal, 6)
       .frame(height: 32)

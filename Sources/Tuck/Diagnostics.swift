@@ -20,7 +20,8 @@ enum Diagnostics {
     var restriction = ""
   }
 
-  static func report(state: State, bar: [String] = []) -> String {
+  /// `log` is Tuck's recent log (`recentLog()`), read off the main thread.
+  static func report(state: State, bar: [String] = [], log: String = "(not read)") -> String {
     var lines: [String] = []
     func add(_ k: String, _ v: Any) { lines.append("\(k): \(v)") }
     let info = Bundle.main.infoDictionary ?? [:]
@@ -70,21 +71,25 @@ enum Diagnostics {
 
     lines.append("")
     lines.append("### Log, last 10 minutes")
-    lines.append(recentLog())
+    lines.append(log)
     return lines.joined(separator: "\n")
   }
 
-  /// Reads the bar off the main thread (Accessibility questions about
-  /// Tuck's own items are answered on it), then copies.
+  /// Reads the bar and the log off the main thread (Accessibility questions
+  /// about Tuck's own items are answered on it, and reading the log takes
+  /// a moment the menu bar shouldn't wait), then copies.
   static func copy(state: State) {
     let screen = NSScreen.main?.frame ?? .zero
     let apps = NSWorkspace.shared.runningApplications.map { ($0.processIdentifier, $0.bundleIdentifier ?? "") }
     let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
     DispatchQueue.global(qos: .userInitiated).async {
       let bar = TuckedScanner.isTrusted ? barLayout(apps: apps, front: front, screen: screen) : []
+      let log = recentLog()
       DispatchQueue.main.async {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString("```\n\(report(state: state, bar: bar))\n```", forType: .string)
+        MainActor.assumeIsolated {
+          NSPasteboard.general.clearContents()
+          NSPasteboard.general.setString("```\n\(report(state: state, bar: bar, log: log))\n```", forType: .string)
+        }
       }
     }
   }
@@ -159,7 +164,7 @@ enum Diagnostics {
   /// Tuck's own log lines (state changes, refusals, updates). These name
   /// no icons; the one app-specific line (new-icon peeks name bundle IDs)
   /// is left out.
-  private static func recentLog() -> String {
+  nonisolated static func recentLog() -> String {
     guard let store = try? OSLogStore(scope: .currentProcessIdentifier) else { return "(unavailable)" }
     let since = store.position(date: Date().addingTimeInterval(-600))
     let formatter = DateFormatter()

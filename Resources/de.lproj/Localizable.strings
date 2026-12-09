@@ -9,6 +9,7 @@
 "1 second" = "1 Sekunde";
 "A count of tucked icons on the arrow" = "Die Anzahl verstauter Symbole am Pfeil";
 "A list of tucked icons, each with an Untuck button" = "Eine Liste verstauter Symbole, jedes mit einer Taste zum Hervorholen";
+"A shortcut opens that icon's menu without untucking it." = "Ein Kurzbefehl öffnet das Menü dieses Symbols, ohne es hervorzuholen.";
 "A shortcut that applies this layout" = "Ein Kurzbefehl, der diese Anordnung anwendet";
 "A shortcut that opens this icon's menu without untucking it" = "Ein Kurzbefehl, der das Menü dieses Symbols öffnet, ohne es hervorzuholen";
 "About" = "Über";
@@ -31,7 +32,6 @@
 "Apply" = "Anwenden";
 "Apply %@" = "%@ anwenden";
 "Apply a saved layout" = "Eine gesicherte Anordnung anwenden";
-"Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "„Anwenden“ oder der Kurzbefehl einer Anordnung verschiebt Symbole für Sie über die Trennlinie. Um je nach Fokus oder Tageszeit zu wechseln, erstellen Sie in „Kurzbefehle“ eine Automation, die tuck://layout/Work öffnet.";
 "Arrow" = "Pfeil";
 "Arrow and divider" = "Pfeil und Trennlinie";
 "Avoids the « button at the left of the menu bar. When Tuck is open, the app's icons show as usual." = "Vermeidet die «-Taste links in der Menüleiste. Ist Tuck offen, erscheinen die Symbole der App wie gewohnt.";
@@ -46,8 +46,8 @@
 "Compact" = "Kompakt";
 "Copied" = "Kopiert";
 "Copied “%@”: paste it in Terminal to update." = "„%@“ kopiert: Zum Aktualisieren im Terminal einfügen.";
-"Copies versions, display setup, changed settings and Tuck's recent log, for a bug report. No icon or app names; nothing is sent." = "Kopiert Versionen, Bildschirm-Setup, geänderte Einstellungen und Tucks letztes Protokoll für einen Fehlerbericht. Keine Symbol- oder App-Namen; nichts wird gesendet.";
 "Copy Diagnostics" = "Diagnose kopieren";
+"Copy Diagnostics copies versions, display setup, changed settings and Tuck's recent log, for a bug report. No icon or app names; nothing is sent." = "„Diagnose kopieren“ kopiert Versionen, Bildschirm-Setup, geänderte Einstellungen und Tucks letztes Protokoll für einen Fehlerbericht. Keine Symbol- oder App-Namen; nichts wird gesendet.";
 "Copy brew Command" = "brew-Befehl kopieren";
 "Copy the brew upgrade command" = "Den brew-upgrade-Befehl kopieren";
 "Copy the command" = "Befehl kopieren";
@@ -106,6 +106,7 @@
 "Menu bar" = "Menüleiste";
 "Menu bar, left to right: always-hidden icons, dashed divider, tucked icons, divider, Tuck's arrow, always-shown icons." = "Menüleiste von links nach rechts: immer ausgeblendete Symbole, gestrichelte Trennlinie, verstaute Symbole, Trennlinie, Tucks Pfeil, immer sichtbare Symbole.";
 "Menu bar, left to right: tucked icons, divider, Tuck's arrow, always-shown icons." = "Menüleiste von links nach rechts: verstaute Symbole, Trennlinie, Tucks Pfeil, immer sichtbare Symbole.";
+"Move Tuck to your Applications folder to install updates from here." = "Bewegen Sie Tuck in den Ordner „Programme“, um Updates von hier zu installieren.";
 "Move it right of the arrow, always in view" = "Rechts neben den Pfeil verschieben, immer sichtbar";
 "Name, like Work" = "Name, z. B. Arbeit";
 "Needs Accessibility permission" = "Benötigt Berechtigung für Bedienungshilfen";
@@ -120,7 +121,7 @@
 "Not needed: macOS takes tucked icons off the menu bar" = "Nicht nötig: macOS nimmt verstaute Symbole aus der Menüleiste";
 "Nothing tucked, or Tuck hasn't looked yet." = "Nichts verstaut, oder Tuck hat noch nicht nachgesehen.";
 "On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown." = "Unter macOS 27 blendet macOS verstaute Symbole selbst aus und zeigt dafür keine «-Taste links in der Menüleiste. Benötigt die Bedienungshilfen, um zu sehen, welche Symbole angezeigt werden.";
-"Only updates Tuck can verify install by themselves" = "Nur Updates, die Tuck prüfen kann, installieren sich selbst";
+"Only updates signed with Tuck's update key install by themselves." = "Nur mit Tucks Update-Schlüssel signierte Updates installieren sich selbst.";
 "Open" = "Offen";
 "Open %@" = "%@ öffnen";
 "Open Settings…" = "Einstellungen öffnen …";
@@ -153,6 +154,7 @@
 "Same as the main shortcut, so it's off." = "Wie der Hauptkurzbefehl, daher deaktiviert.";
 "Same as ⌥-clicking the arrow" = "Wie ⌥-Klick auf den Pfeil";
 "Save Current" = "Aktuelle sichern";
+"Save Current keeps which icons are tucked right now under that name. Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work." = "„Aktuelle sichern“ merkt sich unter diesem Namen, welche Symbole gerade verstaut sind. „Anwenden“ oder der Kurzbefehl einer Anordnung verschiebt Symbole für Sie über die Trennlinie. Um je nach Fokus oder Tageszeit zu wechseln, erstellen Sie in „Kurzbefehle“ eine Automation, die tuck://layout/Work öffnet.";
 "Saved layouts of which icons are tucked" = "Gesicherte Anordnungen verstauter Symbole";
 "Saves which icons are tucked right now under this name" = "Sichert unter diesem Namen, welche Symbole gerade verstaut sind";
 "Scripting" = "Skripte";
@@ -162,9 +164,11 @@
 "Shortcut clashes with another of Tuck's" = "Kurzbefehl kollidiert mit einem anderen von Tuck";
 "Shortcut for %@" = "Kurzbefehl für %@";
 "Shortcut used by macOS" = "Von macOS verwendeter Kurzbefehl";
+"Shortcut: %@" = "Kurzbefehl: %@";
 "Shortcuts that open a tucked icon's menu" = "Kurzbefehle, die das Menü eines verstauten Symbols öffnen";
 "Show Always-Hidden Icons Too" = "Auch immer ausgeblendete Symbole einblenden";
 "Show Me" = "Zeigen";
+"Show Tuck's Menu" = "Tuck-Menü anzeigen";
 "Show Tucked Icons" = "Verstaute Symbole einblenden";
 "Show count on the arrow" = "Anzahl am Pfeil anzeigen";
 "Show divider while open" = "Trennlinie anzeigen, solange geöffnet";
@@ -229,6 +233,7 @@
 "Tucks itself away after %d seconds" = "Verstaut sich nach %d Sekunden";
 "Tucks itself away after 1 second" = "Verstaut sich nach 1 Sekunde";
 "Tucks menu bar icons away behind an arrow.\nFree and open source, MIT License." = "Verstaut Menüleistensymbole hinter einem Pfeil.\nKostenlos und quelloffen, MIT-Lizenz.";
+"Turn on automatic checks first." = "Schalten Sie zuerst die automatische Suche ein.";
 "Type or choose an emoji (or any character) to show in place of the arrow." = "Geben Sie ein Emoji (oder ein beliebiges Zeichen) ein oder wählen Sie eines, das anstelle des Pfeils erscheint.";
 "Untuck" = "Hervorholen";
 "Untuck %@" = "%@ hervorholen";

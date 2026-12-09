@@ -80,9 +80,14 @@ private struct UpdatesSection: View {
         }
       }
       Toggle(L("Check for updates automatically"), isOn: $model.s.autoCheckUpdates)
-      Toggle(L("Install updates automatically"), isOn: $model.s.autoInstallUpdates)
-        .disabled(!model.s.autoCheckUpdates || !Updater.canInstallInPlace)
-        .help(L("Only updates Tuck can verify install by themselves"))
+      Toggle(isOn: $model.s.autoInstallUpdates) {
+        // Why it's off, when it is, written where it can be read.
+        Subtitled(L("Install updates automatically"),
+                  !Updater.canInstallInPlace ? L("Move Tuck to your Applications folder to install updates from here.")
+                  : !model.s.autoCheckUpdates ? L("Turn on automatic checks first.")
+                  : L("Only updates signed with Tuck's update key install by themselves."))
+      }
+      .disabled(!model.s.autoCheckUpdates || !Updater.canInstallInPlace)
     } header: {
       SectionTitle(L("Updates"))
     } footer: {

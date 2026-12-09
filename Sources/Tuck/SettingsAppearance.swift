@@ -56,8 +56,10 @@ struct AppearancePane: View {
             .controlSize(.small)
           }
           .help(L("Type or choose an emoji (or any character) to show in place of the arrow."))
-          Toggle(L("Fade the emoji while open"), isOn: $model.s.fadeEmojiWhenOpen)
-            .help(L("An emoji doesn't turn around like the arrow, so fading it shows whether Tuck is open."))
+          Toggle(isOn: $model.s.fadeEmojiWhenOpen) {
+            Subtitled(L("Fade the emoji while open"),
+                      L("An emoji doesn't turn around like the arrow, so fading it shows whether Tuck is open."))
+          }
         }
       } header: {
         SectionTitle(L("Arrow"))

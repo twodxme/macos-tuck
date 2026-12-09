@@ -56,8 +56,10 @@ struct TuckedPane: View {
       if model.s.trackTucked && model.trusted {
         Section {
           Toggle(L("Show count on the arrow"), isOn: $model.s.showCount)
-          Toggle(L("Show new icons when apps add them"), isOn: $model.s.revealNewIcons)
-            .help(L("macOS puts a new app's icon behind the divider; Tuck peeks so you see it"))
+          Toggle(isOn: $model.s.revealNewIcons) {
+            Subtitled(L("Show new icons when apps add them"),
+                      L("macOS puts a new app's icon behind the divider; Tuck peeks so you see it"))
+          }
           Toggle(L("Warn about icons hidden behind the notch"), isOn: $model.s.warnAboutNotch)
           HStack {
             Toggle(L("Suggest untucking icons I open often"), isOn: $model.s.suggestUntuck)
@@ -127,6 +129,8 @@ struct TuckedPane: View {
             .help(L("Refresh the list"))
             .accessibilityLabel(L("Refresh the list"))
           }
+        } footer: {
+          Caption(L("A shortcut opens that icon's menu without untucking it."))
         }
 
         if !model.s.iconShortcuts.isEmpty {
@@ -209,7 +213,7 @@ private struct LayoutsSection: View {
     } header: {
       SectionTitle(L("Layouts (experimental)"))
     } footer: {
-      Caption(L("Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work."))
+      Caption(L("Save Current keeps which icons are tucked right now under that name. Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work."))
     }
   }
 

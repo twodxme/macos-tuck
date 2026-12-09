@@ -81,6 +81,8 @@ final class StatusController: NSObject {
   var concealed = false
   /// macOS refused the restriction (see `restrictionFailed`).
   var restrictionRefused = false
+  /// Tries to scan shown apps while the arrow wasn't on screen yet.
+  var shownScanRetries = 0
   var shownApps: Set<String>?
   var openShownApps: Set<String>?
   var splitApps: Set<String> = []
@@ -189,6 +191,11 @@ final class StatusController: NSObject {
       button.sendAction(on: [.leftMouseDown, .leftMouseUp, .rightMouseUp])
       button.imagePosition = .imageLeading
       button.contentTintColor = AppVariant.arrowTint
+      // A VoiceOver press toggles; this reaches Settings and Quit too (the
+      // menu a right-click opens).
+      button.setAccessibilityCustomActions([
+        NSAccessibilityCustomAction(name: L("Show Tuck's Menu")) { [weak self] in self?.showMenu(); return true },
+      ])
     }
     // Not disabled: macOS dims a disabled status button. With no action,
     // clicks on it simply do nothing.
@@ -570,9 +577,9 @@ final class StatusController: NSObject {
 
   /// A 2-point bar, 16 tall, drawn as a template so it follows the menu
   /// bar's light/dark appearance at full strength.
-  static let dividerImage: NSImage = barImage(dashed: false, description: "Tuck divider")
+  static let dividerImage: NSImage = barImage(dashed: false, description: L("Tuck divider"))
   /// The same bar, dashed, for the always-hidden edge.
-  static let hiddenDividerImage: NSImage = barImage(dashed: true, description: "Tuck always-hidden divider")
+  static let hiddenDividerImage: NSImage = barImage(dashed: true, description: L("Tuck always-hidden divider"))
 
   private static func barImage(dashed: Bool, description: String) -> NSImage {
     let image = NSImage(size: NSSize(width: 8, height: 16), flipped: false) { rect in

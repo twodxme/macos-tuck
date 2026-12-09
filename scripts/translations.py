@@ -24,6 +24,11 @@ PLURALS = {
 }
 
 T = {
+"Shortcut: %@": ("Kurzbefehl: %@", "Raccourci : %@", "Atajo: %@", "ショートカット：%@", "快捷键：%@"),
+"A shortcut opens that icon's menu without untucking it.": ("Ein Kurzbefehl öffnet das Menü dieses Symbols, ohne es hervorzuholen.", "Un raccourci ouvre le menu de cette icône sans la ressortir.", "Un atajo abre el menú de ese icono sin sacarlo.", "ショートカットで、そのアイコンを出さずにメニューを開けます。", "快捷键可打开该图标的菜单，而不必将其移出。"),
+"Move Tuck to your Applications folder to install updates from here.": ("Bewegen Sie Tuck in den Ordner „Programme“, um Updates von hier zu installieren.", "Placez Tuck dans le dossier Applications pour installer les mises à jour d’ici.", "Mueve Tuck a la carpeta Aplicaciones para instalar actualizaciones desde aquí.", "ここからアップデートをインストールするには、Tuck を「アプリケーション」フォルダに移動してください。", "将 Tuck 移到“应用程序”文件夹，即可从这里安装更新。"),
+"Only updates signed with Tuck's update key install by themselves.": ("Nur mit Tucks Update-Schlüssel signierte Updates installieren sich selbst.", "Seules les mises à jour signées avec la clé de Tuck s’installent seules.", "Solo se instalan solas las actualizaciones firmadas con la clave de Tuck.", "Tuck のアップデート鍵で署名されたアップデートだけが自動でインストールされます。", "只有用 Tuck 更新密钥签名的更新才会自动安装。"),
+"Turn on automatic checks first.": ("Schalten Sie zuerst die automatische Suche ein.", "Activez d’abord la recherche automatique.", "Activa primero la búsqueda automática.", "先に自動確認をオンにしてください。", "请先打开自动检查。"),
 "Displays": ("Bildschirme", "Écrans", "Pantallas", "ディスプレイ", "显示器"),
 "Fade the emoji while open": ("Emoji beim Öffnen abblenden", "Estomper l’émoji quand c’est ouvert", "Atenuar el emoji mientras está abierto", "開いている間は絵文字を薄く表示", "打开时淡化表情符号"),
 "Show tucked icons at launch": ("Verstaute Symbole beim Start einblenden", "Afficher les icônes rangées au démarrage", "Mostrar los iconos recogidos al iniciar", "起動時にしまったアイコンを表示", "启动时显示收起的图标"),
@@ -164,12 +169,7 @@ T = {
 "Appearance": ("Darstellung", "Apparence", "Apariencia", "外観", "外观"),
 "Apply": ("Anwenden", "Appliquer", "Aplicar", "適用", "应用"),
 "Apply %@": ("%@ anwenden", "Appliquer %@", "Aplicar %@", "%@ を適用", "应用 %@"),
-"Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work.": (
-  "„Anwenden“ oder der Kurzbefehl einer Anordnung verschiebt Symbole für Sie über die Trennlinie. Um je nach Fokus oder Tageszeit zu wechseln, erstellen Sie in „Kurzbefehle“ eine Automation, die tuck://layout/Work öffnet.",
-  "« Appliquer », ou le raccourci d’une disposition, déplace les icônes de part et d’autre du séparateur pour vous. Pour changer selon un mode de concentration ou l’heure, créez dans Raccourcis une automatisation qui ouvre tuck://layout/Work.",
-  "«Aplicar», o el atajo de una disposición, mueve los iconos al otro lado del separador por ti. Para cambiar según un modo de concentración o la hora, crea en Atajos una automatización que abra tuck://layout/Work.",
-  "「適用」またはレイアウトのショートカットで、アイコンを区切り線の反対側へ移動します。集中モードや時刻に応じて切り替えるには、tuck://layout/Work を開くオートメーションを「ショートカット」で作成します。",
-  "“应用”或布局的快捷键会替你把图标移到分隔线另一侧。要根据专注模式或时间切换，请在“快捷指令”中创建打开 tuck://layout/Work 的自动化。"),
+"Save Current keeps which icons are tucked right now under that name. Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work.": ("„Aktuelle sichern“ merkt sich unter diesem Namen, welche Symbole gerade verstaut sind. „Anwenden“ oder der Kurzbefehl einer Anordnung verschiebt Symbole für Sie über die Trennlinie. Um je nach Fokus oder Tageszeit zu wechseln, erstellen Sie in „Kurzbefehle“ eine Automation, die tuck://layout/Work öffnet.", "« Enregistrer l’actuelle » garde sous ce nom les icônes rangées en ce moment. « Appliquer », ou le raccourci d’une disposition, déplace les icônes de part et d’autre du séparateur pour vous. Pour changer selon un mode de concentration ou l’heure, créez dans Raccourcis une automatisation qui ouvre tuck://layout/Work.", "«Guardar actual» guarda con ese nombre qué iconos están recogidos ahora. «Aplicar», o el atajo de una disposición, mueve los iconos al otro lado del separador por ti. Para cambiar según un modo de concentración o la hora, crea en Atajos una automatización que abra tuck://layout/Work.", "「現在の状態を保存」は、今しまっているアイコンをその名前で保存します。「適用」またはレイアウトのショートカットで、アイコンを区切り線の反対側へ移動します。集中モードや時刻に応じて切り替えるには、tuck://layout/Work を開くオートメーションを「ショートカット」で作成します。", "“存储当前”会以该名称记下当前收起了哪些图标。“应用”或布局的快捷键会替你把图标移到分隔线另一侧。要根据专注模式或时间切换，请在“快捷指令”中创建打开 tuck://layout/Work 的自动化。"),
 "A shortcut that applies this layout": (
   "Ein Kurzbefehl, der diese Anordnung anwendet",
   "Un raccourci qui applique cette disposition",
@@ -256,12 +256,7 @@ T = {
 "Compact": ("Kompakt", "Compact", "Compacto", "コンパクト", "紧凑"),
 "Copied": ("Kopiert", "Copié", "Copiado", "コピーしました", "已拷贝"),
 "Copied “%@”: paste it in Terminal to update.": ("„%@“ kopiert: Zum Aktualisieren im Terminal einfügen.", "« %@ » copié : collez-le dans Terminal pour mettre à jour.", "Se copió «%@»: pégalo en Terminal para actualizar.", "「%@」をコピーしました。ターミナルに貼り付けてアップデートしてください。", "已拷贝“%@”：粘贴到“终端”中以更新。"),
-"Copies versions, display setup, changed settings and Tuck's recent log, for a bug report. No icon or app names; nothing is sent.": (
-  "Kopiert Versionen, Bildschirm-Setup, geänderte Einstellungen und Tucks letztes Protokoll für einen Fehlerbericht. Keine Symbol- oder App-Namen; nichts wird gesendet.",
-  "Copie les versions, la configuration des écrans, les réglages modifiés et le journal récent de Tuck, pour un rapport de bug. Aucun nom d’icône ni d’app ; rien n’est envoyé.",
-  "Copia versiones, configuración de pantallas, ajustes cambiados y el registro reciente de Tuck, para informar de un error. Sin nombres de iconos ni apps; no se envía nada.",
-  "不具合報告用に、バージョン、ディスプレイ構成、変更した設定、Tuck の最近のログをコピーします。アイコン名やアプリ名は含まれず、何も送信されません。",
-  "拷贝版本、显示器设置、已更改的设置和 Tuck 的近期日志，用于报告问题。不含图标或应用名称；不会发送任何内容。"),
+"Copy Diagnostics copies versions, display setup, changed settings and Tuck's recent log, for a bug report. No icon or app names; nothing is sent.": ("„Diagnose kopieren“ kopiert Versionen, Bildschirm-Setup, geänderte Einstellungen und Tucks letztes Protokoll für einen Fehlerbericht. Keine Symbol- oder App-Namen; nichts wird gesendet.", "« Copier le diagnostic » copie les versions, la configuration des écrans, les réglages modifiés et le journal récent de Tuck, pour un rapport de bug. Aucun nom d’icône ni d’app ; rien n’est envoyé.", "«Copiar diagnóstico» copia versiones, configuración de pantallas, ajustes cambiados y el registro reciente de Tuck, para informar de un error. Sin nombres de iconos ni apps; no se envía nada.", "「診断情報をコピー」は、不具合報告用に、バージョン、ディスプレイ構成、変更した設定、Tuck の最近のログをコピーします。アイコン名やアプリ名は含まれず、何も送信されません。", "“拷贝诊断信息”会拷贝版本、显示器设置、已更改的设置和 Tuck 的近期日志，用于报告问题。不含图标或应用名称；不会发送任何内容。"),
 "Copy Diagnostics": ("Diagnose kopieren", "Copier le diagnostic", "Copiar diagnóstico", "診断情報をコピー", "拷贝诊断信息"),
 "Copy brew Command": ("brew-Befehl kopieren", "Copier la commande brew", "Copiar comando de brew", "brew コマンドをコピー", "拷贝 brew 命令"),
 "Copy the brew upgrade command": ("Den brew-upgrade-Befehl kopieren", "Copier la commande brew upgrade", "Copiar el comando brew upgrade", "brew upgrade コマンドをコピー", "拷贝 brew upgrade 命令"),
@@ -338,7 +333,6 @@ T = {
 "No tucked icons yet. Open Tuck once to list them.": ("Noch keine verstauten Symbole. Öffnen Sie Tuck einmal, um sie aufzulisten.", "Aucune icône rangée pour l’instant. Ouvrez Tuck une fois pour les lister.", "Aún no hay iconos recogidos. Abre Tuck una vez para listarlos.", "まだしまったアイコンはありません。一度 Tuck を開くと一覧表示されます。", "还没有收起的图标。打开一次 Tuck 即可列出。"),
 "None": ("Keiner", "Aucun", "Ninguno", "なし", "无"),
 "Nothing tucked, or Tuck hasn't looked yet.": ("Nichts verstaut, oder Tuck hat noch nicht nachgesehen.", "Rien de rangé, ou Tuck n’a pas encore regardé.", "Nada recogido, o Tuck aún no lo ha comprobado.", "何もしまっていないか、Tuck がまだ確認していません。", "没有收起的图标，或 Tuck 还没查看。"),
-"Only updates Tuck can verify install by themselves": ("Nur Updates, die Tuck prüfen kann, installieren sich selbst", "Seules les mises à jour que Tuck peut vérifier s’installent d’elles-mêmes", "Solo se instalan solas las actualizaciones que Tuck puede verificar", "Tuck が検証できたアップデートだけが自動でインストールされます", "只有 Tuck 能验证的更新才会自动安装"),
 "Open %@": ("%@ öffnen", "Ouvrir %@", "Abrir %@", "%@ を開く", "打开 %@"),
 "Open Settings…": ("Einstellungen öffnen …", "Ouvrir les Réglages…", "Abrir Ajustes…", "設定を開く…", "打开设置…"),
 "Open on": ("Öffnen durch", "Ouvrir au", "Abrir con", "開き方", "打开方式"),
@@ -428,6 +422,7 @@ T = {
   "Tuck が GitHub に最新リリースを問い合わせるのは、「今すぐ確認」をクリックしたときか、自動確認をオンにした場合（1日1回）だけです。アップデートは Tuck のアップデート鍵で署名されている場合のみインストールされます。",
   "只有在你点按“立即检查”或开启自动检查（每天一次）时，Tuck 才会向 GitHub 查询最新版本。只有使用 Tuck 更新密钥签名的更新才会被安装。"),
 "Tuck away automatically": ("Automatisch verstauen", "Ranger automatiquement", "Recoger automáticamente", "自動でしまう", "自动收起"),
+"Show Tuck's Menu": ("Tuck-Menü anzeigen", "Afficher le menu de Tuck", "Mostrar el menú de Tuck", "Tuck のメニューを表示", "显示 Tuck 菜单"),
 "Tuck divider": ("Tuck-Trennlinie", "Séparateur de Tuck", "Separador de Tuck", "Tuck の区切り線", "Tuck 分隔线"),
 "Tuck divider: ⌘-drag icons to its left to tuck them": ("Tuck-Trennlinie: Symbole mit ⌘ links daneben ziehen, um sie zu verstauen", "Séparateur de Tuck : faites glisser des icônes à sa gauche avec ⌘ pour les ranger", "Separador de Tuck: arrastra iconos a su izquierda con ⌘ para recogerlos", "Tuck の区切り線：アイコンを左に ⌘-ドラッグするとしまえます", "Tuck 分隔线：将图标 ⌘-拖移到其左侧即可收起"),
 "Tuck guide": ("Tuck-Anleitung", "Guide de Tuck", "Guía de Tuck", "Tuck ガイド", "Tuck 指南"),
