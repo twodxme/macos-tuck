@@ -4,7 +4,7 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
-## Unreleased
+## 1.4.10
 
 - **Settings has a Displays section.** Staying open, taking tucked icons off the menu bar and filling the menu bar (all only for displays without a notch) moved there from Hiding, which is now shorter. When they need Accessibility, one notice at the top asks once, instead of a row under each switch.
 - **What each of those switches does is written under it**, not only in a tooltip.
