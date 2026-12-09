@@ -12,12 +12,16 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Strings up to date
         run: python3 scripts/strings.py --check
       - name: Test
         run: swift test
       - name: Build app
         run: scripts/build-app.sh
+      - name: Build Tuck Dev
+        run: scripts/build-app.sh --dev
       # The release script's checks and tests, changing nothing, so a
       # broken script shows up before release day. Only on main: it insists
       # on releasing from there. The next patch version is always "new".

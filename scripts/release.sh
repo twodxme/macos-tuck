@@ -12,23 +12,33 @@
 #    opens the pull request on twodxme/homebrew-tap and merges it.
 #
 # --dry-run stops after the checks and tests, changing nothing.
+# --resume picks up a release whose tag is already pushed (the workflow
+# failed, or this script was stopped): reruns the workflow if the release
+# isn't published yet, then bumps the cask.
 # RELEASE_TRAILER, if set, is added to the release commit's message (a
 # Co-Authored-By line, say).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-dry=false
+dry=false resume=false
 [[ "${1:-}" == "--dry-run" ]] && { dry=true; shift; }
+[[ "${1:-}" == "--resume" ]] && { resume=true; shift; }
 version="${1:-}"
-[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "usage: scripts/release.sh [--dry-run] <major.minor.patch>" >&2; exit 2; }
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "usage: scripts/release.sh [--dry-run | --resume] <major.minor.patch>" >&2; exit 2; }
 tag="v$version"
 repo=twodxme/macos-tuck tap=twodxme/homebrew-tap
 
 fail() { echo "release: $*" >&2; exit 1; }
 step() { echo "==> $*"; }
 
-step "Checking"
 command -v gh >/dev/null || fail "needs the GitHub CLI (gh)"
+published() { [[ "$(gh release view "$tag" -R "$repo" --json isDraft -q .isDraft 2>/dev/null)" == false ]]; }
+
+if $resume; then
+  git fetch -q origin --tags
+  git rev-parse -q --verify "refs/tags/$tag" >/dev/null || fail "$tag doesn't exist: nothing to resume"
+else
+step "Checking"
 [[ "$(git branch --show-current)" == main ]] || fail "not on main"
 [[ -z "$(git status --porcelain)" ]] || fail "uncommitted changes"
 git fetch -q origin main --tags
@@ -63,6 +73,7 @@ git commit -q -m "Tuck $version" ${RELEASE_TRAILER:+-m "$RELEASE_TRAILER"} Resou
 git tag "$tag"
 git push -q origin main
 git push -q origin "$tag"
+fi
 
 step "Waiting for the release workflow"
 run=""
@@ -72,7 +83,21 @@ for _ in $(seq 30); do
   sleep 4
 done
 [[ -n "$run" ]] || fail "the release workflow didn't start; see https://github.com/$repo/actions"
-gh run watch -R "$repo" "$run" --exit-status >/dev/null || fail "the release workflow failed: https://github.com/$repo/actions/runs/$run"
+if $resume && ! published; then
+  status=$(gh run view -R "$repo" "$run" --json status,conclusion -q '.status + " " + .conclusion')
+  if [[ "$status" == "completed "* && "$status" != "completed success" ]]; then
+    echo "Running the release workflow again ($status)."
+    gh run rerun -R "$repo" "$run" --failed
+    sleep 5
+  fi
+fi
+if ! gh run watch -R "$repo" "$run" --exit-status >/dev/null; then
+  # Published, then a later step failed (the cask's pull request): the
+  # release is out, so the cask still needs bumping.
+  published || fail "the release workflow failed: https://github.com/$repo/actions/runs/$run
+  fix it, then run: scripts/release.sh --resume $version"
+  echo "warning: the workflow failed after publishing; bumping the cask anyway"
+fi
 echo "Released: https://github.com/$repo/releases/tag/$tag"
 
 step "Homebrew cask"

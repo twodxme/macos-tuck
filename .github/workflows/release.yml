@@ -3,31 +3,67 @@ on:
   push:
     tags: ['v*']
 
-permissions:
-  contents: write      # publish the release
-  id-token: write      # sign the build provenance (Sigstore)
-  attestations: write  # store it on GitHub
+# Nothing by default: each job asks for what it needs.
+permissions: {}
+
+# The certificate's SHA-1 every release is signed with (scripts/make-signing-cert.sh).
+# Copies signed with it only install updates signed with it, and macOS keeps
+# Accessibility permission across them; a build signed any other way must not ship.
+env:
+  CERT_SHA1: 19730f539b7b1c401958701b58cd7da69e886cd5
 
 jobs:
-  release:
+  # Tests first, with no secrets and a read-only token.
+  test:
     runs-on: macos-15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test
+        run: swift test
+
+  release:
+    needs: test
+    runs-on: macos-15
+    # Its own environment, limited to v* tags in the repository's settings:
+    # signing secrets kept there are out of reach of other workflows.
+    environment: release
+    permissions:
+      contents: write      # publish the release
+      id-token: write      # sign the build provenance (Sigstore)
+      attestations: write  # store it on GitHub
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0   # the commit count is the build number
-      - name: Test
-        run: swift test
-      # Tuck's own self-signed certificate, if its secrets are set (see
-      # scripts/make-signing-cert.sh): the same signature identity every
-      # release, so Accessibility permission survives updates. Without the
-      # secrets the build is ad-hoc signed, as before.
+          persist-credentials: false
+      # A published release is never rebuilt: its checksum is in the cask
+      # and in people's downloads. A draft (a run that failed before
+      # publishing) is finished below.
+      - name: Already published?
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          draft=$(gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json isDraft -q .isDraft 2>/dev/null || echo none)
+          if [[ "$draft" == false ]]; then
+            echo "::error::$GITHUB_REF_NAME is already published; make a new version instead of rebuilding it"
+            exit 1
+          fi
+          echo "draft=$draft" >> "$GITHUB_OUTPUT"
+      # Tuck's own self-signed certificate (see scripts/make-signing-cert.sh):
+      # the same signature identity every release, so Accessibility
+      # permission survives updates. Required.
       - name: Import signing certificate
         id: cert
         env:
           P12: ${{ secrets.SIGNING_CERT_P12 }}
           P12_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
         run: |
-          if [[ -z "$P12" ]]; then echo "No signing secrets: ad-hoc signing."; exit 0; fi
+          if [[ -z "$P12" ]]; then echo "::error::SIGNING_CERT_P12 secret missing: a release must be signed with Tuck's certificate"; exit 1; fi
           kc="$RUNNER_TEMP/tuck.keychain-db"
           kc_pass=$(openssl rand -base64 24)
           security create-keychain -p "$kc_pass" "$kc"
@@ -38,6 +74,7 @@ jobs:
           rm "$RUNNER_TEMP/tuck.p12"
           security set-key-partition-list -S apple-tool:,apple: -s -k "$kc_pass" "$kc" >/dev/null
           # On the search list too, which some codesign versions need.
+          # shellcheck disable=SC2046 # the existing list, one keychain per word
           security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
           # The certificate's SHA-1 names the identity; it's untrusted (self-signed), so -v won't list it.
           id=$(security find-identity -p codesigning "$kc" | awk '/\)/ {print $2; exit}')
@@ -51,7 +88,14 @@ jobs:
           SIGN_KEYCHAIN: ${{ steps.cert.outputs.keychain }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}" BUILD_NUMBER="$(git rev-list --count HEAD)" \
-            SIGN_IDENTITY="${SIGN_IDENTITY:--}" scripts/build-app.sh --zip
+            SIGN_IDENTITY="$SIGN_IDENTITY" scripts/build-app.sh --zip
+      - name: Check the signature is Tuck's certificate
+        run: |
+          req=$(codesign -d -r- build/Tuck.app 2>&1)
+          echo "$req"
+          grep -q "certificate root = H\"$CERT_SHA1\"" <<<"$req" \
+            || { echo "::error::Tuck.app isn't signed with Tuck's certificate ($CERT_SHA1)"; exit 1; }
+          codesign --verify --strict --deep build/Tuck.app
       # Ed25519 signature Tuck checks before installing an update in place
       # (scripts/update-key.swift). Required: without it, no copy could
       # install this release by itself.
@@ -79,8 +123,17 @@ jobs:
           # Heading "## 1.4.0", "## v1.4.0" or "## [1.4.0]", maybe with a date after.
           awk -v v="$version" '$0 ~ "^## " { if (on) exit; h = $2; gsub(/^\[?v?|\]$/, "", h); on = (h == v); next } on' CHANGELOG.md > build/notes.md
           if [[ -s build/notes.md ]]; then notes=(--notes-file build/notes.md); else notes=(--generate-notes); fi
-          gh release create "$GITHUB_REF_NAME" build/Tuck.zip build/Tuck.zip.sha256 build/Tuck.zip.sig \
-            --title "Tuck $GITHUB_REF_NAME" "${notes[@]}"
+          files=(build/Tuck.zip build/Tuck.zip.sha256 build/Tuck.zip.sig)
+          # A draft first, published once every file is up: no one (and no
+          # copy of Tuck checking for updates) sees a release missing a file.
+          if [[ "${{ steps.existing.outputs.draft }}" == true ]]; then
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "Tuck $GITHUB_REF_NAME"
+            if [[ -s build/notes.md ]]; then gh release edit "$GITHUB_REF_NAME" --notes-file build/notes.md; fi
+          else
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" --draft --title "Tuck $GITHUB_REF_NAME" "${notes[@]}"
+          fi
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
       # Opens a pull request on the tap bumping the cask's version and
       # checksum. Needs TAP_TOKEN: a fine-grained token with Contents and
       # Pull requests write access to twodxme/homebrew-tap only. Skipped
