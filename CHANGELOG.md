@@ -4,7 +4,7 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
-## Unreleased
+## 1.4.11
 
 - **Updates must carry Tuck's update signature.** If the signature file is missing or can't be fetched, Tuck no longer falls back to checking the certificate alone; it stops and says so.
 - **If macOS turns down hiding tucked icons, Tuck stops asking again and again.** It uses its divider, says so in Settings → Displays with a Try Again button, and asks again the next time you open or tuck away.
