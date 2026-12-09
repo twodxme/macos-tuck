@@ -99,9 +99,8 @@ import Testing
   }
 
   @Test func usageRoundTrips() {
-    let name = "tuck-tests-\(UUID().uuidString)"
-    let d = UserDefaults(suiteName: name)!
-    defer { d.removePersistentDomain(forName: name) }
+    let t = TestDefaults(), d = t.defaults
+    defer { t.done() }
     var log = UsageLog()
     log.record("a")
     log.dismissed = ["b"]
@@ -137,9 +136,8 @@ import Testing
   }
 
   @Test func layoutsRoundTrip() {
-    let name = "tuck-tests-\(UUID().uuidString)"
-    let d = UserDefaults(suiteName: name)!
-    defer { d.removePersistentDomain(forName: name) }
+    let t = TestDefaults(), d = t.defaults
+    defer { t.done() }
     var l = IconLayouts()
     l.layouts = ["Work": ["a|b|0"], "Home": []]
     l.save(to: d)

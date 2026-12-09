@@ -379,7 +379,7 @@ final class StatusController: NSObject {
     }
     refresh()
     let lengths = concealed ? (divider: TuckLogic.Length.fit, hidden: TuckLogic.Length.fit)
-      : TuckLogic.lengths(new, hiddenSectionOK: new == .open && hiddenSectionOK())
+      : TuckLogic.lengths(new, hiddenSectionOK: new == .open && hiddenSectionLeftOfDivider)
     hiddenStretched = new == .open && lengths.hidden == .stretch && hiddenDivider != nil
     // Order matters: shrink before stretching, so the bar never holds two
     // stretched dividers at once.
@@ -432,7 +432,7 @@ final class StatusController: NSObject {
       scheduleFill()
     }
     hiddenFill = nil; hiddenRight = nil; hiddenMenuMaxX = nil; hiddenSlack = 0
-    if mode == .open, !concealed, let h = hiddenDivider, hiddenSectionOK() {
+    if mode == .open, !concealed, let h = hiddenDivider, hiddenSectionLeftOfDivider {
       h.length = stretchLength()
       if hiddenStretched { fillChecks = 3; scheduleFill() }
     }
@@ -496,9 +496,7 @@ final class StatusController: NSObject {
   }
 
   /// Stretching the hidden divider only makes sense left of the divider.
-  var hiddenSectionLeftOfDivider: Bool { hiddenSectionOK() }
-
-  private func hiddenSectionOK() -> Bool {
+  var hiddenSectionLeftOfDivider: Bool {
     guard let h = hiddenDivider?.button?.window?.frame.minX else { return false }
     return canCollapse(dividerMinX: h, arrowMinX: divider.button?.window?.frame.minX)
   }

@@ -272,7 +272,7 @@ final class MenuPanel {
       rows.append(note)
       rows.append(HoverButton(
         style: .plain, height: 24, inset: 10,
-        views: [symbol("arrow.uturn.backward", size: 12, weight: .regular, width: 16), label(L("Reset Layout"), size: 12)],
+        views: [symbol("arrow.uturn.backward", size: 12, weight: .regular, width: 16), label(L("Reset Arrow and Divider"), size: 12)],
         help: L("Put the arrow and divider back in order")
       ) { [weak self] in self?.close(); self?.model.resetLayout() })
     }
@@ -303,7 +303,7 @@ final class MenuPanel {
           self?.model.openTucked(item)
         }
         // VoiceOver: what it is, that it's new, and what pressing does.
-        row.setAccessibilityLabel(item.displayName + (isNew ? L(", new") : ""))
+        row.setAccessibilityLabel(isNew ? L("%@, new", item.displayName) : item.displayName)
         row.setAccessibilityHelp(L("Opens its menu"))
         rows.append(row)
       }

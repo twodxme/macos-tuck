@@ -20,6 +20,8 @@ the release workflow publishes the section matching the tag.
 - **Copy Diagnostics no longer freezes the menu bar** while it reads Tuck's log.
 - **VoiceOver can open Tuck's menu** from the arrow's actions, and reads the shortcut beside the main button and the time beside "Tuck away automatically".
 - **⌘1 to ⌘6 switch between Settings' sections.**
+- **Reset Layout is now Reset Arrow and Divider**, so it isn't confused with saved layouts (`tuck://reset-layout` still works). Buttons that open System Settings say so.
+- **Translations read better**: whole sentences instead of pieces glued together, and VoiceOver's names for the dividers are translated.
 - **More explanations are written under their switches**: fading the emoji, showing new icons, installing updates automatically (including why it's off, when it is), icon shortcuts, saving a layout and Copy Diagnostics.
 
 ## 1.4.10

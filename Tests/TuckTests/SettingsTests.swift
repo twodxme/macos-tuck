@@ -2,12 +2,17 @@ import Foundation
 import Testing
 @testable import Tuck
 
-@Suite struct SettingsTests {
+@Suite final class SettingsTests {
+  /// The suites this test made, removed when it ends (swift-testing makes a
+  /// new instance per test and drops it afterwards).
+  private var made: [TestDefaults] = []
+
+  deinit { made.forEach { $0.done() } }
+
   func defaults() -> UserDefaults {
-    let name = "tuck-tests-\(UUID().uuidString)"
-    let d = UserDefaults(suiteName: name)!
-    d.removePersistentDomain(forName: name)
-    return d
+    let t = TestDefaults()
+    made.append(t)
+    return t.defaults
   }
 
   @Test func emptyDefaultsGiveDefaults() {

@@ -15,7 +15,7 @@ struct TuckedPane: View {
             Text(model.trusted ? L("Accessibility allowed") : L("Needs Accessibility permission"))
             Spacer()
             if !model.trusted {
-              Button(L("Open Settings…")) {
+              Button(L("Open System Settings…")) {
                 TuckedScanner.requestTrust()
                 SettingsModel.openSystemSettings("com.apple.preference.security?Privacy_Accessibility")
               }

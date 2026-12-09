@@ -93,9 +93,9 @@ private struct UpdatesSection: View {
     } footer: {
       Caption(Updater.canInstallInPlace
         ? L("Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. An update installs only if it's signed with Tuck's update key.")
-        : L("Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day.") + " "
-          + (Updater.installedWithHomebrew ? L("Homebrew installed this copy: update it with %@.", Updater.brewCommand)
-             : L("To install updates from here, move Tuck to your Applications folder. Until then, Download opens the release in your browser.")))
+        : Updater.installedWithHomebrew
+          ? L("Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. Homebrew installed this copy: update it with %@.", Updater.brewCommand)
+          : L("Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. To install updates from here, move Tuck to your Applications folder. Until then, Download opens the release in your browser."))
     }
   }
 

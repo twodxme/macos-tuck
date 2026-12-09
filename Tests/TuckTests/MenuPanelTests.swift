@@ -149,7 +149,7 @@ import Testing
     let plain = labels(card(PanelModel()))
     #expect(!plain.contains { $0.contains("Always-Hidden") })
     #expect(!plain.contains { $0.hasPrefix("Update to Tuck") })
-    #expect(!plain.contains("Reset Layout"))
+    #expect(!plain.contains("Reset Arrow and Divider"))
 
     let m = PanelModel()
     m.hasHiddenSection = true; m.update = "9.9"; m.misplaced = true
@@ -160,7 +160,7 @@ import Testing
     let v = card(m)
     press("Show Always-Hidden Icons Too", in: v)
     press("Update to Tuck 9.9", in: v)
-    press("Reset Layout", in: v)
+    press("Reset Arrow and Divider", in: v)
     #expect(calls == ["all", "update", "reset"])
     #expect(texts(v).contains("Tuck's divider is right of its arrow, so nothing can be tucked away."))
 

@@ -62,7 +62,7 @@ struct DisplaysPane: View {
             Text(L("Tuck needs Accessibility permission for the options below."))
               .fixedSize(horizontal: false, vertical: true)
             Spacer()
-            Button(L("Open Settings…")) {
+            Button(L("Open System Settings…")) {
               TuckedScanner.requestTrust()
               SettingsModel.openSystemSettings("com.apple.preference.security?Privacy_Accessibility")
             }

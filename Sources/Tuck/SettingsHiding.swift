@@ -14,7 +14,7 @@ struct HidingPane: View {
             Text(L("Tuck's divider is right of its arrow, so nothing can be tucked away."))
               .fixedSize(horizontal: false, vertical: true)
             Spacer()
-            Button(L("Reset Layout")) { model.resetLayout() }
+            Button(L("Reset Arrow and Divider")) { model.resetLayout() }
           }
           .accessibilityElement(children: .combine)
         }
@@ -74,7 +74,7 @@ struct HidingPane: View {
           HStack {
             Text(L("Arrow and divider"))
             Spacer()
-            Button(L("Reset Layout")) { model.resetLayout() }
+            Button(L("Reset Arrow and Divider")) { model.resetLayout() }
           }
         } header: {
           SectionTitle(L("Layout"))

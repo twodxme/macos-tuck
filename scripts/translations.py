@@ -24,6 +24,13 @@ PLURALS = {
 }
 
 T = {
+"Reset Arrow and Divider": ("Pfeil und Trenner zurücksetzen", "Réinitialiser la flèche et le séparateur", "Restablecer flecha y separador", "矢印と区切りをリセット", "重置箭头和分隔符"),
+"%@, new": ("%@, neu", "%@, nouvelle", "%@, nuevo", "%@、新規", "%@，新"),
+"Open System Settings…": ("Systemeinstellungen öffnen …", "Ouvrir Réglages Système…", "Abrir Ajustes del Sistema…", "システム設定を開く…", "打开系统设置…"),
+"⌥-click to show always-hidden icons too": ("⌥-Klick zeigt auch immer ausgeblendete Symbole", "⌥-clic pour afficher aussi les icônes toujours masquées", "⌥-clic para mostrar también los siempre ocultos", "⌥-クリックで常に隠すアイコンも表示", "按住 ⌥ 点按可同时显示始终隐藏的图标"),
+"%@: %@": ("%@: %@", "%@ : %@", "%@: %@", "%@：%@", "%@：%@"),
+"Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. Homebrew installed this copy: update it with %@.": ("Tuck fragt GitHub nur dann nach der neuesten Version, wenn Sie auf „Jetzt prüfen“ klicken oder die automatische Prüfung (einmal täglich) einschalten. Homebrew hat diese Kopie installiert: Aktualisieren Sie sie mit %@.", "Tuck ne demande la dernière version à GitHub que si vous cliquez sur « Vérifier maintenant » ou activez la vérification automatique (une fois par jour). Homebrew a installé cette copie : mettez-la à jour avec %@.", "Tuck solo pide la última versión a GitHub cuando haces clic en «Comprobar ahora» o activas la comprobación automática (una vez al día). Homebrew instaló esta copia: actualízala con %@.", "Tuck が GitHub に最新リリースを問い合わせるのは、「今すぐ確認」をクリックしたときか、自動確認をオンにした場合（1日1回）だけです。このコピーは Homebrew でインストールされました。%@ でアップデートしてください。", "只有在你点按“立即检查”或开启自动检查（每天一次）时，Tuck 才会向 GitHub 查询最新版本。此副本由 Homebrew 安装：请用 %@ 更新。"),
+"Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. To install updates from here, move Tuck to your Applications folder. Until then, Download opens the release in your browser.": ("Tuck fragt GitHub nur dann nach der neuesten Version, wenn Sie auf „Jetzt prüfen“ klicken oder die automatische Prüfung (einmal täglich) einschalten. Um Updates von hier aus zu installieren, bewegen Sie Tuck in Ihren Programme-Ordner. Bis dahin öffnet „Laden“ die Version im Browser.", "Tuck ne demande la dernière version à GitHub que si vous cliquez sur « Vérifier maintenant » ou activez la vérification automatique (une fois par jour). Pour installer les mises à jour d’ici, placez Tuck dans votre dossier Applications. D’ici là, « Télécharger » ouvre la version dans votre navigateur.", "Tuck solo pide la última versión a GitHub cuando haces clic en «Comprobar ahora» o activas la comprobación automática (una vez al día). Para instalar actualizaciones desde aquí, mueve Tuck a tu carpeta Aplicaciones. Mientras tanto, «Descargar» abre la versión en tu navegador.", "Tuck が GitHub に最新リリースを問い合わせるのは、「今すぐ確認」をクリックしたときか、自動確認をオンにした場合（1日1回）だけです。ここからアップデートをインストールするには、Tuck をアプリケーションフォルダに移動してください。それまでは「ダウンロード」でリリースをブラウザに開きます。", "只有在你点按“立即检查”或开启自动检查（每天一次）时，Tuck 才会向 GitHub 查询最新版本。要从这里安装更新，请将 Tuck 移到“应用程序”文件夹。在此之前，“下载”会在浏览器中打开该版本。"),
 "Shortcut: %@": ("Kurzbefehl: %@", "Raccourci : %@", "Atajo: %@", "ショートカット：%@", "快捷键：%@"),
 "A shortcut opens that icon's menu without untucking it.": ("Ein Kurzbefehl öffnet das Menü dieses Symbols, ohne es hervorzuholen.", "Un raccourci ouvre le menu de cette icône sans la ressortir.", "Un atajo abre el menú de ese icono sin sacarlo.", "ショートカットで、そのアイコンを出さずにメニューを開けます。", "快捷键可打开该图标的菜单，而不必将其移出。"),
 "Move Tuck to your Applications folder to install updates from here.": ("Bewegen Sie Tuck in den Ordner „Programme“, um Updates von hier zu installieren.", "Placez Tuck dans le dossier Applications pour installer les mises à jour d’ici.", "Mueve Tuck a la carpeta Aplicaciones para instalar actualizaciones desde aquí.", "ここからアップデートをインストールするには、Tuck を「アプリケーション」フォルダに移動してください。", "将 Tuck 移到“应用程序”文件夹，即可从这里安装更新。"),
@@ -64,24 +71,6 @@ T = {
 "Apply a saved layout": ("Eine gesicherte Anordnung anwenden", "Appliquer une disposition enregistrée", "Aplicar una disposición guardada", "保存したレイアウトを適用", "应用已存储的布局"),
 "Last checked %@": ("Zuletzt geprüft: %@", "Dernière vérification : %@", "Última comprobación: %@", "最終確認：%@", "上次检查：%@"),
 "Not checked yet": ("Noch nicht geprüft", "Pas encore vérifié", "Aún no comprobado", "まだ確認していません", "尚未检查"),
-"Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day.": (
-  "Tuck fragt GitHub nur dann nach der neuesten Version, wenn Sie auf „Jetzt prüfen“ klicken oder die automatische Prüfung (einmal täglich) einschalten.",
-  "Tuck ne demande la dernière version à GitHub que si vous cliquez sur « Vérifier maintenant » ou activez la vérification automatique (une fois par jour).",
-  "Tuck solo pide la última versión a GitHub cuando haces clic en «Comprobar ahora» o activas la comprobación automática (una vez al día).",
-  "Tuck が GitHub に最新リリースを問い合わせるのは、「今すぐ確認」をクリックしたときか、自動確認をオンにした場合（1日1回）だけです。",
-  "只有在你点按“立即检查”或开启自动检查（每天一次）时，Tuck 才会向 GitHub 查询最新版本。"),
-"Homebrew installed this copy: update it with %@.": (
-  "Homebrew hat diese Kopie installiert: Aktualisieren Sie sie mit %@.",
-  "Homebrew a installé cette copie : mettez-la à jour avec %@.",
-  "Homebrew instaló esta copia: actualízala con %@.",
-  "このコピーは Homebrew でインストールされました。%@ でアップデートしてください。",
-  "此副本由 Homebrew 安装：请用 %@ 更新。"),
-"To install updates from here, move Tuck to your Applications folder. Until then, Download opens the release in your browser.": (
-  "Um Updates von hier aus zu installieren, bewegen Sie Tuck in Ihren Programme-Ordner. Bis dahin öffnet „Laden“ die Version im Browser.",
-  "Pour installer les mises à jour d’ici, placez Tuck dans votre dossier Applications. D’ici là, « Télécharger » ouvre la version dans votre navigateur.",
-  "Para instalar actualizaciones desde aquí, mueve Tuck a tu carpeta Aplicaciones. Mientras tanto, «Descargar» abre la versión en tu navegador.",
-  "ここからアップデートをインストールするには、Tuck をアプリケーションフォルダに移動してください。それまでは「ダウンロード」でリリースをブラウザに開きます。",
-  "要从这里安装更新，请将 Tuck 移到“应用程序”文件夹。在此之前，“下载”会在浏览器中打开该版本。"),
 "All displays": ("Alle Displays", "Tous les écrans", "Todas las pantallas", "すべてのディスプレイ", "所有显示器"),
 "Displays without a notch": ("Displays ohne Notch", "Écrans sans encoche", "Pantallas sin notch", "ノッチのないディスプレイ", "无刘海的显示器"),
 "An emoji doesn't turn around like the arrow, so fading it shows whether Tuck is open.": (
@@ -132,7 +121,6 @@ T = {
   "%d 个图标被刘海挡住了。收起一些以腾出空间。"),
 "%d seconds": ("%d Sekunden", "%d secondes", "%d segundos", "%d 秒", "%d 秒"),
 "%d tucked": ("%d verstaut", "%d rangées", "%d recogidos", "%d 個をしまっています", "已收起 %d 个"),
-", new": (", neu", ", nouvelle", ", nuevo", "、新規", "，新"),
 "1 icon is hidden behind the notch. Tuck some away to make room.": (
   "1 Symbol ist hinter der Notch verborgen. Verstauen Sie einige, um Platz zu schaffen.",
   "1 icône est cachée derrière l’encoche. Rangez-en quelques-unes pour faire de la place.",
@@ -334,7 +322,6 @@ T = {
 "None": ("Keiner", "Aucun", "Ninguno", "なし", "无"),
 "Nothing tucked, or Tuck hasn't looked yet.": ("Nichts verstaut, oder Tuck hat noch nicht nachgesehen.", "Rien de rangé, ou Tuck n’a pas encore regardé.", "Nada recogido, o Tuck aún no lo ha comprobado.", "何もしまっていないか、Tuck がまだ確認していません。", "没有收起的图标，或 Tuck 还没查看。"),
 "Open %@": ("%@ öffnen", "Ouvrir %@", "Abrir %@", "%@ を開く", "打开 %@"),
-"Open Settings…": ("Einstellungen öffnen …", "Ouvrir les Réglages…", "Abrir Ajustes…", "設定を開く…", "打开设置…"),
 "Open on": ("Öffnen durch", "Ouvrir au", "Abrir con", "開き方", "打开方式"),
 "Open while ⌘-dragging menu bar icons": ("Beim ⌘-Ziehen von Menüleistensymbolen öffnen", "Ouvrir en faisant glisser des icônes avec ⌘", "Abrir al arrastrar iconos con ⌘", "⌘-ドラッグ中に開く", "⌘-拖移菜单栏图标时打开"),
 "Opening": ("Öffnen", "Ouverture", "Apertura", "開く", "打开"),
@@ -360,7 +347,6 @@ T = {
 "Repair Permission": ("Berechtigung reparieren", "Réparer l’autorisation", "Reparar permiso", "許可を修復", "修复权限"),
 "Repairing…": ("Wird repariert …", "Réparation…", "Reparando…", "修復中…", "正在修复…"),
 "Report an Issue": ("Problem melden", "Signaler un problème", "Informar de un problema", "問題を報告", "报告问题"),
-"Reset Layout": ("Anordnung zurücksetzen", "Réinitialiser la disposition", "Restablecer disposición", "配置をリセット", "重置布局"),
 "Right-click for Tuck's menu": ("Rechtsklick für das Tuck-Menü", "Clic droit pour le menu de Tuck", "Clic derecho para el menú de Tuck", "右クリックで Tuck のメニュー", "右键点按打开 Tuck 菜单"),
 "Tuck %@ is installed. Quit Tuck and open it again to start using it.": ("Tuck %@ ist installiert. Beenden Sie Tuck und öffnen Sie es erneut, um es zu verwenden.", "Tuck %@ est installé. Quittez Tuck et rouvrez-le pour l’utiliser.", "Tuck %@ está instalado. Sal de Tuck y vuelve a abrirlo para usarlo.", "Tuck %@ をインストールしました。Tuck を終了してもう一度開くと使えます。", "Tuck %@ 已安装。退出 Tuck 并重新打开即可使用。"),
 "macOS turned this down just now, so Tuck uses its divider.": ("macOS hat das gerade abgelehnt, daher nutzt Tuck seinen Trenner.", "macOS vient de le refuser : Tuck utilise donc son séparateur.", "macOS lo acaba de rechazar, así que Tuck usa su separador.", "macOS がこれを拒否したため、Tuck は区切りを使います。", "macOS 刚刚拒绝了此操作，因此 Tuck 改用分隔符。"),
@@ -457,5 +443,4 @@ T = {
 "macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another.": ("macOS nutzt diesen Kurzbefehl selbst (Tastaturkurzbefehle in den Systemeinstellungen), daher erreicht er Tuck nicht. Wählen Sie einen anderen.", "macOS utilise lui-même ce raccourci (Raccourcis clavier dans Réglages Système) : il n’atteindra pas Tuck. Choisissez-en un autre.", "macOS usa este atajo (Funciones rápidas de teclado en Ajustes del Sistema), así que no llegará a Tuck. Elige otro.", "macOS がこのショートカットを使っているため（システム設定のキーボードショートカット）、Tuck には届きません。別のものを選んでください。", "macOS 自身使用此快捷键（系统设置中的键盘快捷键），因此不会传给 Tuck。请另选一个。"),
 "macOS uses this shortcut itself, so it won't reach Tuck.": ("macOS nutzt diesen Kurzbefehl selbst, daher erreicht er Tuck nicht.", "macOS utilise lui-même ce raccourci : il n’atteindra pas Tuck.", "macOS usa este atajo, así que no llegará a Tuck.", "macOS がこのショートカットを使っているため、Tuck には届きません。", "macOS 自身使用此快捷键，因此不会传给 Tuck。"),
 "not tucked now": ("gerade nicht verstaut", "pas rangée en ce moment", "no recogido ahora", "現在はしまっていません", "当前未收起"),
-"⌥-click to show hidden icons too": ("⌥-Klick zeigt auch ausgeblendete Symbole", "⌥-clic pour afficher aussi les icônes masquées", "⌥-clic para mostrar también los ocultos", "⌥-クリックで隠しアイコンも表示", "按住 ⌥ 点按可同时显示隐藏的图标"),
 }

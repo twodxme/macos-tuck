@@ -79,7 +79,7 @@ struct AboutPane: View {
     ("menu", L("Open Tuck's menu")),
     ("settings", L("Settings…")),
     ("diagnostics", L("Copy Diagnostics")),
-    ("reset-layout", L("Reset Layout")),
+    ("reset-layout", L("Reset Arrow and Divider")),
     ("guide", L("Point out the divider in the menu bar")),
     ("layout/Work", L("Apply a saved layout")),
   ]
