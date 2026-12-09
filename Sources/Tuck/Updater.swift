@@ -163,7 +163,14 @@ final class Updater: ObservableObject {
     ["/opt/homebrew/Caskroom/tuck", "/usr/local/Caskroom/tuck"].contains { FileManager.default.fileExists(atPath: $0) }
   }
 
-  static let brewCommand = "brew upgrade --cask tuck"
+  /// The full name: Homebrew's own `tuck` cask is another app.
+  static let brewCommand = "brew upgrade --cask twodxme/tap/tuck"
+
+  /// When Tuck last asked GitHub, if ever.
+  static var lastChecked: Date? {
+    let t = UserDefaults.standard.double(forKey: lastCheckKey)
+    return t > 0 ? Date(timeIntervalSince1970: t) : nil
+  }
 
   /// Launched straight from a download, macOS runs a read-only copy from a
   /// randomized path; there's nothing there to replace.

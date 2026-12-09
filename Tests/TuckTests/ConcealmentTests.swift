@@ -79,6 +79,14 @@ import Testing
     #expect(suspects(84, ["com.bjango.istatmenus.status"]).isEmpty)
   }
 
+  @Test func helpersAreNamedForTheirApp() {
+    #expect(Concealment.appName(fromProcess: "iStat Menus Menubar") == "iStat Menus")
+    #expect(Concealment.appName(fromProcess: "Dropbox Helper") == "Dropbox")
+    #expect(Concealment.appName(fromProcess: "Bartender") == "Bartender")
+    // A name that's only the suffix stays.
+    #expect(Concealment.appName(fromProcess: "Helper") == "Helper")
+  }
+
   @Test func systemItemsAreTheNineMacOSCanKeep() {
     #expect(MenuBarRestriction.systemItems.map(\.intValue) == Array(0...8))
   }

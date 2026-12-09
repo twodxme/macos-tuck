@@ -4,6 +4,19 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- **Settings has a Displays section.** Staying open, taking tucked icons off the menu bar and filling the menu bar (all only for displays without a notch) moved there from Hiding, which is now shorter. When they need Accessibility, one notice at the top asks once, instead of a row under each switch.
+- **What each of those switches does is written under it**, not only in a tooltip.
+- **If the divider ends up right of the arrow, Settings → Hiding says so at the top**, with Reset Layout beside it, instead of at the bottom of the page.
+- **The same names in the menu and in Settings:** Tuck away automatically, Tuck away on app switch, Always-hidden section. "Start open" is now "Show tucked icons at launch", and "Fade it while open" is "Fade the emoji while open".
+- **An app that can't stay on the menu bar is named as people know it**: "iStat Menus", not its helper's name, "iStat Menus Menubar".
+- **Tucked Icons shows what tracking gives you** while it's off: the count, the list, icon shortcuts and layouts.
+- **About lists every tuck:// link** with what it does and a button that copies its command.
+- **Updates says when Tuck last checked**, and in plain words why a copy can't update itself (move it to Applications).
+- **Fixed: Copy brew Command copied `brew upgrade --cask tuck`**, Homebrew's other app called Tuck. It now copies `brew upgrade --cask twodxme/tap/tuck`.
+- Section titles in Settings look like macOS's own: bold, not small pink capitals.
+
 ## 1.4.9
 
 - **Settings → Hiding is easier to scan.** What only matters on a display without a notch (staying open, taking tucked icons off the menu bar, filling the menu bar) has its own section, Displays without a notch. When filling the menu bar has nothing to do, that's said under its switch instead of in a row of its own.

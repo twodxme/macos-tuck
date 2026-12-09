@@ -282,7 +282,7 @@ extension StatusController {
     guard TuckedScanner.isTrusted else { return .needsAccess }
     if captureWatch.inUse { return .paused }
     if let set = shownApps, isBlocked(set) {
-      let names = blockedNames.isEmpty ? storedBlockedNames : blockedNames
+      let names = (blockedNames.isEmpty ? storedBlockedNames : blockedNames).map(Concealment.appName(fromProcess:))
       return settings.hideUnkeepable ? .hidingAnyway(names) : .blocked(names)
     }
     if concealed { return .hiding }

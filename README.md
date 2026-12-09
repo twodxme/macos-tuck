@@ -117,7 +117,7 @@ If you changed icon spacing, set it back to *macOS default* in Settings first, o
 
 Right-click the arrow and Tuck's menu slides down out of the menu bar like a drawer: show or tuck away with one click, flip the everyday options, open a tucked icon, or get to Settings, help, and Quit. Escape, a click elsewhere, or another click on the arrow closes it.
 
-<img src="docs/menu.png" alt="Tuck's menu: a dark panel with a Tuck card holding a Show Tucked Icons button and the shortcut, an Options card with Auto-hide, Hide on app switch and Always-hidden section switches, and Settings, help and Quit buttons" width="316">
+<img src="docs/menu.png" alt="Tuck's menu: a dark panel with a Tuck card holding a Show Tucked Icons button and the shortcut, an Options card with Tuck away automatically, Tuck away on app switch and Always-hidden section switches, and Settings, help and Quit buttons" width="316">
 
 Tuck folds itself away after a few seconds, or as soon as you switch to another app, but never under the pointer or while a menu is open. Arrow keys move through the menu, Escape or ⌘-Tab closes it.
 
@@ -188,7 +188,7 @@ Tuck speaks English, German, French, Spanish, Japanese and Simplified Chinese, f
 
 ## Settings
 
-Settings has five sections in a sidebar: General, Hiding, Tucked Icons, Appearance, and About. Hiding sketches how the menu bar is split up, so the divider trick explains itself.
+Settings has six sections in a sidebar: General, Hiding, Displays, Tucked Icons, Appearance, and About. Hiding sketches how the menu bar is split up, so the divider trick explains itself; Displays holds what only matters on a display without a notch. About lists every `tuck://` link, each with a button that copies its command.
 
 <p>
   <img src="docs/settings.png" alt="Tuck's Settings, Hiding section: a sketch of the menu bar sections, then the tuck-away options and the always-hidden switch" width="49%">
@@ -199,12 +199,12 @@ Settings has five sections in a sidebar: General, Hiding, Tucked Icons, Appearan
 |---|---|---|
 | **Open on** | Click | *Hover* opens when the pointer reaches the arrow and closes once it leaves the menu bar. |
 | **Tuck away automatically** | on, 10 s | 1–300 seconds. Waits while the pointer is in the menu bar or a menu is open. |
-| **Tuck away when I switch apps** | on | |
+| **Tuck away on app switch** | on | |
 | **Open while ⌘-dragging menu bar icons** | off | Opens as you start rearranging, so icons can be dropped into the tucked area. |
-| **Stay open on displays without a notch** | off | Tuck doesn't tuck away by itself (at launch, on a timer, on app switch) while the menu bar is on a display with room to spare. Clicks and the shortcut still work. |
+| **Stay open on displays without a notch** | off | In Settings → Displays, like the next two. Tuck doesn't tuck away by itself (at launch, on a timer, on app switch) while the menu bar is on a display with room to spare. Clicks and the shortcut still work. |
 | **Take tucked icons off the menu bar** | on | macOS 27. Instead of pushing tucked icons past the divider (which makes macOS show its own « button for them, at the far left on a display without a notch), Tuck asks macOS to keep only the shown apps' icons on the bar. See [How it works](#how-it-works) for what macOS hides along with them. Needs Accessibility, to see which icons are shown; without it, or on an older macOS, Tuck uses the divider. |
 | **Fill the menu bar on displays without a notch** | on | On a display without a notch, tucked icons could stay in view at the far left: beside a short app menu the divider can't reach (macOS won't let one item span more than half the screen), and beside a long one macOS drops the divider. While tucked away there, Tuck sizes the divider to the front app's menu and widens its arrow leftwards with blank space for the rest (clicks on the blank part do nothing). Needs Accessibility, to measure the app menu. |
-| **Start open** | off | |
+| **Show tucked icons at launch** | off | |
 | **Shortcut** | ⌥⌘\\ | Also ⌃⌥⌘T, ⇧⌘\\, ⌃⌥\\, ⌥⌘/, ⌃⌥⌘O, or none. Tap to toggle, hold to peek. |
 | **Launch at login** | off | Tuck must be in /Applications. |
 | **Check for updates automatically** | off | Once a day, from GitHub. See [Updates](#updates). |
@@ -219,7 +219,7 @@ Settings has five sections in a sidebar: General, Hiding, Tucked Icons, Appearan
 | **Layout shortcuts** | none | ⌃⌥⇧1 to ⌃⌥⇧9, one layout each, picked beside it under *Layouts*. Pressing one applies that layout. Needs tracking, like the layouts themselves. |
 | **Quick open shortcut** | none | Same choices as the main shortcut; ignored if they clash. |
 | **Arrow** | Chevron | Arrow, Triangle, Double chevron, Dots, or Emoji: any emoji (or character) you type or choose, shown in place of the arrow whether open or tucked away. Emoji keep their colors; a letter or symbol follows the menu bar's light or dark look. A preview above the choices shows the arrow tucked away and open. |
-| **Fade it while open** | on | With an emoji arrow: drawn faded while Tuck is open, since an emoji doesn't turn around like the arrow. |
+| **Fade the emoji while open** | on | With an emoji arrow: drawn faded while Tuck is open, since an emoji doesn't turn around like the arrow. |
 | **Show divider while open** | on | |
 | **Show tooltip on the arrow** | on | |
 | **Reset Layout** | | Settings → Hiding. Puts the arrow and divider back in order. |

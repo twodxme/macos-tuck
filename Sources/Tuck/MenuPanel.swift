@@ -346,10 +346,10 @@ final class MenuPanel {
     let s = settings.s
     return CardView(rows: [
       sectionTitle(L("Options")),
-      OptionRow(title: L("Auto-hide"), detail: s.autoHide ? L("after %ds", s.autoHideSeconds) : nil, isOn: s.autoHide) { [weak self] on in
+      OptionRow(title: L("Tuck away automatically"), detail: s.autoHide ? L("after %ds", s.autoHideSeconds) : nil, isOn: s.autoHide) { [weak self] on in
         self?.settings.s.autoHide = on
       },
-      OptionRow(title: L("Hide on app switch"), isOn: s.collapseOnAppSwitch) { [weak self] on in
+      OptionRow(title: L("Tuck away on app switch"), isOn: s.collapseOnAppSwitch) { [weak self] on in
         self?.settings.s.collapseOnAppSwitch = on
       },
       OptionRow(title: L("Always-hidden section"), isOn: s.alwaysHidden) { [weak self] on in

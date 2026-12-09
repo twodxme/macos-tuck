@@ -112,13 +112,14 @@ final class SettingsModel: ObservableObject {
 // MARK: - settings window
 
 enum SettingsPane: String, CaseIterable, Identifiable {
-  case general, hiding, tucked, appearance, about
+  case general, hiding, displays, tucked, appearance, about
   var id: String { rawValue }
 
   var title: String {
     switch self {
     case .general: return L("General")
     case .hiding: return L("Hiding")
+    case .displays: return L("Displays")
     case .tucked: return L("Tucked Icons")
     case .appearance: return L("Appearance")
     case .about: return L("About")
@@ -129,6 +130,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     switch self {
     case .general: return "gearshape"
     case .hiding: return "eye.slash"
+    case .displays: return "display"
     case .tucked: return "list.bullet"
     case .appearance: return "paintbrush"
     case .about: return "info.circle"
@@ -148,6 +150,7 @@ struct SettingsView: View {
         switch model.pane {
         case .general: GeneralPane(model: model)
         case .hiding: HidingPane(model: model)
+        case .displays: DisplaysPane(model: model)
         case .tucked: TuckedPane(model: model)
         case .appearance: AppearancePane(model: model)
         case .about: AboutPane(model: model)
@@ -268,7 +271,7 @@ private struct GeneralPane: View {
       UpdatesSection(model: model, updater: model.updater)
 
       Section {
-        Toggle(L("Start open"), isOn: $model.s.startOpen)
+        Toggle(L("Show tucked icons at launch"), isOn: $model.s.startOpen)
         Toggle(L("Launch at login"), isOn: Binding(
           get: { model.launchAtLogin },
           set: { model.setLaunchAtLogin($0) }
@@ -287,97 +290,22 @@ private struct HidingPane: View {
   @ObservedObject var model: SettingsModel
   private var hover: Bool { model.s.openOn == .hover }
 
-  /// What hiding with macOS's restriction is up to, so a fallback to the
-  /// divider (and its « button) doesn't pass unexplained.
-  @ViewBuilder private var restrictionStatusRow: some View {
-    let (color, text): (Color, String) = switch model.restriction {
-    case .off: (.secondary, "")
-    case .unavailable: (.secondary, L("Needs macOS 27: Tuck uses its divider"))
-    case .needsAccess: (.orange, L("Needs Accessibility permission"))
-    case .paused: (.secondary, L("Paused while a camera or microphone is on, so its indicator stays"))
-    case .learning: (.secondary, L("Learning which icons are shown…"))
-    case .ready, .hiding: (.green, L("macOS takes tucked icons off the menu bar"))
-    case .blocked(let names): (.orange, names.isEmpty
-      ? L("An app right of the arrow can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this.")
-      : L("%@ can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this.",
-          ListFormatter.localizedString(byJoining: names)))
-    case .hidingAnyway(let names): (.green, names.isEmpty
-      ? L("macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away")
-      : L("macOS takes tucked icons off the menu bar, and %@ too while tucked away",
-          ListFormatter.localizedString(byJoining: names)))
-    }
-    HStack(alignment: .firstTextBaseline, spacing: 8) {
-      Circle().fill(color).frame(width: 8, height: 8)
-      Text(text).font(.caption).fixedSize(horizontal: false, vertical: true)
-      Spacer()
-      if model.restriction == .needsAccess {
-        Button(L("Open Settings…")) {
-          TuckedScanner.requestTrust()
-          SettingsModel.openSystemSettings("com.apple.preference.security?Privacy_Accessibility")
-        }
-        .controlSize(.small)
-      } else if case .blocked = model.restriction {
-        Button(L("Try Again")) { model.retryRestriction() }
-          .controlSize(.small)
-      }
-    }
-    .accessibilityElement(children: .combine)
-  }
-
-  /// macOS's restriction hides tucked icons (or is ready to): the fill then
-  /// only matters open, for the always-hidden section.
-  private var macOSHides: Bool {
-    switch model.restriction {
-    case .ready, .hiding, .hidingAnyway: true
-    default: false
-    }
-  }
-
-  /// The fill's switch, with what it's doing. When it has nothing to do,
-  /// that's said under its name, in one row, rather than in a row of its own.
-  @ViewBuilder private var fillRows: some View {
-    let idle: String? = !model.s.fillWithoutNotch ? nil
-      : macOSHides && !model.s.alwaysHidden ? L("Not needed: macOS takes tucked icons off the menu bar")
-      : model.trusted && model.menuBarHasNotch ? L("Not needed here: this display has a notch")
-      : nil
-    Toggle(isOn: $model.s.fillWithoutNotch) {
-      VStack(alignment: .leading, spacing: 2) {
-        Text(L("Fill the menu bar on displays without a notch"))
-        if let idle { Text(idle).font(.caption).foregroundStyle(.secondary) }
-      }
-    }
-    .help(L("Keeps tucked icons from showing at the far left of a wide display. Needs Accessibility, to measure the app menu."))
-    if model.s.fillWithoutNotch, idle == nil {
-      // What it's doing, so a missing permission doesn't pass for the
-      // old far-left icons coming back.
-      HStack(spacing: 8) {
-        Circle()
-          .fill(model.trusted ? Color.green : Color.orange)
-          .frame(width: 8, height: 8)
-        Text(model.trusted ? L("Sizing the divider to the front app's menu") : L("Needs Accessibility permission"))
-          .font(.caption)
-        Spacer()
-        if !model.trusted {
-          Button(L("Open Settings…")) {
-            TuckedScanner.requestTrust()
-            SettingsModel.openSystemSettings("com.apple.preference.security?Privacy_Accessibility")
-          }
-          .controlSize(.small)
-        }
-      }
-      .accessibilityElement(children: .combine)
-    }
-  }
-
-  /// For an app macOS can't keep: hide it too while tucked away, rather
-  /// than fall back to the divider and its « button.
-  private var hideUnkeepableToggle: some View {
-    Toggle(L("Hide those icons too while tucked away"), isOn: $model.s.hideUnkeepable)
-      .help(L("Avoids the « button at the left of the menu bar. When Tuck is open, the app's icons show as usual."))
-  }
-
   var body: some View {
     Form {
+      // The one state that stops Tuck working goes first, not below the fold.
+      if model.misplaced {
+        Section {
+          HStack(spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+            Text(L("Tuck's divider is right of its arrow, so nothing can be tucked away."))
+              .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            Button(L("Reset Layout")) { model.resetLayout() }
+          }
+          .accessibilityElement(children: .combine)
+        }
+      }
+
       Section {
         BarDiagram(alwaysHidden: model.s.alwaysHidden)
           .frame(maxWidth: .infinity)
@@ -386,7 +314,7 @@ private struct HidingPane: View {
         SectionTitle(L("How it works"))
       } footer: {
         HStack {
-          Caption(L("Hold ⌘ and drag a menu bar icon left of Tuck's divider ( | ) to tuck it, right of the arrow to bring it back."))
+          Caption(L("Hold ⌘ and drag a menu bar icon left of Tuck's divider to tuck it, right of the arrow to bring it back."))
           Spacer()
           Button(L("Show Me")) { model.showGuide() }
             .controlSize(.small)
@@ -408,7 +336,7 @@ private struct HidingPane: View {
             }
           }
         }
-        Toggle(L("Tuck away when I switch apps"), isOn: $model.s.collapseOnAppSwitch)
+        Toggle(L("Tuck away on app switch"), isOn: $model.s.collapseOnAppSwitch)
           .disabled(hover)
         Toggle(L("Open while ⌘-dragging menu bar icons"), isOn: $model.s.openWhileDragging)
       } header: {
@@ -420,39 +348,142 @@ private struct HidingPane: View {
       }
 
       Section {
-        Toggle(L("Stay open on displays without a notch"), isOn: $model.s.keepOpenWithoutNotch)
-        Toggle(L("Take tucked icons off the menu bar"), isOn: $model.s.hideWithMacOS)
-          .help(L("On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown."))
-        if model.s.hideWithMacOS, model.restriction != .off {
-          restrictionStatusRow
-          if case .blocked = model.restriction { hideUnkeepableToggle }
-          if case .hidingAnyway = model.restriction { hideUnkeepableToggle }
-        }
-        fillRows
-      } header: {
-        SectionTitle(L("Displays without a notch"))
-      }
-
-      Section {
-        Toggle(L("Add an always-hidden section"), isOn: $model.s.alwaysHidden)
+        Toggle(L("Always-hidden section"), isOn: $model.s.alwaysHidden)
       } header: {
         SectionTitle(L("Always hidden"))
       } footer: {
         Caption(L("Icons left of the dashed divider stay hidden even when Tuck is open. ⌥-click the arrow to show them."))
       }
 
-      Section {
-        HStack {
-          Text(model.misplaced ? L("The divider is right of the arrow") : L("Arrow and divider"))
-            .foregroundStyle(model.misplaced ? Color.orange : Color.primary)
-          Spacer()
-          Button(L("Reset Layout")) { model.resetLayout() }
+      if !model.misplaced {
+        Section {
+          HStack {
+            Text(L("Arrow and divider"))
+            Spacer()
+            Button(L("Reset Layout")) { model.resetLayout() }
+          }
+        } header: {
+          SectionTitle(L("Layout"))
+        } footer: {
+          Caption(L("Puts Tuck's arrow and divider back in order, divider on the left. Your other icons stay where they are."))
         }
-      } header: {
-        SectionTitle(L("Layout"))
-      } footer: {
-        Caption(L("Puts Tuck's arrow and divider back in order, divider on the left. Your other icons stay where they are."))
       }
+    }
+  }
+}
+
+/// What Tuck does on displays without a notch, where tucked icons would
+/// otherwise show at the far left or behind macOS 27's « button.
+private struct DisplaysPane: View {
+  @ObservedObject var model: SettingsModel
+
+  /// One request for Accessibility, for every option here that needs it.
+  private var needsAccess: Bool {
+    !model.trusted && (model.s.hideWithMacOS || model.s.fillWithoutNotch)
+  }
+
+  /// What hiding with macOS's restriction is up to, so a fallback to the
+  /// divider (and its « button) doesn't pass unexplained. Missing
+  /// permission is the banner's job.
+  @ViewBuilder private var restrictionStatusRow: some View {
+    let (color, text): (Color, String?) = switch model.restriction {
+    case .off, .needsAccess: (.secondary, nil)
+    case .unavailable: (.secondary, L("Needs macOS 27: Tuck uses its divider"))
+    case .paused: (.secondary, L("Paused while a camera or microphone is on, so its indicator stays"))
+    case .learning: (.secondary, L("Learning which icons are shown…"))
+    case .ready, .hiding: (.green, L("macOS takes tucked icons off the menu bar"))
+    case .blocked(let names): (.orange, names.isEmpty
+      ? L("An app right of the arrow can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this.")
+      : L("%@ can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this.",
+          ListFormatter.localizedString(byJoining: names)))
+    case .hidingAnyway(let names): (.green, names.isEmpty
+      ? L("macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away")
+      : L("macOS takes tucked icons off the menu bar, and %@ too while tucked away",
+          ListFormatter.localizedString(byJoining: names)))
+    }
+    if let text {
+      HStack(alignment: .firstTextBaseline, spacing: 8) {
+        Circle().fill(color).frame(width: 8, height: 8)
+        Text(text).font(.caption).fixedSize(horizontal: false, vertical: true)
+        Spacer()
+        if case .blocked = model.restriction {
+          Button(L("Try Again")) { model.retryRestriction() }
+            .controlSize(.small)
+        }
+      }
+      .accessibilityElement(children: .combine)
+    }
+  }
+
+  /// macOS's restriction hides tucked icons (or is ready to): the fill then
+  /// only matters open, for the always-hidden section.
+  private var macOSHides: Bool {
+    switch model.restriction {
+    case .ready, .hiding, .hidingAnyway: true
+    default: false
+    }
+  }
+
+  var body: some View {
+    Form {
+      if needsAccess {
+        Section {
+          HStack(spacing: 10) {
+            Image(systemName: "lock.fill").foregroundStyle(.orange)
+            Text(L("Tuck needs Accessibility permission for the options below."))
+              .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            Button(L("Open Settings…")) {
+              TuckedScanner.requestTrust()
+              SettingsModel.openSystemSettings("com.apple.preference.security?Privacy_Accessibility")
+            }
+          }
+          .accessibilityElement(children: .combine)
+        }
+      }
+
+      Section {
+        Toggle(L("Stay open on displays without a notch"), isOn: $model.s.keepOpenWithoutNotch)
+        Toggle(isOn: $model.s.hideWithMacOS) {
+          Subtitled(L("Take tucked icons off the menu bar"),
+                    L("On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown."))
+        }
+        if model.s.hideWithMacOS {
+          restrictionStatusRow
+          switch model.restriction {
+          case .blocked, .hidingAnyway:
+            Toggle(isOn: $model.s.hideUnkeepable) {
+              Subtitled(L("Hide those icons too while tucked away"),
+                        L("Avoids the « button at the left of the menu bar. When Tuck is open, the app's icons show as usual."))
+            }
+          default: EmptyView()
+          }
+        }
+        fillRows
+      } header: {
+        SectionTitle(L("Displays without a notch"))
+      }
+    }
+  }
+
+  /// The fill's switch, with what it's doing under its name: idle, or
+  /// what it's for.
+  @ViewBuilder private var fillRows: some View {
+    let idle: String? = !model.s.fillWithoutNotch ? nil
+      : macOSHides && !model.s.alwaysHidden ? L("Not needed: macOS takes tucked icons off the menu bar")
+      : model.trusted && model.menuBarHasNotch ? L("Not needed here: this display has a notch")
+      : nil
+    Toggle(isOn: $model.s.fillWithoutNotch) {
+      Subtitled(L("Fill the menu bar on displays without a notch"),
+                idle ?? L("Keeps tucked icons from showing at the far left of a wide display. Needs Accessibility, to measure the app menu."))
+    }
+    if model.s.fillWithoutNotch, idle == nil, model.trusted {
+      HStack(spacing: 8) {
+        Circle().fill(Color.green).frame(width: 8, height: 8)
+        Text(L("Sizing the divider to the front app's menu")).font(.caption)
+        Spacer()
+      }
+      .accessibilityElement(children: .combine)
     }
   }
 }
@@ -496,6 +527,18 @@ private struct TuckedPane: View {
         SectionTitle(L("Tracking"))
       } footer: {
         Caption(L("Accessibility lets Tuck see which icons are tucked and move them for you. Nothing leaves your Mac."))
+      }
+
+      if !model.s.trackTucked {
+        Section {
+          Label(L("A count of tucked icons on the arrow"), systemImage: "number")
+          Label(L("A list of tucked icons, each with an Untuck button"), systemImage: "list.bullet")
+          Label(L("Shortcuts that open a tucked icon's menu"), systemImage: "keyboard")
+          Label(L("Saved layouts of which icons are tucked"), systemImage: "square.stack")
+        } header: {
+          SectionTitle(L("What you get"))
+        }
+        .foregroundStyle(.secondary)
       }
 
       if model.s.trackTucked && model.trusted {
@@ -658,7 +701,7 @@ private struct AppearancePane: View {
             .controlSize(.small)
           }
           .help(L("Type or choose an emoji (or any character) to show in place of the arrow."))
-          Toggle(L("Fade it while open"), isOn: $model.s.fadeEmojiWhenOpen)
+          Toggle(L("Fade the emoji while open"), isOn: $model.s.fadeEmojiWhenOpen)
             .help(L("An emoji doesn't turn around like the arrow, so fading it shows whether Tuck is open."))
         }
       } header: {
@@ -716,19 +759,37 @@ private struct AboutPane: View {
       }
       .padding(.top, 8)
 
-      VStack(alignment: .leading, spacing: 4) {
+      VStack(alignment: .leading, spacing: 6) {
         SectionTitle(L("Scripting"))
-        Text(verbatim: "open \"tuck://toggle\"\nexpand · collapse · all · menu · quickopen · settings · diagnostics")
+        Caption(L("Open these links from Terminal, Shortcuts or a script, like this:"))
+        Text(verbatim: "open \"tuck://toggle\"")
           .font(.system(size: 11, design: .monospaced))
-          .foregroundStyle(.secondary)
-          .lineSpacing(3)
-          .fixedSize(horizontal: false, vertical: true)
           .textSelection(.enabled)
+          .padding(.bottom, 2)
+        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 3) {
+          ForEach(Self.links, id: \.0) { link, what in
+            GridRow {
+              Text(verbatim: "tuck://\(link)")
+                .font(.system(size: 11, design: .monospaced))
+                .textSelection(.enabled)
+              Text(what).font(.system(size: 11)).foregroundStyle(.secondary)
+              Button {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString("open \"tuck://\(link)\"", forType: .string)
+              } label: {
+                Image(systemName: "doc.on.doc").font(.system(size: 10))
+              }
+              .buttonStyle(.borderless)
+              .help(L("Copy the command"))
+              .accessibilityLabel(L("Copy the command for %@", "tuck://\(link)"))
+            }
+          }
+        }
       }
       .padding(12)
-      .frame(maxWidth: 400, alignment: .leading)
+      .frame(maxWidth: 420, alignment: .leading)
       .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.05)))
-      .padding(.top, 18)
+      .padding(.top, 14)
     }
     .frame(maxWidth: .infinity)
   }
@@ -736,6 +797,21 @@ private struct AboutPane: View {
   private func open(_ s: String) {
     if let url = URL(string: s) { NSWorkspace.shared.open(url) }
   }
+
+  /// tuck:// links, as main.swift handles them.
+  private static let links: [(String, String)] = [
+    ("toggle", L("Show or hide tucked icons")),
+    ("expand", L("Show Tucked Icons")),
+    ("collapse", L("Tuck icons away")),
+    ("all", L("Show Always-Hidden Icons Too")),
+    ("quickopen", L("Pick a tucked icon to open")),
+    ("menu", L("Open Tuck's menu")),
+    ("settings", L("Settings…")),
+    ("diagnostics", L("Copy Diagnostics")),
+    ("reset-layout", L("Reset Layout")),
+    ("guide", L("Point out the divider in the menu bar")),
+    ("layout/Work", L("Apply a saved layout")),
+  ]
 }
 
 /// Saved layouts: which icons are tucked, by name, applied on demand or by
@@ -833,7 +909,9 @@ private struct UpdatesSection: View {
     } footer: {
       Caption(Updater.canInstallInPlace
         ? L("Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. An update installs only if it's signed with Tuck's update key.")
-        : L("Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. This copy can't replace itself (it isn't running from an app in a folder it can write to). ") + (Updater.installedWithHomebrew ? L("Update it with Homebrew: %@.", Updater.brewCommand) : L("Download opens it in your browser.")))
+        : L("Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day.") + " "
+          + (Updater.installedWithHomebrew ? L("Homebrew installed this copy: update it with %@.", Updater.brewCommand)
+             : L("To install updates from here, move Tuck to your Applications folder. Until then, Download opens the release in your browser.")))
     }
   }
 
@@ -845,7 +923,11 @@ private struct UpdatesSection: View {
   @ViewBuilder private var status: some View {
     switch updater.state {
     case .idle:
-      Text(L("Version %@", Updater.currentVersion))
+      if let last = Updater.lastChecked {
+        Text(L("Last checked %@", last.formatted(.relative(presentation: .named))))
+      } else {
+        Text(L("Not checked yet")).foregroundStyle(.secondary)
+      }
     case .checking:
       HStack(spacing: 6) { ProgressView().controlSize(.small); Text(L("Checking…")) }
     case .upToDate(let date):
@@ -873,6 +955,20 @@ private struct Caption: View {
   init(_ text: String) { self.text = text }
   var body: some View {
     Text(text).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+  }
+}
+
+/// A switch's name with a line of explanation under it, visible rather
+/// than left to a tooltip.
+private struct Subtitled: View {
+  let title: String
+  let subtitle: String
+  init(_ title: String, _ subtitle: String) { self.title = title; self.subtitle = subtitle }
+  var body: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(title)
+      Text(subtitle).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+    }
   }
 }
 

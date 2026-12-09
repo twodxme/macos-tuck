@@ -3,16 +3,16 @@ import SwiftUI
 
 /// Shared bits for the Settings window.
 
-/// Section title: small, uppercase, accent-colored (as in Tuck's menu).
+/// Section title, as macOS's own settings forms have them: bold, title
+/// case. (Tuck's menu keeps its small accent-colored capitals.)
 struct SectionTitle: View {
   let title: String
   init(_ title: String) { self.title = title }
 
   var body: some View {
-    Text(title.uppercased())
-      .font(.system(size: 11, weight: .semibold))
-      .tracking(0.4)
-      .foregroundStyle(Color.accentColor)
+    Text(title)
+      .font(.system(size: 13, weight: .semibold))
+      .foregroundStyle(.primary)
       .accessibilityAddTraits(.isHeader)
   }
 }

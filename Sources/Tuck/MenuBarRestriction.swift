@@ -139,6 +139,16 @@ enum Concealment {
   /// always shown, or one would hide the other's arrow.
   static let ownBundleIDs: Set<String> = ["com.twodxme.tuck", "com.twodxme.tuck.dev"]
 
+  /// The app's name for a menu bar helper's process name: iStat Menus'
+  /// icons belong to "iStat Menus Menubar", which people know as iStat Menus.
+  static func appName(fromProcess name: String) -> String {
+    for suffix in [" Menubar", " Menu Bar", " MenuBar", " Helper", " Agent", " Status"]
+    where name.count > suffix.count && name.hasSuffix(suffix) {
+      return String(name.dropLast(suffix.count))
+    }
+    return name
+  }
+
   /// Apps with an icon at or right of `shownFrom` (the arrow's right edge
   /// while tucked away; the always-hidden divider's while open), plus Tuck.
   /// An app with icons on both sides stays: macOS keeps or hides an app
