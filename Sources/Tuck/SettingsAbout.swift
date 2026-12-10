@@ -6,6 +6,14 @@ struct AboutPane: View {
   @State private var copied = false
 
   var body: some View {
+    // Scrolls, like the other panes: the link list outgrows the window.
+    ScrollView {
+      content
+        .padding(.bottom, 24)
+    }
+  }
+
+  private var content: some View {
     VStack(spacing: 10) {
       TuckLogo(size: 64)
         .padding(.top, 36)
@@ -16,14 +24,19 @@ struct AboutPane: View {
         .font(.system(size: 12))
         .foregroundStyle(.secondary)
         .padding(.top, 4)
-      HStack(spacing: 10) {
-        Button(L("GitHub")) { open("https://github.com/twodxme/macos-tuck") }
-        Button(L("Troubleshooting")) { Help.open() }
-        Button(L("Report an Issue")) { open("https://github.com/twodxme/macos-tuck/issues") }
-        Button(copied ? L("Copied") : L("Copy Diagnostics")) {
-          model.copyDiagnostics()
-          copied = true
-          DispatchQueue.main.asyncAfter(deadline: .now() + 2) { copied = false }
+      // Two rows, so longer translations fit the pane.
+      VStack(spacing: 8) {
+        HStack(spacing: 10) {
+          Button(L("Troubleshooting")) { Help.open() }
+          Button(L("Report an Issue")) { open("https://github.com/twodxme/macos-tuck/issues") }
+        }
+        HStack(spacing: 10) {
+          Button(L("GitHub")) { open("https://github.com/twodxme/macos-tuck") }
+          Button(copied ? L("Copied") : L("Copy Diagnostics")) {
+            model.copyDiagnostics()
+            copied = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { copied = false }
+          }
         }
       }
       .padding(.top, 8)
