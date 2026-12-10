@@ -32,6 +32,11 @@ The running session log is in `.remember/` (the remember plugin); this file hold
 - Apps macOS can't keep under the restriction (iStat Menus 7.30, `com.bjango.istatmenus.status`, until 7.5)
   are found by width (`Concealment.suspects`) and remembered in the `restrictionBlocked` default.
   `hideUnkeepable` hides them too while tucked away; the user has it on.
+- macOS 27 saves menu bar item positions in `~/Library/Group Containers/com.apple.MenuBar/.../com.apple.MenuBar.plist`
+  (`TrailingItemPreferredPositions`, `status:<bundle ID>::<autosave name>`, distance from the right), not in the
+  app's own `NSStatusItem Preferred Position` defaults. Reset renames Tuck's items (`itemGeneration`) to escape them.
+- Running Tuck and Tuck Dev together: whichever starts while the other is tucked away gets its items placed
+  behind the other's divider, and macOS can then show them the wrong way round. Open the other one first.
 - Accessibility positions go stale while a restriction is held: measure Tuck's own window frame instead.
 - To see the Settings window without Screen Recording permission, render views with
   `cacheDisplay` in a Dev build (temporary code; remove it afterwards).

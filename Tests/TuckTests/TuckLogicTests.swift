@@ -145,3 +145,72 @@ import Testing
     #expect(l.names == ["Home", "Work"])
   }
 }
+
+/// What `setMode` does with the dividers, decided in `ModePlan`.
+@Suite struct ModePlanTests {
+  let modes: [Mode] = [.collapsed, .open, .all]
+
+  func plan(_ new: Mode, from old: Mode = .open, concealed: Bool = false, fill: Bool = false,
+            hiddenOK: Bool = true, hasHidden: Bool = true) -> ModePlan {
+    ModePlan(new, from: old, concealed: concealed, fillWithoutNotch: fill,
+             hiddenSectionOK: hiddenOK, hasHiddenDivider: hasHidden)
+  }
+
+  /// Every switch, every way: the bar never holds two stretched dividers,
+  /// not even between setting one length and the other.
+  @Test func neverTwoStretchedDividers() {
+    for new in modes {
+      for old in modes {
+        for concealed in [false, true] {
+          for hiddenOK in [false, true] {
+            let p = plan(new, from: old, concealed: concealed, hiddenOK: hiddenOK)
+            #expect(!(p.divider == .stretch && p.hidden == .stretch), "\(old) → \(new)")
+            // Whichever stretches is set second, after the other has shrunk.
+            let first = p.hiddenFirst ? p.hidden : p.divider
+            #expect(first == .fit, "\(old) → \(new) stretches before shrinking")
+          }
+        }
+      }
+    }
+  }
+
+  /// Hidden by macOS's restriction, nothing stretches and the fill stays off.
+  @Test func macOSHidingStretchesNothing() {
+    for new in modes {
+      let p = plan(new, concealed: true, fill: true)
+      #expect(p.divider == .fit && p.hidden == .fit && !p.hiddenStretched)
+      #expect(!p.restoreFill && !p.measureFill)
+    }
+  }
+
+  @Test func tuckingAwayStretchesTheDivider() {
+    let p = plan(.collapsed, fill: true)
+    #expect(p.divider == .stretch && p.hidden == .fit)
+    #expect(p.restoreFill && p.measureFill)
+    #expect(!p.scan)
+    #expect(!plan(.collapsed, fill: false).measureFill)
+  }
+
+  /// The always-hidden divider stretches only while plain open, left of the
+  /// divider, and when there is one.
+  @Test func theHiddenDividerStretchesOnlyWhenItCan() {
+    #expect(plan(.open).hiddenStretched)
+    #expect(plan(.open, fill: true).measureFill)
+    #expect(!plan(.open, hiddenOK: false).hiddenStretched)
+    #expect(!plan(.open, hasHidden: false).hiddenStretched)
+    #expect(!plan(.all).hiddenStretched)
+    #expect(!plan(.open, fill: true, hiddenOK: false).measureFill)
+  }
+
+  /// Scans run on opening and on showing the always-hidden icons, not on
+  /// every re-apply.
+  @Test func scansOnOpening() {
+    #expect(plan(.open, from: .collapsed).scan)
+    #expect(plan(.all, from: .collapsed).scan)
+    #expect(plan(.all, from: .open).scan)
+    #expect(!plan(.open, from: .open).scan)
+    #expect(!plan(.open, from: .all).scan)
+    #expect(!plan(.all, from: .all).scan)
+    #expect(!plan(.collapsed, from: .open).scan)
+  }
+}

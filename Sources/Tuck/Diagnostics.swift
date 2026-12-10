@@ -12,6 +12,7 @@ enum Diagnostics {
   struct State {
     var mode: String
     var misplaced: Bool
+    var offScreen = false
     var tuckedCount: Int
     var hiddenByNotch: Int
     /// The menu bar fill's state (StatusController.fillSummary).
@@ -46,7 +47,8 @@ enum Diagnostics {
 
     lines.append("")
     lines.append("### State")
-    add("Mode", state.mode + (state.misplaced ? " (divider right of arrow)" : ""))
+    add("Mode", state.mode + (state.misplaced ? " (divider right of arrow)" : "")
+                + (state.offScreen ? " (Tuck's items off screen)" : ""))
     add("Tucked icons", state.tuckedCount)
     add("Behind the notch", state.hiddenByNotch)
     add("Fill", state.fill)
@@ -112,9 +114,9 @@ enum Diagnostics {
     DispatchQueue.concurrentPerform(iterations: apps.count) { i in
       let (pid, id) = apps[i]
       let kind = pid == own ? "Tuck" : id.hasPrefix("com.apple.") ? "macOS" : "app"
-      var items = frames(pid: pid, attribute: "AXExtrasMenuBar", screen: screen).map { (x: $0.minX, w: $0.width, kind: kind) }
+      var items = AXReader.frames(pid: pid, bar: AXReader.extras, within: screen).map { (x: $0.minX, w: $0.width, kind: kind) }
       if pid == front {
-        let menu = frames(pid: pid, attribute: kAXMenuBarAttribute as String, screen: screen)
+        let menu = AXReader.frames(pid: pid, bar: AXReader.appMenu, within: screen)
         if let first = menu.first, let last = menu.max(by: { $0.maxX < $1.maxX }) {
           items.append((x: first.minX, w: last.maxX - first.minX, kind: "front app's menu (\(menu.count) items)"))
         }
@@ -128,29 +130,6 @@ enum Diagnostics {
       let kind = item.kind == "Tuck" ? (item.x == arrowX ? "Tuck arrow" : "Tuck divider") : item.kind
       return "\(Int(item.x - screen.minX))…\(Int(item.x + item.w - screen.minX)) (\(Int(item.w))) \(kind)"
     }
-  }
-
-  nonisolated private static func frames(pid: pid_t, attribute: String, screen: CGRect) -> [CGRect] {
-    let app = AXUIElementCreateApplication(pid)
-    AXUIElementSetMessagingTimeout(app, 0.25)
-    var bar: CFTypeRef?
-    guard AXUIElementCopyAttributeValue(app, attribute as CFString, &bar) == .success, let bar,
-          CFGetTypeID(bar) == AXUIElementGetTypeID() else { return [] }
-    var kids: CFTypeRef?
-    guard AXUIElementCopyAttributeValue(bar as! AXUIElement, kAXChildrenAttribute as CFString, &kids) == .success,
-          let items = kids as? [AXUIElement] else { return [] }
-    return items.compactMap { item in
-      var pos: CFTypeRef?, size: CFTypeRef?
-      guard AXUIElementCopyAttributeValue(item, kAXPositionAttribute as CFString, &pos) == .success,
-            AXUIElementCopyAttributeValue(item, kAXSizeAttribute as CFString, &size) == .success,
-            let pos, let size else { return nil }
-      var p = CGPoint.zero, s = CGSize.zero
-      AXValueGetValue(pos as! AXValue, .cgPoint, &p)
-      AXValueGetValue(size as! AXValue, .cgSize, &s)
-      // Horizontal positions read the same in both coordinate systems.
-      guard s.width > 0, p.x >= screen.minX - 1, p.x < screen.maxX else { return nil }
-      return CGRect(x: p.x, y: 0, width: s.width, height: s.height)
-    }.sorted { $0.minX < $1.minX }
   }
 
   private static func installLocation() -> String {

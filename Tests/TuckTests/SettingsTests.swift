@@ -66,6 +66,30 @@ import Testing
     #expect(!canCollapse(dividerMinX: 100, arrowMinX: nil))
   }
 
+  /// Each reset names the items afresh (macOS 27 keeps positions by name,
+  /// out of Tuck's reach); before any reset they keep their first names,
+  /// so an update doesn't move anyone's arrow.
+  @MainActor @Test func resetNamesItemsAfresh() {
+    #expect(StatusController.itemName("Arrow", generation: 0) == AppVariant.itemPrefix + "Arrow")
+    #expect(StatusController.itemName("Divider", generation: 2) == AppVariant.itemPrefix + "Divider2")
+  }
+
+  /// An arrow macOS hasn't put on screen (behind another app's stretched
+  /// divider, another copy of Tuck's say) isn't a divider on the wrong side.
+  @Test func offScreenIsNotTheWrongWayRound() {
+    let screens = [CGRect(x: 0, y: 0, width: 2048, height: 1330)]
+    func bar(_ x: CGFloat) -> CGRect { CGRect(x: x, y: 1294, width: 24, height: 36) }
+    #expect(checkLayout(arrow: bar(1500), divider: bar(1470), screens: screens) == .ok)
+    #expect(checkLayout(arrow: bar(1470), divider: bar(1500), screens: screens) == .wrongWayRound)
+    // What macOS 27 reports for items it hasn't shown: x 0, below the display.
+    let hidden = CGRect(x: 0, y: -44, width: 24, height: 44)
+    #expect(checkLayout(arrow: hidden, divider: hidden, screens: screens) == .offScreen)
+    #expect(checkLayout(arrow: hidden, divider: bar(1500), screens: screens) == .offScreen)
+    #expect(checkLayout(arrow: nil, divider: bar(1470), screens: screens) == .offScreen)
+    // A stretched divider reaching off the left edge is still left of the arrow.
+    #expect(checkLayout(arrow: bar(1500), divider: CGRect(x: -400, y: 1294, width: 1880, height: 36), screens: screens) == .ok)
+  }
+
   @Test func hotKeyCombos() {
     #expect(HotKeyPreset.none.combo == nil)
     #expect(HotKeyPreset.optCmdBackslash.combo?.keyCode == 0x2A)

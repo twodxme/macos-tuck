@@ -263,39 +263,12 @@ extension StatusController {
   /// (horizontal positions read the same in both coordinate systems). Nil
   /// if they can't be read.
   nonisolated private static func appMenuMaxX(pid: pid_t, within screen: CGRect) -> CGFloat? {
-    let el = AXUIElementCreateApplication(pid)
-    AXUIElementSetMessagingTimeout(el, 0.25)
-    var bar: CFTypeRef?
-    guard AXUIElementCopyAttributeValue(el, kAXMenuBarAttribute as CFString, &bar) == .success,
-          let bar, CFGetTypeID(bar) == AXUIElementGetTypeID() else { return nil }
-    return spans(of: bar as! AXUIElement, within: screen).map(\.upperBound).max()
+    AXReader.frames(pid: pid, bar: AXReader.appMenu, within: screen).map(\.maxX).max()
   }
 
   /// Where an app's menu bar items are within `screen`, left to right.
   nonisolated private static func itemSpans(pid: pid_t, within screen: CGRect) -> [ClosedRange<CGFloat>] {
-    let el = AXUIElementCreateApplication(pid)
-    AXUIElementSetMessagingTimeout(el, 0.25)
-    var bar: CFTypeRef?
-    guard AXUIElementCopyAttributeValue(el, "AXExtrasMenuBar" as CFString, &bar) == .success,
-          let bar, CFGetTypeID(bar) == AXUIElementGetTypeID() else { return [] }
-    return spans(of: bar as! AXUIElement, within: screen)
-  }
-
-  nonisolated private static func spans(of bar: AXUIElement, within screen: CGRect) -> [ClosedRange<CGFloat>] {
-    var kids: CFTypeRef?
-    guard AXUIElementCopyAttributeValue(bar, kAXChildrenAttribute as CFString, &kids) == .success,
-          let items = kids as? [AXUIElement] else { return [] }
-    return items.compactMap { item in
-      var pos: CFTypeRef?, size: CFTypeRef?
-      guard AXUIElementCopyAttributeValue(item, kAXPositionAttribute as CFString, &pos) == .success,
-            AXUIElementCopyAttributeValue(item, kAXSizeAttribute as CFString, &size) == .success,
-            let pos, let size else { return nil }
-      var p = CGPoint.zero, s = CGSize.zero
-      AXValueGetValue(pos as! AXValue, .cgPoint, &p)
-      AXValueGetValue(size as! AXValue, .cgSize, &s)
-      guard s.width > 0, p.x >= screen.minX - 1, p.x < screen.maxX else { return nil }
-      return p.x...(p.x + s.width)
-    }.sorted { $0.lowerBound < $1.lowerBound }
+    AXReader.frames(pid: pid, bar: AXReader.extras, within: screen).map { $0.minX...$0.maxX }
   }
 
   /// Another app's menu is another width: measure again.

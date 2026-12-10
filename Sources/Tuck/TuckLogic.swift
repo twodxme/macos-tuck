@@ -183,3 +183,40 @@ struct IconLayouts: Equatable {
     return (name?.isEmpty ?? true) ? nil : name
   }
 }
+
+/// What setting a mode does to the dividers and the work around them,
+/// decided apart from the doing (`StatusController.setMode`), so it can be
+/// tested.
+struct ModePlan: Equatable {
+  var divider: TuckLogic.Length
+  var hidden: TuckLogic.Length
+  /// The always-hidden divider stretches (plain open, left of the divider).
+  var hiddenStretched: Bool
+  /// Its length is set before the divider's: whichever shrinks goes first,
+  /// so the bar never holds two stretched dividers at once.
+  var hiddenFirst: Bool
+  /// Tucking away with the divider and the fill on: put back the last fill,
+  /// so the bar lays out once.
+  var restoreFill: Bool
+  /// Measure the bar for the fill afterwards.
+  var measureFill: Bool
+  /// Scan for tucked icons: on opening, and on showing the always-hidden ones.
+  var scan: Bool
+
+  /// `concealed`: macOS's restriction hides this mode, so neither divider
+  /// stretches. `hiddenSectionOK`: the always-hidden divider is left of the
+  /// divider (see `TuckLogic.lengths`).
+  init(_ new: Mode, from old: Mode, concealed: Bool, fillWithoutNotch: Bool,
+       hiddenSectionOK: Bool, hasHiddenDivider: Bool) {
+    let lengths = concealed ? (divider: TuckLogic.Length.fit, hidden: TuckLogic.Length.fit)
+      : TuckLogic.lengths(new, hiddenSectionOK: new == .open && hiddenSectionOK)
+    divider = lengths.divider
+    hidden = lengths.hidden
+    hiddenStretched = new == .open && lengths.hidden == .stretch && hasHiddenDivider
+    hiddenFirst = new == .collapsed
+    restoreFill = new == .collapsed && fillWithoutNotch && !concealed
+    measureFill = fillWithoutNotch && ((new == .collapsed && !concealed) || hiddenStretched)
+    scan = new.expanded && (!old.expanded || (new == .all && old != .all))
+  }
+}
+

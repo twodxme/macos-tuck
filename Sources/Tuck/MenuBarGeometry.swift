@@ -9,6 +9,24 @@ func canCollapse(dividerMinX: CGFloat?, arrowMinX: CGFloat?) -> Bool {
   return d < a
 }
 
+/// What Tuck's own items say about collapsing.
+enum LayoutCheck: Equatable {
+  case ok
+  /// The divider is right of the arrow: the person has to ⌘-drag it back.
+  case wrongWayRound
+  /// macOS hasn't put the arrow on screen. New items land at the far left
+  /// of the bar, so this is usually another app's stretched divider (another
+  /// copy of Tuck, say) hiding them: it passes once that app opens.
+  case offScreen
+}
+
+/// The layout, from Tuck's items' window frames. Only the arrow has to be on
+/// screen: a stretched divider reaches off the left edge.
+func checkLayout(arrow: CGRect?, divider: CGRect?, screens: [CGRect]) -> LayoutCheck {
+  guard let arrow, TuckLogic.isPlaced(arrow, screens: screens) else { return .offScreen }
+  return canCollapse(dividerMinX: divider?.minX, arrowMinX: arrow.minX) ? .ok : .wrongWayRound
+}
+
 /// How wide the divider gets while collapsed. Since macOS 26/27 the menu bar
 /// silently drops a status item wider than about half the screen (a 10,000
 /// point divider simply vanished and hid nothing), and a divider that fits

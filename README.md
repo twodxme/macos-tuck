@@ -117,11 +117,11 @@ If you changed icon spacing, set it back to *macOS default* in Settings first, o
 
 Right-click the arrow and Tuck's menu slides down out of the menu bar like a drawer: show or tuck away with one click, flip the everyday options, open a tucked icon, or get to Settings, help, and Quit. Escape, a click elsewhere, or another click on the arrow closes it.
 
-<img src="docs/menu.png" alt="Tuck's menu: a dark panel with a Tuck card holding a Show Tucked Icons button and the shortcut, an Options card with Tuck away automatically, Tuck away on app switch and Always-hidden section switches, and Settings, help and Quit buttons" width="316">
+<img src="docs/menu.png" alt="Tuck's menu: a dark panel with a Tuck card holding a Show Tucked Icons button and the shortcut, an Options card with Tuck away automatically, Tuck away on app switch and Always-hidden section switches, and Settings, help and Quit buttons" width="392">
 
 Tuck folds itself away after a few seconds, or as soon as you switch to another app, but never under the pointer or while a menu is open. Arrow keys move through the menu, Escape or ⌘-Tab closes it.
 
-If the arrow and divider ever end up the wrong way round (divider right of the arrow, so nothing can tuck), the menu says so and offers **Reset Arrow and Divider**, which puts them back in order without touching your other icons. It's also in Settings → Hiding.
+If the arrow and divider ever end up the wrong way round (divider right of the arrow, so nothing can tuck), the menu says so and offers **Reset Arrow and Divider**, which puts them back in order without touching your other icons. It's also in Settings → Hiding. If Tuck starts while another menu bar hider (or a second copy of Tuck) is tucked away, macOS puts Tuck's new icons behind it; Tuck waits for them to come on screen before checking the layout and tucking away.
 
 ### Always-hidden section
 

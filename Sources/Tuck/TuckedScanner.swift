@@ -109,26 +109,13 @@ enum TuckedScanner {
   }
 
   private static func items(_ app: AppRef) -> [Found] {
-    let el = AXUIElementCreateApplication(app.pid)
-    AXUIElementSetMessagingTimeout(el, 0.3)
-    guard let bar: AXUIElement = attribute(el, "AXExtrasMenuBar"),
-          let kids: [AXUIElement] = attribute(bar, kAXChildrenAttribute) else { return [] }
-    return kids.compactMap { k in
-      var p = CGPoint.zero, s = CGSize.zero
-      guard let pos: AXValue = attribute(k, kAXPositionAttribute), AXValueGetValue(pos, .cgPoint, &p),
-            let size: AXValue = attribute(k, kAXSizeAttribute), AXValueGetValue(size, .cgSize, &s) else { return nil }
-      let desc: String = attribute(k, kAXDescriptionAttribute) ?? ""
-      let title: String = attribute(k, kAXTitleAttribute) ?? ""
+    AXReader.items(pid: app.pid, bar: AXReader.extras, timeout: 0.3).map { k, frame in
+      let desc: String = AXReader.attribute(k, kAXDescriptionAttribute) ?? ""
+      let title: String = AXReader.attribute(k, kAXTitleAttribute) ?? ""
       let label = desc.isEmpty ? title : desc
-      let item = BarItem(app: app.name, label: label, frame: CGRect(origin: p, size: s), pid: app.pid, bundleID: app.bundleID)
+      let item = BarItem(app: app.name, label: label, frame: frame, pid: app.pid, bundleID: app.bundleID)
       return Found(item: item, element: k)
     }
-  }
-
-  private static func attribute<T>(_ el: AXUIElement, _ name: String) -> T? {
-    var value: CFTypeRef?
-    guard AXUIElementCopyAttributeValue(el, name as CFString, &value) == .success else { return nil }
-    return value as? T
   }
 
   /// Opens an icon's menu the way a click would.

@@ -4,6 +4,11 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- **Reset Arrow and Divider works on macOS 27.** macOS 27 remembers where menu bar icons go in a store of its own, which Reset couldn't clear, so the arrow and divider stayed the wrong way round. Reset now gives them new names, and macOS places them in order as it does new icons.
+- **Tuck no longer says its divider is on the wrong side when its icons are simply off screen.** Started while another menu bar hider (Ice, Bartender, Hidden Bar, a second copy of Tuck) is tucked away, macOS puts Tuck's new icons behind it. Tuck now waits for them to come on screen, then checks the layout and tucks away as usual, instead of refusing with a tip to drag the divider.
+
 ## 1.4.11
 
 - **Updates must carry Tuck's update signature.** If the signature file is missing or can't be fetched, Tuck no longer falls back to checking the certificate alone; it stops and says so.

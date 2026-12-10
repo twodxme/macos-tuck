@@ -71,7 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     model.applyLayout = { [weak self] name in self?.applyLayout(named: name) }
     model.copyDiagnostics = { [weak self] in
       guard let self else { return }
-      Diagnostics.copy(state: .init(mode: String(describing: self.status.mode), misplaced: self.status.isMisplaced,
+      Diagnostics.copy(state: .init(mode: String(describing: self.status.mode), misplaced: self.status.isMisplaced, offScreen: self.status.offScreen,
                                     tuckedCount: self.status.tucked.count, hiddenByNotch: self.status.hiddenByNotch.count,
                                     fill: self.status.fillSummary, restriction: self.status.restrictionSummary))
     }
