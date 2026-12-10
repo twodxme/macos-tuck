@@ -4,7 +4,7 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
-## Unreleased
+## 1.4.18
 
 - **Tuck's icon at the top of Settings always has rounded corners.** Run from some places, macOS handed it over square.
 - README: settings listed by section, as Settings shows them, and fresh screenshots of Settings and the menu.
