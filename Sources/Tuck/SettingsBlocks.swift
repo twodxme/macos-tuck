@@ -30,13 +30,16 @@ struct Subtitled: View {
 struct TuckLogo: View {
   let size: CGFloat
   var body: some View {
-    // macOS hands back the icon already masked, with the icon grid's ~10%
-    // transparent margin on each side, so draw it larger to fill `size`.
+    // The icon comes with the icon grid's ~10% transparent margin on each
+    // side, so it's drawn larger to fill `size`. Masked by macOS or not
+    // (that depends on how the app was opened), it's clipped to the same
+    // rounded square, so the corners always match.
     Image(nsImage: NSApp.applicationIconImage)
       .resizable()
       .interpolation(.high)
       .frame(width: size * 1.24, height: size * 1.24)
       .frame(width: size, height: size)
+      .clipShape(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
       .accessibilityHidden(true)
   }
 }

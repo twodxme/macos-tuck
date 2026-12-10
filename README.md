@@ -77,10 +77,10 @@ A notarized build (signed with an Apple Developer ID) would open with no prompt 
 
 Tuck sits in your menu bar all day, so here is exactly what it does and doesn't do, and how to check each point yourself.
 
-- **No network unless you ask.** Out of the box Tuck never connects to anything: no analytics, telemetry, crash reporting, or accounts. The one exception is updates, and only on request: clicking **Check Now** in Settings → General, or turning on *Check for updates automatically* (off by default), makes Tuck look up the latest release on GitHub's releases page (not its API, whose hourly limit shared networks run out of), at most once a day, with no cookies or identifiers beyond the version in its User-Agent. See [Updates](#updates). The other web addresses in the code are the *GitHub* and *Report an Issue* buttons in Settings → About, which open your browser. Check: `grep -rn "http" Sources/` (all in `Updater.swift` and the About pane).
+- **No network unless you ask.** Out of the box Tuck never connects to anything: no analytics, telemetry, crash reporting, or accounts. The one exception is updates, and only on request: clicking **Check Now** in Settings → General, or turning on *Check for updates automatically* (off by default), makes Tuck look up the latest release on GitHub's releases page (not its API, whose hourly limit shared networks run out of), at most once a day, with no cookies or identifiers beyond the version in its User-Agent. See [Updates](#updates). The other web addresses in the code are links you click, which open your browser: *GitHub* and *Report an Issue* in Settings → About, and Troubleshooting (this README's section). Check: `grep -rn "http" Sources/` (all in `Updater.swift`, `Help.swift` and the About pane).
 - **No permissions by default.** Accessibility is asked for only when you turn on **Count and list tucked icons** or allow it in Settings → Displays (on macOS 27, to hide tucked icons with macOS), and only to see and move menu bar icons. See [Permissions](#permissions).
-- **Writes only its own settings,** to `com.twodxme.tuck` in your user defaults. That includes, only with tracking on, which apps it has already checked for new icons how often you open each tucked icon (a week's worth, for the untuck suggestion), and when each shown icon was last clicked (for the tuck suggestion); turn either off and nothing is noted. One exception, only if you choose *Compact* or *Tight* icon spacing: the two macOS-wide keys `NSStatusItemSpacing` and `NSStatusItemSelectionPadding`. Setting spacing back to *macOS default* removes them.
-- **Small enough to read.** About 7,500 lines of Swift with no third-party dependencies, only Apple's frameworks. MIT licensed.
+- **Writes only its own settings,** to `com.twodxme.tuck` in your user defaults. That includes, only with tracking on, which apps it has already checked for new icons, how often you open each tucked icon (a week's worth, for the untuck suggestion), and when each shown icon was last clicked (for the tuck suggestion); turn either off and nothing is noted. One exception, only if you choose *Compact* or *Tight* icon spacing: the two macOS-wide keys `NSStatusItemSpacing` and `NSStatusItemSelectionPadding`. Setting spacing back to *macOS default* removes them.
+- **Small enough to read.** About 8,000 lines of Swift with no third-party dependencies, only Apple's frameworks. MIT licensed.
 - **Releases are built in public, and you can prove it.** Each release is built by [GitHub Actions](.github/workflows/release.yml) from the tagged commit, after the tests pass. Since 1.2.2 every `Tuck.zip` carries a signed [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations) (Sigstore), so you can check that a download came from this repository's workflow and which commit it was built from, and a SHA-256 checksum. Homebrew checks the checksum for you; for a manual download:
 
   ```bash
@@ -115,9 +115,9 @@ If you changed icon spacing, set it back to *macOS default* in Settings first, o
 
 ### The menu
 
-Right-click the arrow and Tuck's menu slides down out of the menu bar like a drawer: show or tuck away with one click, flip the everyday options, open a tucked icon, or get to Settings, the how-to, Troubleshooting, and Quit. Escape, a click elsewhere, or another click on the arrow closes it.
+Right-click the arrow and Tuck's menu slides down out of the menu bar like a drawer: show or tuck away with one click, flip the everyday options, open a tucked icon (or, with the timer beside it, show it for a while), apply a saved layout, turn on the Clean Bar, or get to Settings, the how-to, Troubleshooting, and Quit. Escape, a click elsewhere, or another click on the arrow closes it.
 
-<img src="docs/menu.png" alt="Tuck's menu: a dark panel with a Tuck card holding a Show Tucked Icons button and the shortcut, an Options card with Tuck away automatically, Tuck away on app switch and Always-hidden section switches, and Settings, how-to, Troubleshooting and Quit buttons" width="392">
+<img src="docs/menu.png" alt="Tuck's menu: a dark panel with a Tuck card holding a Show Tucked Icons button with the shortcut and a Clean Bar button, an Options card with Tuck away automatically, Tuck away on app switch and Always-hidden section switches, and Settings, how-to, Troubleshooting and Quit buttons" width="392">
 
 Tuck folds itself away after a few seconds, or as soon as you switch to another app, but never under the pointer or while a menu is open. Arrow keys move through the menu, Escape or ⌘-Tab closes it.
 
@@ -133,7 +133,7 @@ On macOS 27, **Clean Bar** in Tuck's menu (or `open tuck://clean`) tucks away an
 
 ### Tracking tucked icons
 
-Turn on **Settings → Count and list tucked icons** (it asks for Accessibility; see [Permissions](#permissions)) and Tuck can:
+Turn on **Settings → Tucked Icons → Count and list tucked icons** (it asks for Accessibility; see [Permissions](#permissions)) and Tuck can:
 
 - show **how many icons are tucked**, next to the arrow
 - list them in Settings with an **Untuck** button each, which moves the icon right of the arrow for you
@@ -142,7 +142,7 @@ Turn on **Settings → Count and list tucked icons** (it asks for Accessibility;
 - **a shortcut per icon**: give a tucked icon ⌃⌥1 to ⌃⌥9 in Settings → Tucked Icons, and that shortcut opens its menu straight away
 - **show new icons**: macOS puts a newly launched menu bar app's icon at the far left, which is behind Tuck's divider. When a menu bar app Tuck hasn't seen before launches, Tuck peeks: if the app added an icon, Tuck stays open with it marked *New*; if not, it tucks away again and won't check that app again
 - **spot icons behind the notch**: the menu names the icons hidden under the camera housing, where macOS draws nothing, with **Tuck Away** to move them left of the divider
-- **layouts** *(experimental)*: save which icons are tucked under a name (Work, Home) in Settings → Layouts, and apply one later, from Settings, from a button in Tuck's menu, or with a shortcut of its own (⌃⌥⇧1 to ⌃⌥⇧9); Tuck moves the icons across the divider for you
+- **layouts**: save which icons are tucked under a name (Work, Home) in Settings → Layouts, and apply one later, from Settings, from a button in Tuck's menu, or with a shortcut of its own (⌃⌥⇧1 to ⌃⌥⇧9); Tuck moves the icons across the divider for you
 - **change by itself**: rules in Settings → Layouts apply one when a display other than the Mac's own is connected, when an app is open, or between two times of day; the first rule that matches wins, and *When nothing matches* can name a layout to go back to. Tuck checks when displays change, apps open or quit, a rule's time comes round, or the Mac wakes, and waits while a mouse button is down, since moving icons borrows the pointer for a moment. macOS doesn't tell apps which Focus is on, so for a Focus make a Shortcuts personal automation that opens `tuck://layout/Work`
 - **suggest untucking**: if you open the same tucked icon five times in a week, the menu offers to move it back into view (or not to ask again). The counts stay on your Mac
 - **show for a while**: the timer button beside a tucked icon in Tuck's menu brings it out for 10 minutes (Settings → Tucked Icons sets how long), to watch a download, say, then tucks it away again. On macOS 27 that app's icons are simply shown on top while Tuck is tucked away, with nothing moved; otherwise Tuck moves the icon out and back
@@ -170,7 +170,7 @@ open tuck://help        # open Troubleshooting, below, in your browser
 open tuck://clean       # Clean Bar: every app's icon off the bar, or back (macOS 27)
 ```
 
-In the Shortcuts app, use the **Open URLs** action with any of these: that's how a Focus, a time of day or a location can drive Tuck.
+In the Shortcuts app, use the **Open URLs** action with any of these: that's how a Focus or a location can drive Tuck. Displays, apps and times of day are built in: see *change by itself* under [Tracking tucked icons](#tracking-tucked-icons).
 
 ### Switching from another menu bar app
 
@@ -214,44 +214,75 @@ Settings has seven sections in a sidebar: General, Hiding, Displays, Tucked Icon
   <img src="docs/settings-appearance.png" alt="Tuck's Settings, Appearance section: arrow styles as tiles, divider and tooltip switches, and icon spacing" width="49%">
 </p>
 
+Each section's settings, in the order Settings shows them:
+
+**General**
+
 | Setting | Default | |
 |---|---|---|
 | **Open on** | Click | *Hover* opens when the pointer reaches the arrow and closes once it leaves the menu bar. |
+| **Shortcut** | ⌥⌘\\ | Also ⌃⌥⌘T, ⇧⌘\\, ⌃⌥\\, ⌥⌘/, ⌃⌥⌘O, or none. Tap to toggle, hold to peek. |
+| **Check for updates automatically** | off | Once a day, from GitHub. See [Updates](#updates). |
+| **Install updates automatically** | off | Needs automatic checks, and Tuck in a folder it can update (not run straight from the download). Only updates signed with Tuck's update key install. |
+| **Show tucked icons at launch** | off | |
+| **Launch at login** | off | Tuck must be in /Applications. |
+| **Settings file** | | *Back Up Settings…* and *Load Settings…*. See [Backup](#backup). |
+
+**Hiding**
+
+| Setting | Default | |
+|---|---|---|
 | **Tuck away automatically** | on, 10 s | 1–300 seconds. Waits while the pointer is in the menu bar or a menu is open. |
 | **Tuck away on app switch** | on | |
 | **Open while ⌘-dragging menu bar icons** | off | Opens as you start rearranging, so icons can be dropped into the tucked area. |
-| **Stay open on displays without a notch** | off | In Settings → Displays, like the next three. Tuck doesn't tuck away by itself (at launch, on a timer, on app switch) while the menu bar is on a display with room to spare. Clicks and the shortcut still work. |
+| **Always-hidden section** | off | |
+| **Reset Arrow and Divider** | | Under *Arrow and divider* (also `tuck://reset-layout`). Puts the arrow and divider back in order. |
+
+**Displays**
+
+| Setting | Default | |
+|---|---|---|
 | **Take tucked icons off the menu bar** | on | macOS 27, every display. Instead of pushing tucked icons past the divider (which makes macOS show its own « button for them, at the far left on a display without a notch), Tuck asks macOS to keep only the shown apps' icons on the bar. See [How it works](#how-it-works) for what macOS hides along with them. Needs Accessibility, to see which icons are shown; without it, or on an older macOS, Tuck uses the divider. |
+| **Hide those icons too while tucked away** | off | macOS 27, shown only when an app can't stay on the bar under macOS's restriction (see [How it works](#how-it-works)). Tucked away, macOS hides that app's icons too, so no « appears; open, they show. |
 | **Hide macOS's own icons left of the divider too** | on | macOS 27, with tucked icons taken off the bar. macOS keeps its own items (clock, Wi-Fi, battery…) on the bar unless told otherwise; Tuck tells it to let go of the ones you ⌘-dragged left of the divider, recognized by the name their menu bar item carries. One it doesn't recognize stays. |
 | **Show the front app's icons while tucked away** | off | macOS 27, with tucked icons taken off the bar. The app you're using shows its own tucked icons (in place, left of the divider), and they go again when you switch away. Nothing is moved. |
-| **Hide those icons too while tucked away** | off | macOS 27, shown only when an app can't stay on the bar under macOS's restriction (see [How it works](#how-it-works)). Tucked away, macOS hides that app's icons too, so no « appears; open, they show. |
+| **Stay open on displays without a notch** | off | Tuck doesn't tuck away by itself (at launch, on a timer, on app switch) while the menu bar is on a display with room to spare. Clicks and the shortcut still work. |
 | **Fill the menu bar on displays without a notch** | on | On a display without a notch, tucked icons could stay in view at the far left: beside a short app menu the divider can't reach (macOS won't let one item span more than half the screen), and beside a long one macOS drops the divider. While tucked away there, Tuck sizes the divider to the front app's menu and widens its arrow leftwards with blank space for the rest (clicks on the blank part do nothing). Needs Accessibility, to measure the app menu. |
-| **Show tucked icons at launch** | off | |
-| **Shortcut** | ⌥⌘\\ | Also ⌃⌥⌘T, ⇧⌘\\, ⌃⌥\\, ⌥⌘/, ⌃⌥⌘O, or none. Tap to toggle, hold to peek. |
-| **Launch at login** | off | Tuck must be in /Applications. |
-| **Check for updates automatically** | off | Once a day, from GitHub. See [Updates](#updates). |
-| **Install updates automatically** | off | Needs automatic checks, and Tuck in a folder it can update (not run straight from the download). Only updates signed with Tuck's update key install. |
-| **Always-hidden section** | off | |
-| **Count and list tucked icons** | off | Needs Accessibility. |
+
+**Tucked Icons** (everything below *Count and list tucked icons* needs it)
+
+| Setting | Default | |
+|---|---|---|
+| **Count and list tucked icons** | off | Needs Accessibility. **Repair Permission** shows under it when Accessibility is on in System Settings but not working. |
 | **Show count on the arrow** | on | |
-| **Show new icons when apps add them** | on | Needs tracking. |
-| **Warn about icons hidden behind the notch** | on | Needs tracking. |
-| **Suggest untucking icons I open often** | on | Needs tracking. Off counts nothing; *Forget* clears the counts. |
-| **Suggest tucking icons I never click** | on | Needs tracking. Listens for clicks in the menu bar to note which icon each lands on. Off listens for nothing; *Forget* clears the click times too. |
-| **Show layouts in Tuck's menu** | on | Saved layouts as one-click buttons in Tuck's menu. |
-| **Tidy up once a week** | off | Under *Change by itself*: applies the chosen layout again every seven days, when no rule matches, so icons dragged across since go back. The first tidy comes a week after you turn it on. |
-| **Show for a while** | 10 minutes | 1–240. How long the timer button in Tuck's menu brings a tucked icon out. |
-| **Change by itself** | none | Rules in Settings → Layouts: a display connected, an app open, or between two times, each applying a layout; plus *When nothing matches*. Needs tracking. |
-| **Per-icon shortcuts** | none | ⌃⌥1 to ⌃⌥9, one icon each. All assigned ones are listed under *Icon shortcuts*, tucked right now or not. |
-| **Layout shortcuts** | none | ⌃⌥⇧1 to ⌃⌥⇧9, one layout each, picked beside it under *Layouts*. Pressing one applies that layout. Needs tracking, like the layouts themselves. |
+| **Show new icons when apps add them** | on | |
+| **Warn about icons hidden behind the notch** | on | The menu names them, with **Tuck Away**. |
+| **Suggest untucking icons I open often** | on | Off counts nothing. |
+| **Suggest tucking icons I never click** | on | Listens for clicks in the menu bar to note which icon each lands on. Off listens for nothing. |
+| **Open and click counts** | | **Forget** clears both suggestions' counts, and the suggestions you turned down. |
+| **Show for a while** | 10 min | 1–240 minutes. How long the timer button in Tuck's menu brings a tucked icon out. |
 | **Quick open shortcut** | none | Same choices as the main shortcut; ignored if they clash. |
+| **Per-icon shortcuts** | none | ⌃⌥1 to ⌃⌥9, one icon each, picked beside it under *Tucked now*. All assigned ones are listed under *Icon shortcuts*, tucked right now or not. |
+
+**Layouts** (needs *Count and list tucked icons*)
+
+| Setting | Default | |
+|---|---|---|
+| **Layout shortcuts** | none | ⌃⌥⇧1 to ⌃⌥⇧9, one layout each, picked beside it under *Saved layouts*. Pressing one applies that layout. |
+| **Show layouts in Tuck's menu** | on | Saved layouts as one-click buttons in Tuck's menu. |
+| **Change by itself** | none | Rules: a display connected, an app open, or between two times, each applying a layout. The first that matches wins. |
+| **Tidy up once a week** | off | Applies the chosen layout again every seven days, when no rule matches, so icons dragged across since go back. The first tidy comes a week after you turn it on. |
+| **When nothing matches** | Leave as they are | Or a layout to go back to when no rule matches. |
+
+**Appearance**
+
+| Setting | Default | |
+|---|---|---|
 | **Arrow** | Chevron | Arrow, Triangle, Double chevron, Dots, or Emoji: any emoji (or character) you type or choose, shown in place of the arrow whether open or tucked away. Emoji keep their colors; a letter or symbol follows the menu bar's light or dark look. A preview above the choices shows the arrow tucked away and open. |
 | **Fade the emoji while open** | on | With an emoji arrow: drawn faded while Tuck is open, since an emoji doesn't turn around like the arrow. |
 | **Show divider while open** | on | |
 | **Show tooltip on the arrow** | on | |
-| **Reset Arrow and Divider** | | Settings → Hiding (also `tuck://reset-layout`). Puts the arrow and divider back in order. |
-| **Repair Permission** | | Settings → Tucked Icons, shown when Accessibility is on in System Settings but not working. |
-| **Menu bar icon spacing** | macOS default | *Compact* or *Tight* fit more icons beside the notch. Changes every app's spacing; apps pick it up when they relaunch, all of them after you log out. |
+| **Icon spacing** | macOS default | *Compact* or *Tight* fit more icons beside the notch. Changes every app's spacing; apps pick it up when they relaunch, all of them after you log out. |
 
 Settings live in `com.twodxme.tuck` defaults, so `defaults write com.twodxme.tuck autoHideSeconds -int 30` works too, and takes effect at once. Values Tuck doesn't understand fall back to the default. Only settings you've changed are stored, so if a later version improves a default you get it.
 
@@ -286,7 +317,7 @@ Tuck is built to disappear. Here it is in Activity Monitor a few minutes after l
 ![Activity Monitor filtered to Tuck: 0.0 % CPU, 0.59 seconds of CPU time, 4 threads, 0 idle wake ups](docs/activity-monitor.png)
 
 - **Update checks are opt-in and scheduled by macOS**, once a day, only if you turn them on.
-- **Nothing polls.** Timers exist only while Tuck is open (auto-hide, hover) and carry tolerance, so macOS can batch them with its own wakeups.
+- **Nothing polls.** Timers run while Tuck is open (auto-hide, hover), plus single timers for what you set up yourself: a layout rule's next time, the weekly tidy-up, an icon shown for a while. All carry tolerance, so macOS can batch them with its own wakeups.
 - **Listeners are event-driven and scoped.** The app-switch observer exists only while open, or while tucked on a display without a notch (to size the divider to the front app's menu, which also follows the front app's windows); the ⌘-drag monitor and the app-launch observer (for new icons) only while tucked, and only if you turned them on. With tracking on, a mouse-press monitor notes which menu bar icon a click lands on (for *Suggest tucking*), asking Accessibility only for clicks in the menu bar; layout rules, if you have any, listen for displays changing, apps opening and quitting, and waking, plus one timer to the next rule's time (or the next weekly tidy-up). With *Show the front app's icons* on, an app-switch observer runs while tucked away; *Show for a while* sets one timer for when the icon goes again. On macOS 27, with tucked icons taken off the bar: CoreAudio and CoreMediaIO tell Tuck when a microphone or camera turns on or off, and while Tuck holds macOS's restriction it watches for MenuBarAgent restarting.
 - **Accessibility scans run only while open**, plus a quick read of the menu bar on displays without a notch when the bar changes, and on macOS 27 one read half a second after Tuck opens or tucks away (whose icons are shown). All of it runs in the background, asking apps in parallel with a short timeout so a frozen app can't stall them (~0.3 s).
 - **Small build**: optimized for size and stripped; the universal binary is about 1 MB, the whole app (icon included) about 2.3 MB.
@@ -299,7 +330,7 @@ macOS gives apps no way to hide another app's menu bar icon. Tuck adds a divider
 
 Recent macOS drops a menu bar item wider than about half the screen, so the divider is sized to just past the space right of the notch (or just under half the screen without one) instead of a fixed huge width, and resized when displays change. On a display without a notch the right length depends on the front app's menu: too short leaves room beside it for icons, too long and macOS drops the divider. So there Tuck sizes the divider to that menu, read through Accessibility (every running app's, so a switch is answered at once, then checked), and the arrow, right against the divider, takes any rest as blank space of its own. The always-hidden divider, stretched while Tuck is open, is sized the same way. Tuck also measures again when icons right of the arrow come or go, and when a window opens or comes forward in the front app, since a menu can change length without an app switch. Tuck refuses to collapse if the divider ends up right of its arrow (that would push the arrow away too) and says so in the arrow's tooltip.
 
-On macOS 27 Tuck doesn't push tucked icons anywhere. Pushed past the divider, they no longer fit, and macOS 27 puts icons that don't fit behind a « button of its own at the left end of the icons: right after the app menu on a display without a notch, however the divider is sized. Instead, Tuck holds the visibility restriction macOS uses for exam mode: macOS keeps only the named apps' icons on the bar and takes the rest off, with nothing left over to overflow. Tuck names the apps with an icon right of the arrow, learned by reading the bar while it's open, and lets go when you open it. macOS ends the restriction the moment Tuck lets go, quits or crashes, so icons can't be left hidden. It's an undocumented interface (the same one other menu bar managers use on macOS 27), so Tuck looks it up as it runs and uses the divider on a macOS without it. What macOS does while a restriction is held:
+On macOS 27 Tuck doesn't push tucked icons anywhere. Pushed past the divider, they no longer fit, and macOS 27 puts icons that don't fit behind a « button of its own at the left end of the icons: right after the app menu on a display without a notch, however the divider is sized. Instead, Tuck holds the visibility restriction macOS uses for exam mode: macOS keeps only the named apps' icons on the bar and takes the rest off, with nothing left over to overflow. Tuck names the apps with an icon right of the arrow, learned by reading the bar while it's open, and lets go when you open it. The Clean Bar names none but Tuck; *Show the front app's icons* and *Show for a while* add an app to the list while tucked away, which is why they move nothing. macOS ends the restriction the moment Tuck lets go, quits or crashes, so icons can't be left hidden. It's an undocumented interface (the same one other menu bar managers use on macOS 27), so Tuck looks it up as it runs and uses the divider on a macOS without it. What macOS does while a restriction is held:
 
 - It keeps or hides an app's icons together. An app with icons on both sides of the divider stays.
 - Of its own items it keeps the clock, Control Center, battery, Wi-Fi, Bluetooth, sound, displays, keyboard and screen mirroring, except those you ⌘-dragged left of the divider (with *Hide macOS's own icons left of the divider too*). Focus, Now Playing and Live Activities leave the bar while Tuck is tucked away. So does the camera and microphone indicator, so Tuck lets go of the restriction (and uses the divider) whenever a camera or microphone is on.
@@ -362,6 +393,7 @@ scripts/strings.py              # after changing UI text: regenerate Resources/*
                                 # from scripts/translations.py (--check: what's missing)
 scripts/build-app.sh --dev      # "Tuck Dev": runs next to an installed Tuck (own settings,
                                 # own menu bar items, tuck-dev:// links, orange arrow)
+scripts/install-local.sh        # build, sign with ~/tuck-signing and install to /Applications
 scripts/make-icon.sh            # redraw Resources/AppIcon.icns from scripts/make-icon.swift
 scripts/make-trust-card.sh      # redraw the privacy card in docs/
 /usr/bin/log stream --level info --predicate 'subsystem == "com.twodxme.tuck"'
