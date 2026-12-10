@@ -4,7 +4,7 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
-## Unreleased
+## 1.4.16
 
 - **Settings → About is no longer cut off at the top and bottom.** It scrolls like the other sections, and its buttons sit on two rows so longer translations fit.
 
