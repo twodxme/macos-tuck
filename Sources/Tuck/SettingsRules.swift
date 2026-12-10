@@ -12,6 +12,13 @@ struct RulesSection: View {
       ForEach(model.s.layoutRules.indices, id: \.self) { i in
         RuleRow(model: model, index: i)
       }
+      Picker(selection: $model.s.tidyLayout) {
+        Text(L("Off")).tag("")
+        ForEach(model.layouts.names, id: \.self) { Text($0).tag($0) }
+      } label: {
+        Subtitled(L("Tidy up once a week"),
+                  L("Applies this layout again every seven days, when no rule matches, so icons dragged across since go back."))
+      }
       HStack {
         Picker(L("When nothing matches"), selection: $model.s.layoutOtherwise) {
           Text(L("Leave as they are")).tag("")

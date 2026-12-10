@@ -38,6 +38,7 @@
 "Another of Tuck's shortcuts uses this combination. Pick another." = "Tuck 的另一个快捷键已使用此组合。请另选一个。";
 "App" = "应用";
 "Appearance" = "外观";
+"Applies this layout again every seven days, when no rule matches, so icons dragged across since go back." = "在没有规则匹配时，每七天重新应用此布局，让之后被拖动的图标回到原处。";
 "Apply" = "应用";
 "Apply %@" = "应用 %@";
 "Apply a saved layout" = "应用已存储的布局";
@@ -47,6 +48,7 @@
 "Back Up Settings…" = "备份设置…";
 "Backup" = "备份";
 "Between" = "时间段";
+"Bring Icons Back" = "恢复图标";
 "Change by itself" = "自动切换";
 "Changes spacing for every app's icon, so more fit beside the notch. Apps pick it up when they relaunch; log out to apply it everywhere." = "更改所有应用图标的间距，让刘海旁能放下更多图标。应用重新打开后生效；退出登录后全部生效。";
 "Check Now" = "立即检查";
@@ -54,6 +56,7 @@
 "Checking…" = "正在检查…";
 "Chevron" = "尖角";
 "Choose…" = "选择…";
+"Clean Bar" = "清爽菜单栏";
 "Clear the open and click counts, and the suggestions you turned down" = "清除打开和点按次数，以及你拒绝过的建议";
 "Click" = "点按";
 "Compact" = "紧凑";
@@ -98,6 +101,8 @@
 "GitHub is busy right now. Try again later." = "GitHub 当前繁忙，请稍后再试。";
 "Got it" = "知道了";
 "Hide Always-Hidden Icons" = "隐藏始终隐藏的图标";
+"Hide every app's icon, for presenting or sharing your screen. macOS's own stay." = "隐藏所有应用的图标，适合演示或共享屏幕。macOS 自带的图标保留。";
+"Hide macOS's own icons left of the divider too" = "也隐藏分隔符左侧的 macOS 图标";
 "Hide those icons too while tucked away" = "收起时也隐藏这些图标";
 "Hiding" = "隐藏";
 "Hold ⌘ and drag a menu bar icon left of Tuck's divider to tuck it, right of the arrow to bring it back." = "按住 ⌘ 将菜单栏图标拖到 Tuck 分隔线左侧即可收起，拖到箭头右侧即可恢复。";
@@ -145,6 +150,7 @@
 "Not needed: macOS takes tucked icons off the menu bar" = "无需：macOS 正将收起的图标移出菜单栏";
 "Notes which menu bar icon each click lands on, and offers to tuck away ones not clicked in a month. Nothing leaves your Mac." = "记录每次点按落在哪个菜单栏图标上，并建议收起一个月没点过的图标。数据不会离开你的 Mac。";
 "Nothing tucked, or Tuck hasn't looked yet." = "没有收起的图标，或 Tuck 还没查看。";
+"Off" = "关";
 "On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown." = "在 macOS 27 上，由 macOS 自己隐藏收起的图标，因此菜单栏左侧不会为它们显示 « 按钮。需要辅助功能权限，以查看哪些图标在显示。";
 "One file with your settings, shortcuts, layouts and rules, to keep or to load on another Mac. Open counts and click times stay on this Mac." = "一个包含你的设置、快捷键、布局和规则的文件，可保存或在另一台 Mac 上载入。打开和点按记录留在这台 Mac 上。";
 "Only updates signed with Tuck's update key install by themselves." = "只有用 Tuck 更新密钥签名的更新才会自动安装。";
@@ -195,15 +201,20 @@
 "Shortcut used by macOS" = "macOS 已使用的快捷键";
 "Shortcut: %@" = "快捷键：%@";
 "Shortcuts that open a tucked icon's menu" = "打开已收起图标菜单的快捷键";
+"Show %@ for %d minutes" = "显示 %@ %d 分钟";
 "Show Always-Hidden Icons Too" = "同时显示始终隐藏的图标";
 "Show Me" = "显示位置";
 "Show Tuck's Menu" = "显示 Tuck 菜单";
 "Show Tucked Icons" = "显示收起的图标";
 "Show count on the arrow" = "在箭头上显示数量";
 "Show divider while open" = "打开时显示分隔线";
+"Show every icon again" = "重新显示所有图标";
+"Show for a while: %d minutes" = "暂时显示：%d 分钟";
+"Show it for %d minutes, then tuck it away again" = "显示 %d 分钟，然后再收起";
 "Show layouts in Tuck's menu" = "在 Tuck 菜单中显示布局";
 "Show new icons when apps add them" = "应用添加新图标时显示";
 "Show or hide tucked icons" = "显示或隐藏收起的图标";
+"Show the front app's icons while tucked away" = "收起时显示最前方应用的图标";
 "Show the icons tucked left of the divider" = "显示收在分隔线左侧的图标";
 "Show tooltip on the arrow" = "在箭头上显示提示";
 "Show tucked icons" = "显示收起的图标";
@@ -222,6 +233,7 @@
 "Take tucked icons off the menu bar" = "将收起的图标移出菜单栏";
 "Tap the shortcut to show or hide. Hold it to peek: icons tuck away again when you let go." = "按一下快捷键可显示或隐藏。按住可临时查看：松开后图标会再次收起。";
 "That file isn't a Tuck settings backup." = "该文件不是 Tuck 设置备份。";
+"The app you're using shows its own tucked icons, and they go again when you switch away." = "你正在使用的应用会显示它收起的图标，切换到别的应用后会再次隐藏。";
 "The download doesn't match its checksum." = "下载内容与其校验和不符。";
 "The download isn't Tuck." = "下载内容不是 Tuck。";
 "The download isn't signed by Tuck's certificate." = "下载内容未使用 Tuck 的证书签名。";
@@ -231,7 +243,9 @@
 "The download's version doesn't match the release." = "下载内容的版本与发行版不符。";
 "The release has no checksum." = "发行版没有校验和。";
 "The release's checksum is unreadable." = "无法读取发行版的校验和。";
+"The timer button beside a tucked icon, in Tuck's menu, brings it out this long, then tucks it away again." = "在 Tuck 菜单中，点按收起图标旁的计时器按钮，它会显示这么久，然后再收起。";
 "This release isn't signed, so Tuck can't verify it. Download it instead." = "此版本未签名，Tuck 无法验证。请改为下载。";
+"Tidy up once a week" = "每周整理一次";
 "Tight" = "更紧凑";
 "To" = "到";
 "Tracking" = "检测";
@@ -285,6 +299,7 @@
 "What you get" = "你将获得";
 "When" = "当";
 "When nothing matches" = "都不匹配时";
+"Wi-Fi, battery, the clock and the like, if you ⌘-drag them left of the divider. Otherwise macOS keeps them on the bar." = "Wi‑Fi、电池、时钟等，如果你按住 ⌘ 把它们拖到分隔符左侧。否则 macOS 会把它们留在菜单栏上。";
 "You haven't clicked %@ in a month." = "你一个月没点按过 %@ 了。";
 "You haven't clicked %d icons in a month: %@." = "你有 %d 个图标一个月没点按过了：%@。";
 "You often open %@." = "你经常打开 %@。";

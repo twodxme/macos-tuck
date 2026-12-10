@@ -91,6 +91,16 @@ struct DisplaysPane: View {
             }
           default: EmptyView()
           }
+          if MenuBarRestriction.isAvailable {
+            Toggle(isOn: $model.s.hideTuckedSystemItems) {
+              Subtitled(L("Hide macOS's own icons left of the divider too"),
+                        L("Wi-Fi, battery, the clock and the like, if you ⌘-drag them left of the divider. Otherwise macOS keeps them on the bar."))
+            }
+            Toggle(isOn: $model.s.showFrontAppIcons) {
+              Subtitled(L("Show the front app's icons while tucked away"),
+                        L("The app you're using shows its own tucked icons, and they go again when you switch away."))
+            }
+          }
         }
       } header: {
         SectionTitle(L("All displays"))

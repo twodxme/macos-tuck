@@ -100,6 +100,9 @@ struct BarItem: Equatable, Sendable {
   /// Its place, left to right, among icons of the same app with the same
   /// label (an app may have several unlabeled icons). Set by `numberSiblings`.
   var ordinal = 0
+  /// macOS's own items: the identifier their menu bar item carries
+  /// ("com.apple.menuextra.clock"), for hiding them with the restriction.
+  var systemID: String? = nil
 
   /// Names this icon across scans and launches (pids and positions change).
   var key: String { "\(bundleID ?? app)|\(label)|\(ordinal)" }

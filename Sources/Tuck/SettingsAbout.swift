@@ -83,6 +83,7 @@ struct AboutPane: View {
     ("reset-layout", L("Reset Arrow and Divider")),
     ("guide", L("Point out the divider in the menu bar")),
     ("help", L("Troubleshooting")),
+    ("clean", L("Clean Bar")),
     ("layout/Work", L("Apply a saved layout")),
   ]
 }

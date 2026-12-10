@@ -236,6 +236,28 @@ import Testing
     #expect(tucked == 1 && dismissed == 1)
   }
 
+  @Test func showForAWhileAndCleanBar() {
+    var s = TuckSettings()
+    s.trackTucked = true
+    let m = PanelModel()
+    var shown: [String] = [], cleaned = 0
+    m.tucked = [item("Slack", 500), item("Dropbox", 530)]
+    m.showForMinutes = 10
+    m.showForAWhile = { shown.append($0.app) }
+    m.cleanBarAvailable = true
+    m.toggleCleanBar = { cleaned += 1 }
+    let v = card(m, s)
+    #expect(ambiguous(v).isEmpty)
+    #expect(v.frame.width == MenuPanel.width)
+    press("Show Dropbox for 10 minutes", in: v)
+    press("Clean Bar", in: v)
+    #expect(shown == ["Dropbox"] && cleaned == 1)
+    m.cleanBar = true
+    #expect(labels(card(m, s)).contains("Bring Icons Back"))
+    m.showForMinutes = 0
+    #expect(!labels(card(m, s)).contains("Show Dropbox for 10 minutes"))
+  }
+
   @Test func layoutsGetOneClickButtons() {
     let m = PanelModel()
     var applied: [String] = []

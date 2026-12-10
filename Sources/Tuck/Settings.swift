@@ -146,6 +146,16 @@ struct TuckSettings: Equatable {
   var layoutRules: [LayoutRule] = []
   /// The layout applied when no rule holds; empty leaves things as they are.
   var layoutOtherwise = ""
+  /// Tidy on schedule: once a week, when no rule holds, apply this layout
+  /// again, so icons dragged across since drift back. Empty: off.
+  var tidyLayout = ""
+  /// On macOS 27, hide macOS's own items (Wi-Fi, battery, clock…) dragged
+  /// left of the divider too, while tucked away with the restriction.
+  var hideTuckedSystemItems = true
+  /// On macOS 27, while tucked away, show the front app's own icons.
+  var showFrontAppIcons = false
+  /// How long "Show for a while" brings a tucked icon out, in minutes.
+  var showForMinutes = 10
   /// Ask GitHub for a newer Tuck once a day. Off by default: Tuck stays
   /// off the network unless asked.
   var autoCheckUpdates = false
@@ -165,6 +175,7 @@ struct TuckSettings: Equatable {
   var customHotKey: HotKeyCombo?
 
   static let secondsRange = 1...300
+  static let minutesRange = 1...240
   static let iconSlots = 1...9
 
   enum Key {
@@ -181,6 +192,8 @@ struct TuckSettings: Equatable {
     static let layoutShortcuts = "layoutShortcuts"
     static let suggestTucking = "suggestTucking", layoutsInMenu = "layoutsInMenu"
     static let layoutRules = "layoutRules", layoutOtherwise = "layoutOtherwise"
+    static let tidyLayout = "tidyLayout", hideTuckedSystemItems = "hideTuckedSystemItems"
+    static let showFrontAppIcons = "showFrontAppIcons", showForMinutes = "showForMinutes"
     static let iconShortcuts = "iconShortcuts", suggestUntuck = "suggestUntuck", warnAboutNotch = "warnAboutNotch"
     static let autoCheckUpdates = "autoCheckUpdates", autoInstallUpdates = "autoInstallUpdates"
     static let collapsedLength = "collapsedLength", customHotKey = "customHotKey"
@@ -189,6 +202,7 @@ struct TuckSettings: Equatable {
                       collapseOnAppSwitch, openWhileDragging, alwaysHidden, trackTucked, showCount,
                       quickOpenHotKey, spacing, keepOpenWithoutNotch, fillWithoutNotch, hideWithMacOS, hideUnkeepable, revealNewIcons, iconShortcuts,
                       layoutShortcuts, suggestTucking, layoutsInMenu, layoutRules, layoutOtherwise,
+                      tidyLayout, hideTuckedSystemItems, showFrontAppIcons, showForMinutes,
                       suggestUntuck, warnAboutNotch, autoCheckUpdates, autoInstallUpdates,
                       collapsedLength, customHotKey]
   }
@@ -230,6 +244,12 @@ struct TuckSettings: Equatable {
     s.layoutsInMenu = bool(Key.layoutsInMenu, s.layoutsInMenu)
     s.layoutRules = (d.array(forKey: Key.layoutRules) ?? []).compactMap(LayoutRule.init(plist:))
     s.layoutOtherwise = d.string(forKey: Key.layoutOtherwise) ?? ""
+    s.tidyLayout = d.string(forKey: Key.tidyLayout) ?? ""
+    s.hideTuckedSystemItems = bool(Key.hideTuckedSystemItems, s.hideTuckedSystemItems)
+    s.showFrontAppIcons = bool(Key.showFrontAppIcons, s.showFrontAppIcons)
+    if d.object(forKey: Key.showForMinutes) != nil {
+      s.showForMinutes = min(minutesRange.upperBound, max(minutesRange.lowerBound, d.integer(forKey: Key.showForMinutes)))
+    }
     s.autoCheckUpdates = bool(Key.autoCheckUpdates, s.autoCheckUpdates)
     s.autoInstallUpdates = bool(Key.autoInstallUpdates, s.autoInstallUpdates)
     s.iconShortcuts = validIconShortcuts(d.dictionary(forKey: Key.iconShortcuts) ?? [:])
@@ -288,6 +308,10 @@ struct TuckSettings: Equatable {
     put(layoutsInMenu, base.layoutsInMenu, Key.layoutsInMenu, layoutsInMenu)
     put(layoutRules, base.layoutRules, Key.layoutRules, layoutRules.map(\.plist))
     put(layoutOtherwise, base.layoutOtherwise, Key.layoutOtherwise, layoutOtherwise)
+    put(tidyLayout, base.tidyLayout, Key.tidyLayout, tidyLayout)
+    put(hideTuckedSystemItems, base.hideTuckedSystemItems, Key.hideTuckedSystemItems, hideTuckedSystemItems)
+    put(showFrontAppIcons, base.showFrontAppIcons, Key.showFrontAppIcons, showFrontAppIcons)
+    put(showForMinutes, base.showForMinutes, Key.showForMinutes, showForMinutes)
     put(autoCheckUpdates, base.autoCheckUpdates, Key.autoCheckUpdates, autoCheckUpdates)
     put(autoInstallUpdates, base.autoInstallUpdates, Key.autoInstallUpdates, autoInstallUpdates)
     put(iconShortcuts, base.iconShortcuts, Key.iconShortcuts, iconShortcuts)

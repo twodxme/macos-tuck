@@ -68,7 +68,102 @@ extension StatusController {
     Concealment.keepSet(mayConceal: mayConceal, hides: hides(mode), scanned: shownArrowInset != nil,
                         shown: mode == .collapsed ? shownApps : openShownApps,
                         collapsed: mode == .collapsed, hideUnkeepable: settings.hideUnkeepable,
-                        isBlocked: isBlocked)
+                        isBlocked: isBlocked, clean: cleanBar, extra: extraShown)
+  }
+
+  /// Shown on top while tucked away: apps brought out for a while, the
+  /// front app's icons, and which of macOS's own items to keep.
+  var extraShown: Set<String> {
+    let now = Date()
+    var extra = Set(shownForAWhile.filter { $0.value > now }.keys)
+    if settings.showFrontAppIcons, let front = frontApp { extra.insert(front) }
+    if settings.hideTuckedSystemItems { extra.formUnion(systemKeep) }
+    return extra
+  }
+
+  /// What's shown on top changed: hold the restriction again if it hides
+  /// the tucked-away bar now (no need to set the whole mode again).
+  func refreshConcealment() {
+    guard mode == .collapsed, concealed, restriction.isHeld, let set = concealSet(for: .collapsed),
+          set != restriction.allowed else { return }
+    restriction.hold(allowing: set)
+  }
+
+  // MARK: - clean bar, front app, shown for a while
+
+  /// Every app's icons off the bar (tucked away), or back. Needs macOS's
+  /// restriction; without it, this just tucks away.
+  func toggleCleanBar() {
+    if cleanBar { cleanBar = false; setMode(.collapsed); onStateChange(); return }
+    if expanded { collapse() }
+    cleanBar = mode == .collapsed
+    setMode(mode)
+    onStateChange()
+  }
+
+  /// The clean bar can hide every icon right now.
+  var cleanBarWorks: Bool { mayConceal }
+
+  func watchFrontAppIcons(_ on: Bool) {
+    if on, frontAppObserver == nil {
+      frontApp = Self.frontBundleID()
+      frontAppObserver = NSWorkspace.shared.notificationCenter.addObserver(
+        forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+      ) { [weak self] _ in
+        MainActor.assumeIsolated {
+          guard let self else { return }
+          self.frontApp = Self.frontBundleID()
+          self.refreshConcealment()
+        }
+      }
+    } else if !on {
+      if let o = frontAppObserver { NSWorkspace.shared.notificationCenter.removeObserver(o) }
+      frontAppObserver = nil
+      frontApp = nil
+    }
+  }
+
+  private static func frontBundleID() -> String? {
+    guard let id = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+          !Concealment.ownBundleIDs.contains(id) else { return nil }
+    return id
+  }
+
+  /// Brings a tucked icon out for `settings.showForMinutes`, then tucks it
+  /// away again. With the restriction its app is simply shown on top while
+  /// tucked away; without, the icon is moved out and back.
+  func showForAWhile(_ item: BarItem) {
+    let until = Date().addingTimeInterval(TimeInterval(settings.showForMinutes * 60))
+    if mayConceal, let id = item.bundleID {
+      shownForAWhile[id] = until
+      scheduleShownForAWhile()
+      if expanded { collapse() } else { refreshConcealment() }
+      onStateChange()
+      return
+    }
+    untuck(item)
+    let key = item.key
+    DispatchQueue.main.asyncAfter(deadline: .now() + until.timeIntervalSinceNow) { [weak self] in
+      self?.tuck([key])
+    }
+  }
+
+  private func scheduleShownForAWhile() {
+    shownForAWhileTimer?.invalidate()
+    guard let next = shownForAWhile.values.min() else { shownForAWhileTimer = nil; return }
+    let t = Timer(fire: next.addingTimeInterval(0.5), interval: 0, repeats: false) { [weak self] _ in
+      MainActor.assumeIsolated {
+        guard let self else { return }
+        let now = Date()
+        self.shownForAWhile = self.shownForAWhile.filter { $0.value > now }
+        self.scheduleShownForAWhile()
+        self.refreshConcealment()
+        self.onStateChange()
+      }
+    }
+    t.tolerance = 5
+    RunLoop.main.add(t, forMode: .common)
+    shownForAWhileTimer = t
   }
 
   /// Holds or lets go of the restriction for the mode being set (`old` and
@@ -166,6 +261,9 @@ extension StatusController {
       self.arrowScanMaxX = place.maxX
       self.shownScan = items
       self.splitApps = Concealment.splitApps(items, shownFrom: place.maxX)
+      // macOS reports its own items as they are, so a hidden one goes
+      // missing while a restriction is held: learned only here, without.
+      self.systemKeep = Concealment.systemKeep(items, shownFrom: place.maxX)
       if before.0 != self.shownApps || before.1 != self.openShownApps { self.onStateChange() }
       // Hiding with the divider until now: over to the restriction.
       if self.hides(self.mode), self.concealSet(for: self.mode) != nil { self.setMode(self.mode) }
@@ -185,6 +283,8 @@ extension StatusController {
       guard let self, self.concealed, self.mode == checkedIn, self.restriction.allowed == set,
             let now = self.arrowPlace else { return }
       let items = Concealment.split(found.map(\.item), barY: now.barY).bar
+      // The clean bar hides shown icons on purpose: nothing to check.
+      if self.cleanBar { return }
       if let expected = self.shownArrowInset, let x = self.arrowScanMaxX {
         let gap = Concealment.iconGap(self.shownScan, shownFrom: x)
         let allowance = Concealment.lostSystemWidth(before: self.shownScan, after: items, shownFrom: x, gap: gap)
@@ -309,7 +409,12 @@ extension StatusController {
     case .blocked(let names): parts = ["blocked by \(names.isEmpty ? "an app" : "\(names.count) app(s)")"]
     case .hidingAnyway(let names): parts = ["hiding \(names.isEmpty ? "an app" : "\(names.count) app(s)") it can't keep, as set"]
     }
-    if let n = restriction.allowed?.count { parts.append("\(n) apps shown") }
+    if let allowed = restriction.allowed {
+      let system = allowed.filter { Concealment.systemItem(fromToken: $0) != nil }.count
+      parts.append("\(allowed.count - system) apps shown")
+      if system > 0 { parts.append("\(9 - system) of macOS's items hidden") }
+    }
+    if cleanBar { parts.append("clean bar") }
     if !splitApps.isEmpty { parts.append("\(splitApps.count) apps on both sides") }
     return parts.joined(separator: ", ")
   }

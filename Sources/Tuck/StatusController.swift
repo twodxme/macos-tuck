@@ -79,6 +79,19 @@ final class StatusController: NSObject {
   let restriction = MenuBarRestriction()
   let captureWatch = CaptureWatch()
   var concealed = false
+  /// The clean bar: tucked away with every app's icons off the bar, not
+  /// just the tucked ones (macOS 27). Ends when Tuck opens.
+  var cleanBar = false
+  /// Apps brought out for a while (bundle ID → until when), shown on top
+  /// while tucked away with the restriction.
+  var shownForAWhile: [String: Date] = [:]
+  var shownForAWhileTimer: Timer?
+  /// The front app, for `showFrontAppIcons`, and what watches for it.
+  var frontApp: String?
+  var frontAppObserver: NSObjectProtocol?
+  /// macOS's own items to keep while tucked away (`Concealment.systemKeep`),
+  /// learned from scans made with no restriction held.
+  var systemKeep: Set<String> = []
   /// macOS refused the restriction (see `restrictionFailed`).
   var restrictionRefused = false
   /// Tries to scan shown apps while the arrow wasn't on screen yet.
@@ -340,6 +353,8 @@ final class StatusController: NSObject {
     log.info("mode \(String(describing: new), privacy: .public)\(self.misplaced ? " (misplaced)" : "", privacy: .public)")
     // Content first, then lengths, so the bar lays out once.
     if !new.expanded { newIconKeys = []; holdOpenUntil = nil }
+    if new.expanded { cleanBar = false }
+    watchFrontAppIcons(new == .collapsed && settings.showFrontAppIcons && MenuBarRestriction.isAvailable)
     // macOS's restriction hides this mode where it can; the dividers then
     // don't stretch (nothing to push off, so macOS overflows nothing).
     concealed = applyConcealment(for: new, from: old, wasConcealed: concealed)
@@ -444,6 +459,12 @@ final class StatusController: NSObject {
       unrelated.startOpen = settings.startOpen
       unrelated.iconShortcuts = settings.iconShortcuts
       unrelated.keepOpenWithoutNotch = settings.keepOpenWithoutNotch
+      unrelated.layoutRules = settings.layoutRules
+      unrelated.layoutOtherwise = settings.layoutOtherwise
+      unrelated.layoutsInMenu = settings.layoutsInMenu
+      unrelated.suggestTucking = settings.suggestTucking
+      unrelated.tidyLayout = settings.tidyLayout
+      unrelated.showForMinutes = settings.showForMinutes
       if unrelated != settings { setMode(mode) }
     }
     // Just asked to stay open on this display: open now.

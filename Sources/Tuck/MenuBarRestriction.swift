@@ -76,11 +76,16 @@ final class MenuBarRestriction {
     // returns its own (+1), which ARC then owns.
     typealias Init = @convention(c) (UnsafeMutableRawPointer, Selector, NSArray, NSArray) -> Unmanaged<AnyObject>?
     typealias Activate = @convention(c) (AnyObject, Selector, AnyObject, @escaping @Sendable @convention(block) (AnyObject?) -> Void) -> Void
+    // macOS's own items to keep: those named in the set ("system:2"), or
+    // every one it can keep when none are.
+    let named = bundleIDs.compactMap(Concealment.systemItem(fromToken:))
+    let system = named.isEmpty ? Self.systemItems : named.sorted().map { NSNumber(value: $0) }
+    let apps = bundleIDs.filter { Concealment.systemItem(fromToken: $0) == nil }
     guard let initIMP = configClass.instanceMethod(for: Self.configInit),
           let activateIMP = assertionClass.instanceMethod(for: Self.activate),
           let blank = configClass.perform(NSSelectorFromString("alloc")),
-          let config = unsafeBitCast(initIMP, to: Init.self)(blank.toOpaque(), Self.configInit, Self.systemItems as NSArray,
-                                                              bundleIDs.sorted() as NSArray)?.takeRetainedValue() else { return }
+          let config = unsafeBitCast(initIMP, to: Init.self)(blank.toOpaque(), Self.configInit, system as NSArray,
+                                                              apps.sorted() as NSArray)?.takeRetainedValue() else { return }
     let new = assertionClass.init()
     if let old = assertion { retiring.append(old) }
     assertion = new
@@ -138,6 +143,37 @@ enum Concealment {
   /// Tuck's own bundle IDs (the release and the Dev build side by side):
   /// always shown, or one would hide the other's arrow.
   static let ownBundleIDs: Set<String> = ["com.twodxme.tuck", "com.twodxme.tuck.dev"]
+
+  /// macOS's own items a restriction can keep, by the identifier their
+  /// menu bar item carries ("com.apple.menuextra.clock"), as the numbers
+  /// `MenuBarRestriction.systemItems` lists. Several spellings, since only
+  /// some are confirmed; an item not recognized is always kept.
+  static let systemItemNames: [(String, Int)] = [
+    ("battery", 0), ("bluetooth", 1), ("clock", 2), ("screenmirroring", 7), ("airplay", 7), ("display", 3),
+    ("textinput", 4), ("keyboard", 4), ("sound", 5), ("volume", 5), ("wifi", 6), ("airport", 6), ("controlcenter", 8),
+  ]
+
+  static func systemItem(forIdentifier id: String) -> Int? {
+    let last = (id.split(separator: ".").last.map(String.init) ?? id).lowercased()
+    return systemItemNames.first { last.contains($0.0) }?.1
+  }
+
+  /// A system item as an entry in a keep set, which otherwise holds bundle IDs.
+  static func systemToken(_ n: Int) -> String { "system:\(n)" }
+  static func systemItem(fromToken s: String) -> Int? {
+    s.hasPrefix("system:") ? Int(s.dropFirst(7)) : nil
+  }
+
+  /// macOS's own items to keep while tucked away: all it can keep but
+  /// those dragged left of `shownFrom` (the arrow), as keep-set entries;
+  /// empty when none were, so every one is kept.
+  static func systemKeep(_ items: [BarItem], shownFrom x: CGFloat) -> Set<String> {
+    let tucked = Set(items.filter { $0.frame.minX < x - 2 }.compactMap { $0.systemID.flatMap(systemItem(forIdentifier:)) })
+    guard !tucked.isEmpty else { return [] }
+    let shown = Set(items.filter { $0.frame.minX >= x - 2 }.compactMap { $0.systemID.flatMap(systemItem(forIdentifier:)) })
+    // One item number can stand for several icons: kept if any is shown.
+    return Set((0...8).filter { !tucked.contains($0) || shown.contains($0) }.map(systemToken))
+  }
 
   /// The app's name for a menu bar helper's process name: iStat Menus'
   /// icons belong to "iStat Menus Menubar", which people know as iStat Menus.
@@ -245,11 +281,17 @@ enum Concealment {
   /// whether this session has scanned yet (the check compares with it).
   /// Blocked apps make it the divider, unless set to hide them anyway
   /// (`hideUnkeepable`), which applies while tucked away only.
+  /// `clean`: the clean bar, every app's icons off (tucked away only).
+  /// `extra`: apps shown on top while tucked away (the front app, icons
+  /// shown for a while) and macOS's own items to keep (`systemKeep`).
   static func keepSet(mayConceal: Bool, hides: Bool, scanned: Bool, shown: Set<String>?,
-                      collapsed: Bool, hideUnkeepable: Bool, isBlocked: (Set<String>) -> Bool) -> Set<String>? {
-    guard mayConceal, hides, scanned, let shown else { return nil }
+                      collapsed: Bool, hideUnkeepable: Bool, isBlocked: (Set<String>) -> Bool,
+                      clean: Bool = false, extra: Set<String> = []) -> Set<String>? {
+    guard mayConceal, hides else { return nil }
+    if clean && collapsed { return ownBundleIDs }
+    guard scanned, let shown else { return nil }
     guard !isBlocked(shown) || (collapsed && hideUnkeepable) else { return nil }
-    return shown.union(ownBundleIDs)
+    return shown.union(ownBundleIDs).union(collapsed ? extra : [])
   }
 
   /// What a check under the restriction found.

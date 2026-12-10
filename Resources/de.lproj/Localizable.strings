@@ -38,6 +38,7 @@
 "Another of Tuck's shortcuts uses this combination. Pick another." = "Ein anderer Tuck-Kurzbefehl nutzt diese Kombination. Wählen Sie eine andere.";
 "App" = "App";
 "Appearance" = "Darstellung";
+"Applies this layout again every seven days, when no rule matches, so icons dragged across since go back." = "Wendet diese Anordnung alle sieben Tage erneut an, wenn keine Regel passt, damit seither verschobene Symbole zurückgehen.";
 "Apply" = "Anwenden";
 "Apply %@" = "%@ anwenden";
 "Apply a saved layout" = "Eine gesicherte Anordnung anwenden";
@@ -47,6 +48,7 @@
 "Back Up Settings…" = "Einstellungen sichern …";
 "Backup" = "Sicherung";
 "Between" = "Zwischen";
+"Bring Icons Back" = "Symbole zurückholen";
 "Change by itself" = "Automatisch wechseln";
 "Changes spacing for every app's icon, so more fit beside the notch. Apps pick it up when they relaunch; log out to apply it everywhere." = "Ändert den Abstand aller App-Symbole, damit mehr neben die Notch passen. Apps übernehmen ihn beim Neustart; melden Sie sich ab, um ihn überall anzuwenden.";
 "Check Now" = "Jetzt prüfen";
@@ -54,6 +56,7 @@
 "Checking…" = "Wird geprüft …";
 "Chevron" = "Winkel";
 "Choose…" = "Auswählen …";
+"Clean Bar" = "Leere Leiste";
 "Clear the open and click counts, and the suggestions you turned down" = "Öffnungs- und Klickzählungen sowie abgelehnte Vorschläge löschen";
 "Click" = "Klick";
 "Compact" = "Kompakt";
@@ -98,6 +101,8 @@
 "GitHub is busy right now. Try again later." = "GitHub ist gerade ausgelastet. Versuchen Sie es später erneut.";
 "Got it" = "Verstanden";
 "Hide Always-Hidden Icons" = "Immer ausgeblendete Symbole ausblenden";
+"Hide every app's icon, for presenting or sharing your screen. macOS's own stay." = "Blendet die Symbole aller Apps aus, zum Präsentieren oder Teilen des Bildschirms. Die von macOS bleiben.";
+"Hide macOS's own icons left of the divider too" = "Auch macOS-eigene Symbole links der Trennlinie ausblenden";
 "Hide those icons too while tucked away" = "Diese Symbole beim Verstauen auch ausblenden";
 "Hiding" = "Ausblenden";
 "Hold ⌘ and drag a menu bar icon left of Tuck's divider to tuck it, right of the arrow to bring it back." = "Halten Sie ⌘ gedrückt und ziehen Sie ein Menüleistensymbol links neben Tucks Trennlinie, um es zu verstauen, oder rechts neben den Pfeil, um es zurückzuholen.";
@@ -145,6 +150,7 @@
 "Not needed: macOS takes tucked icons off the menu bar" = "Nicht nötig: macOS nimmt verstaute Symbole aus der Menüleiste";
 "Notes which menu bar icon each click lands on, and offers to tuck away ones not clicked in a month. Nothing leaves your Mac." = "Merkt sich, welches Menüleistensymbol Sie anklicken, und bietet an, seit einem Monat nicht angeklickte zu verstauen. Nichts verlässt Ihren Mac.";
 "Nothing tucked, or Tuck hasn't looked yet." = "Nichts verstaut, oder Tuck hat noch nicht nachgesehen.";
+"Off" = "Aus";
 "On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown." = "Unter macOS 27 blendet macOS verstaute Symbole selbst aus und zeigt dafür keine «-Taste links in der Menüleiste. Benötigt die Bedienungshilfen, um zu sehen, welche Symbole angezeigt werden.";
 "One file with your settings, shortcuts, layouts and rules, to keep or to load on another Mac. Open counts and click times stay on this Mac." = "Eine Datei mit Ihren Einstellungen, Kurzbefehlen, Anordnungen und Regeln, zum Aufbewahren oder zum Laden auf einem anderen Mac. Öffnungs- und Klickzählungen bleiben auf diesem Mac.";
 "Only updates signed with Tuck's update key install by themselves." = "Nur mit Tucks Update-Schlüssel signierte Updates installieren sich selbst.";
@@ -195,15 +201,20 @@
 "Shortcut used by macOS" = "Von macOS verwendeter Kurzbefehl";
 "Shortcut: %@" = "Kurzbefehl: %@";
 "Shortcuts that open a tucked icon's menu" = "Kurzbefehle, die das Menü eines verstauten Symbols öffnen";
+"Show %@ for %d minutes" = "%@ %d Minuten lang zeigen";
 "Show Always-Hidden Icons Too" = "Auch immer ausgeblendete Symbole einblenden";
 "Show Me" = "Zeigen";
 "Show Tuck's Menu" = "Tuck-Menü anzeigen";
 "Show Tucked Icons" = "Verstaute Symbole einblenden";
 "Show count on the arrow" = "Anzahl am Pfeil anzeigen";
 "Show divider while open" = "Trennlinie anzeigen, solange geöffnet";
+"Show every icon again" = "Alle Symbole wieder zeigen";
+"Show for a while: %d minutes" = "Eine Weile zeigen: %d Minuten";
+"Show it for %d minutes, then tuck it away again" = "%d Minuten lang zeigen, dann wieder verstauen";
 "Show layouts in Tuck's menu" = "Anordnungen in Tucks Menü zeigen";
 "Show new icons when apps add them" = "Neue Symbole anzeigen, wenn Apps sie hinzufügen";
 "Show or hide tucked icons" = "Verstaute Symbole ein- oder ausblenden";
+"Show the front app's icons while tucked away" = "Symbole der vorderen App beim Verstauen zeigen";
 "Show the icons tucked left of the divider" = "Die links von der Trennlinie verstauten Symbole einblenden";
 "Show tooltip on the arrow" = "Hinweis am Pfeil anzeigen";
 "Show tucked icons" = "Verstaute Symbole einblenden";
@@ -222,6 +233,7 @@
 "Take tucked icons off the menu bar" = "Verstaute Symbole aus der Menüleiste nehmen";
 "Tap the shortcut to show or hide. Hold it to peek: icons tuck away again when you let go." = "Drücken Sie den Kurzbefehl kurz zum Ein- oder Ausblenden. Halten Sie ihn gedrückt für einen kurzen Blick: Die Symbole werden beim Loslassen wieder verstaut.";
 "That file isn't a Tuck settings backup." = "Diese Datei ist keine Sicherung von Tuck-Einstellungen.";
+"The app you're using shows its own tucked icons, and they go again when you switch away." = "Die App, die Sie gerade verwenden, zeigt ihre verstauten Symbole; sie verschwinden wieder, wenn Sie wechseln.";
 "The download doesn't match its checksum." = "Der Download passt nicht zu seiner Prüfsumme.";
 "The download isn't Tuck." = "Der Download ist nicht Tuck.";
 "The download isn't signed by Tuck's certificate." = "Der Download ist nicht mit Tucks Zertifikat signiert.";
@@ -231,7 +243,9 @@
 "The download's version doesn't match the release." = "Die Version des Downloads passt nicht zur Veröffentlichung.";
 "The release has no checksum." = "Die Veröffentlichung hat keine Prüfsumme.";
 "The release's checksum is unreadable." = "Die Prüfsumme der Veröffentlichung ist nicht lesbar.";
+"The timer button beside a tucked icon, in Tuck's menu, brings it out this long, then tucks it away again." = "Die Timer-Taste neben einem verstauten Symbol in Tucks Menü holt es so lange hervor und verstaut es dann wieder.";
 "This release isn't signed, so Tuck can't verify it. Download it instead." = "Diese Version ist nicht signiert, daher kann Tuck sie nicht prüfen. Laden Sie sie stattdessen herunter.";
+"Tidy up once a week" = "Einmal pro Woche aufräumen";
 "Tight" = "Eng";
 "To" = "Bis";
 "Tracking" = "Erkennung";
@@ -285,6 +299,7 @@
 "What you get" = "Was Sie bekommen";
 "When" = "Wenn";
 "When nothing matches" = "Wenn nichts passt";
+"Wi-Fi, battery, the clock and the like, if you ⌘-drag them left of the divider. Otherwise macOS keeps them on the bar." = "WLAN, Batterie, Uhr und Ähnliches, wenn Sie sie mit ⌘ links der Trennlinie ziehen. Sonst behält macOS sie in der Leiste.";
 "You haven't clicked %@ in a month." = "Sie haben %@ seit einem Monat nicht angeklickt.";
 "You haven't clicked %d icons in a month: %@." = "Sie haben %d Symbole seit einem Monat nicht angeklickt: %@.";
 "You often open %@." = "Sie öffnen %@ oft.";

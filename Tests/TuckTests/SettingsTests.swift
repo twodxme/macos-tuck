@@ -30,6 +30,7 @@ import Testing
     s.layoutShortcuts = ["Work": 1, "Home": 2]
     s.suggestUntuck = false; s.warnAboutNotch = false; s.autoCheckUpdates = true; s.autoInstallUpdates = true
     s.suggestTucking = false; s.layoutsInMenu = false; s.layoutOtherwise = "Home"
+    s.tidyLayout = "Home"; s.hideTuckedSystemItems = false; s.showFrontAppIcons = true; s.showForMinutes = 30
     s.layoutRules = [.init(when: .externalDisplay, layout: "Desk"), .init(when: .appRunning("us.zoom.xos"), layout: "Call"),
                      .init(when: .time(start: 22 * 60, end: 7 * 60), layout: "Night")]
     s.save(to: d)

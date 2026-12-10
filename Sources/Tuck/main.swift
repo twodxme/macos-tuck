@@ -74,6 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       // Rules can't apply a layout that's gone.
       self.model.s.layoutRules.removeAll { $0.layout == name }
       if self.model.s.layoutOtherwise == name { self.model.s.layoutOtherwise = "" }
+      if self.model.s.tidyLayout == name { self.model.s.tidyLayout = "" }
     }
     model.applyLayout = { [weak self] name in self?.applyLayout(named: name) }
     model.tuckKeys = { [weak self] keys in self?.status.tuck(keys) }
@@ -110,6 +111,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     panelModel.resetLayout = { [weak self] in self?.status.resetLayout() }
     panelModel.tuckAway = { [weak self] items in self?.status.tuck(Set(items.map(\.key))) }
     panelModel.applyLayout = { [weak self] name in self?.applyLayout(named: name) }
+    panelModel.toggleCleanBar = { [weak self] in self?.status.toggleCleanBar() }
+    panelModel.showForAWhile = { [weak self] item in self?.status.showForAWhile(item) }
     panelModel.dismissUnused = { [weak self] items in
       guard let self else { return }
       self.clicks.dismissed.formUnion(items.map(\.key))
@@ -171,6 +174,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     panelModel.newIconKeys = status.newIconKeys
     let s = status.settings
     panelModel.hiddenByNotch = s.warnAboutNotch ? status.hiddenByNotch : []
+    panelModel.cleanBar = status.cleanBar
+    panelModel.cleanBarAvailable = s.hideWithMacOS && MenuBarRestriction.isAvailable && status.cleanBarWorks
+    panelModel.showForMinutes = status.canScan ? s.showForMinutes : 0
     panelModel.layouts = s.layoutsInMenu && status.canScan ? model?.layouts.names ?? [] : []
     let shown = status.shownItems
     panelModel.unused = s.suggestTucking && status.canScan
@@ -191,10 +197,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private func syncWatchers() {
     let s = status.settings
     clickWatch.watch(s.suggestTucking && status.canScan)
-    let rulesChanged = automation.rules != s.layoutRules || automation.otherwise != s.layoutOtherwise
+    let rulesChanged = automation.rules != s.layoutRules || automation.otherwise != s.layoutOtherwise || automation.tidy != s.tidyLayout
     automation.rules = s.layoutRules
     automation.otherwise = s.layoutOtherwise
-    if status.canScan && (!s.layoutRules.isEmpty || !s.layoutOtherwise.isEmpty) {
+    automation.tidy = s.tidyLayout
+    if status.canScan && (!s.layoutRules.isEmpty || !s.layoutOtherwise.isEmpty || !s.tidyLayout.isEmpty) {
       if automation.isOn { if rulesChanged { automation.rulesChanged() } } else { automation.start() }
     } else {
       automation.stop()
@@ -315,7 +322,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   /// tuck://toggle, expand, collapse, all, quickopen, settings, menu,
-  /// diagnostics, layout/<name>, reset-layout, guide, help
+  /// diagnostics, layout/<name>, reset-layout, guide, help, clean
   @objc private func handleURL(_ event: NSAppleEventDescriptor, withReply reply: NSAppleEventDescriptor) {
     guard let s = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue,
           let host = URL(string: s)?.host else { return }
@@ -331,6 +338,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     case "reset-layout": status.resetLayout()
     case "guide": showGuide()
     case "help": Help.open()
+    case "clean": status.toggleCleanBar()
     case "layout": if let name = IconLayouts.name(fromLinkPath: URL(string: s)?.path ?? "") { applyLayout(named: name) }
     default: break
     }

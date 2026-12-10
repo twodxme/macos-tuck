@@ -133,3 +133,42 @@ import Testing
     #expect(HiderImport.hidden(in: [item("a", 100, pid: 1), item("toggle", 200, pid: 9)], hiderPID: 9).isEmpty)
   }
 }
+
+@Suite struct CleanBarAndSystemItemTests {
+  func agent(_ id: String, _ x: CGFloat) -> BarItem {
+    var b = BarItem(app: "MenuBarAgent", label: "", frame: CGRect(x: x, y: 0, width: 24, height: 24), pid: 5, bundleID: Concealment.menuBarAgent)
+    b.systemID = id
+    return b
+  }
+
+  @Test func systemItemsByIdentifier() {
+    #expect(Concealment.systemItem(forIdentifier: "com.apple.menuextra.clock") == 2)
+    #expect(Concealment.systemItem(forIdentifier: "com.apple.menuextra.controlcenter") == 8)
+    #expect(Concealment.systemItem(forIdentifier: "com.apple.menuextra.wifi") == 6)
+    #expect(Concealment.systemItem(forIdentifier: "com.apple.menuextra.screenmirroring") == 7)
+    #expect(Concealment.systemItem(forIdentifier: "com.apple.menuextra.focus") == nil)
+    #expect(Concealment.systemItem(fromToken: Concealment.systemToken(4)) == 4)
+    #expect(Concealment.systemItem(fromToken: "com.example.app") == nil)
+  }
+
+  /// Only items dragged left of the arrow go; unknown and shown ones stay.
+  @Test func tuckedSystemItemsAreLeftOff() {
+    let arrow: CGFloat = 1000
+    #expect(Concealment.systemKeep([agent("com.apple.menuextra.clock", 1200)], shownFrom: arrow).isEmpty)
+    let keep = Concealment.systemKeep([agent("com.apple.menuextra.wifi", 600), agent("com.apple.menuextra.focus", 650),
+                                       agent("com.apple.menuextra.clock", 1200)], shownFrom: arrow)
+    #expect(keep == Set([0, 1, 2, 3, 4, 5, 7, 8].map(Concealment.systemToken)))
+  }
+
+  @Test func cleanBarKeepsOnlyTuckTuckedAway() {
+    let shown: Set<String> = ["com.example.a"]
+    func keep(clean: Bool, collapsed: Bool, extra: Set<String> = []) -> Set<String>? {
+      Concealment.keepSet(mayConceal: true, hides: true, scanned: true, shown: shown, collapsed: collapsed,
+                          hideUnkeepable: false, isBlocked: { _ in false }, clean: clean, extra: extra)
+    }
+    #expect(keep(clean: true, collapsed: true) == Concealment.ownBundleIDs)
+    #expect(keep(clean: false, collapsed: true, extra: ["com.example.front"]) == shown.union(Concealment.ownBundleIDs).union(["com.example.front"]))
+    // Open (always-hidden section): extras don't apply, nor the clean bar.
+    #expect(keep(clean: true, collapsed: false, extra: ["com.example.front"]) == shown.union(Concealment.ownBundleIDs))
+  }
+}

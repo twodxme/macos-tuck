@@ -73,6 +73,10 @@ struct TuckedPane: View {
             Subtitled(L("Suggest tucking icons I never click"),
                       L("Notes which menu bar icon each click lands on, and offers to tuck away ones not clicked in a month. Nothing leaves your Mac."))
           }
+          Stepper(value: $model.s.showForMinutes, in: TuckSettings.minutesRange, step: 5) {
+            Subtitled(L("Show for a while: %d minutes", model.s.showForMinutes),
+                      L("The timer button beside a tucked icon, in Tuck's menu, brings it out this long, then tucks it away again."))
+          }
           Picker(L("Quick open shortcut"), selection: $model.s.quickOpenHotKey) {
             ForEach(HotKeyPreset.allCases) { Text($0.label).tag($0) }
           }

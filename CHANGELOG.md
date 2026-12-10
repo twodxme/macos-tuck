@@ -4,6 +4,14 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- **Clean Bar** (macOS 27): one click in Tuck's menu, or `tuck://clean`, takes every app's icon off the menu bar for presenting or sharing your screen; macOS's own stay. Bring Icons Back, or opening Tuck, ends it.
+- **Hide macOS's own icons too** (macOS 27, new setting, on): Wi-Fi, battery, the clock and the like, ⌘-dragged left of the divider, now leave the bar while tucked away. macOS kept them before.
+- **Show the front app's icons while tucked away** (macOS 27, new setting, off): the app you're using shows its own tucked icons, without moving anything.
+- **Show for a while**: a timer button beside each tucked icon in Tuck's menu brings it out for 10 minutes (adjustable), then tucks it away again.
+- **Tidy up once a week**: applies a chosen layout again every seven days, so icons dragged across since go back.
+
 ## 1.4.14
 
 - **Change by itself.** Rules under Settings → Tucked Icons → Layouts apply a saved layout when a display other than the Mac's own is connected, when an app is open, or between two times of day, with a layout for when nothing matches. Tuck waits while a mouse button is down, since moving icons borrows the pointer.

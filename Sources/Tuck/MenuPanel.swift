@@ -27,6 +27,13 @@ final class PanelModel {
   var untuck: (BarItem) -> Void = { _ in }
   var dismissSuggestion: (BarItem) -> Void = { _ in }
   var tuckAway: ([BarItem]) -> Void = { _ in }
+  /// The clean bar can be offered (macOS 27's restriction, usable now), and whether it's on.
+  var cleanBarAvailable = false
+  var cleanBar = false
+  var toggleCleanBar: () -> Void = {}
+  /// Minutes "show for a while" lasts; 0 hides its buttons.
+  var showForMinutes = 0
+  var showForAWhile: (BarItem) -> Void = { _ in }
   var applyLayout: (String) -> Void = { _ in }
   var dismissUnused: ([BarItem]) -> Void = { _ in }
   var resetLayout: () -> Void = {}
@@ -263,6 +270,14 @@ final class MenuPanel {
         help: L("Same as ⌥-clicking the arrow")
       ) { [weak self] in self?.model.toggleAll(); self?.close() })
     }
+    if model.cleanBarAvailable || model.cleanBar {
+      rows.append(HoverButton(
+        style: .plain, height: 24, inset: 10,
+        views: [symbol(model.cleanBar ? "menubar.arrow.down.rectangle" : "sparkles", size: 12, weight: .regular, width: 16),
+                label(model.cleanBar ? L("Bring Icons Back") : L("Clean Bar"), size: 12)],
+        help: model.cleanBar ? L("Show every icon again") : L("Hide every app's icon, for presenting or sharing your screen. macOS's own stay.")
+      ) { [weak self] in self?.close(); self?.model.toggleCleanBar() })
+    }
     if let version = model.update {
       rows.append(HoverButton(
         style: .plain, height: 24, inset: 10,
@@ -313,7 +328,21 @@ final class MenuPanel {
         // VoiceOver: what it is, that it's new, and what pressing does.
         row.setAccessibilityLabel(isNew ? L("%@, new", item.displayName) : item.displayName)
         row.setAccessibilityHelp(L("Opens its menu"))
-        rows.append(row)
+        if model.showForMinutes > 0 {
+          let minutes = model.showForMinutes
+          let later = HoverButton(style: .plain, height: 24, inset: 0, views: [symbol("timer", size: 11, weight: .regular, width: nil)],
+                                  centered: true, help: L("Show it for %d minutes, then tuck it away again", minutes)) { [weak self] in
+            self?.close()
+            self?.model.showForAWhile(item)
+          }
+          later.setAccessibilityLabel(L("Show %@ for %d minutes", item.displayName, minutes))
+          pin(later, width: 24)
+          let line = NSStackView(views: [row, later])
+          line.spacing = 2
+          rows.append(line)
+        } else {
+          rows.append(row)
+        }
       }
     }
     if case let more = Self.listing(model.tucked.count).more, more > 0 {

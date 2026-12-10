@@ -65,6 +65,10 @@ final class ClickWatch {
 final class LayoutAutomation {
   var rules: [LayoutRule] = []
   var otherwise = ""
+  /// Tidy on schedule: this layout again every `tidyEvery`, when no rule holds.
+  var tidy = ""
+  static let tidyEvery: TimeInterval = 7 * 24 * 3600
+  static let lastTidyKey = "lastTidy"
   /// Applies a saved layout by name.
   var apply: (String) -> Void = { _ in }
   /// Icons are being moved, or a mouse button is down: try again shortly.
@@ -127,21 +131,42 @@ final class LayoutAutomation {
                  minute: (c.hour ?? 0) * 60 + (c.minute ?? 0))
   }
 
+  /// When the last tidy-up was; set the first time tidying is on, so the
+  /// first one comes a week later rather than straight away.
+  private var lastTidy: Date {
+    let d = UserDefaults.standard
+    if d.object(forKey: Self.lastTidyKey) == nil { d.set(Date().timeIntervalSince1970, forKey: Self.lastTidyKey) }
+    return Date(timeIntervalSince1970: d.double(forKey: Self.lastTidyKey))
+  }
+
   func check() {
     scheduleTimer()
-    guard let want = LayoutRule.chosen(rules, otherwise: otherwise, in: Self.context()), want != applied else { return }
+    let c = Self.context()
+    let ruleHolds = rules.contains { $0.holds(in: c) }
+    let tidyDue = !tidy.isEmpty && !ruleHolds && Date().timeIntervalSince(lastTidy) >= Self.tidyEvery
+    let want = LayoutRule.chosen(rules, otherwise: otherwise, in: c)
+    guard tidyDue || (want != nil && want != applied) else { return }
     // Icons move with the pointer: never under someone's drag or click.
     if busy() || NSEvent.pressedMouseButtons != 0 { soon(after: 2); return }
-    log.info("rules: applying a layout")
-    applied = want
-    apply(want)
+    if tidyDue {
+      log.info("tidying up")
+      UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastTidyKey)
+      applied = tidy
+      apply(tidy)
+    } else if let want {
+      log.info("rules: applying a layout")
+      applied = want
+      apply(want)
+    }
   }
 
   private func scheduleTimer() {
     timer?.invalidate(); timer = nil
     let c = Calendar.current.dateComponents([.hour, .minute, .second], from: Date())
-    guard let wait = LayoutRule.secondsToNextBoundary(rules, minute: (c.hour ?? 0) * 60 + (c.minute ?? 0), second: c.second ?? 0)
-    else { return }
+    var waits: [TimeInterval] = []
+    if let w = LayoutRule.secondsToNextBoundary(rules, minute: (c.hour ?? 0) * 60 + (c.minute ?? 0), second: c.second ?? 0) { waits.append(w) }
+    if !tidy.isEmpty { waits.append(max(60, lastTidy.addingTimeInterval(Self.tidyEvery).timeIntervalSinceNow)) }
+    guard let wait = waits.min() else { return }
     let t = Timer(timeInterval: wait + 1, repeats: false) { [weak self] _ in MainActor.assumeIsolated { self?.check() } }
     t.tolerance = 30
     RunLoop.main.add(t, forMode: .common)

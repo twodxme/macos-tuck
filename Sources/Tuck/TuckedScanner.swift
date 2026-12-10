@@ -113,7 +113,12 @@ enum TuckedScanner {
       let desc: String = AXReader.attribute(k, kAXDescriptionAttribute) ?? ""
       let title: String = AXReader.attribute(k, kAXTitleAttribute) ?? ""
       let label = desc.isEmpty ? title : desc
-      let item = BarItem(app: app.name, label: label, frame: frame, pid: app.pid, bundleID: app.bundleID)
+      var item = BarItem(app: app.name, label: label, frame: frame, pid: app.pid, bundleID: app.bundleID)
+      // macOS's own items sit one level down, in a hosting group.
+      if app.bundleID == Concealment.menuBarAgent, let kids: [AXUIElement] = AXReader.attribute(k, kAXChildrenAttribute),
+         let first = kids.first {
+        item.systemID = AXReader.attribute(first, kAXIdentifierAttribute)
+      }
       return Found(item: item, element: k)
     }
   }
