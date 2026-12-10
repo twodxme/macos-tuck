@@ -136,6 +136,16 @@ struct TuckSettings: Equatable {
   var suggestUntuck = true
   /// Say in the menu when icons are hidden behind the notch.
   var warnAboutNotch = true
+  /// Offer to tuck away shown icons not clicked in a month (click times
+  /// stay on this Mac). Needs tracking: it listens for clicks in the menu bar.
+  var suggestTucking = true
+  /// Saved layouts as one-click buttons in Tuck's menu.
+  var layoutsInMenu = true
+  /// "Change by itself": layouts applied when the Mac's situation changes,
+  /// first matching rule wins (see `LayoutRule`).
+  var layoutRules: [LayoutRule] = []
+  /// The layout applied when no rule holds; empty leaves things as they are.
+  var layoutOtherwise = ""
   /// Ask GitHub for a newer Tuck once a day. Off by default: Tuck stays
   /// off the network unless asked.
   var autoCheckUpdates = false
@@ -169,6 +179,8 @@ struct TuckSettings: Equatable {
     static let fillWithoutNotch = "fillWithoutNotch", hideWithMacOS = "hideWithMacOS"
     static let hideUnkeepable = "hideUnkeepable"
     static let layoutShortcuts = "layoutShortcuts"
+    static let suggestTucking = "suggestTucking", layoutsInMenu = "layoutsInMenu"
+    static let layoutRules = "layoutRules", layoutOtherwise = "layoutOtherwise"
     static let iconShortcuts = "iconShortcuts", suggestUntuck = "suggestUntuck", warnAboutNotch = "warnAboutNotch"
     static let autoCheckUpdates = "autoCheckUpdates", autoInstallUpdates = "autoInstallUpdates"
     static let collapsedLength = "collapsedLength", customHotKey = "customHotKey"
@@ -176,7 +188,7 @@ struct TuckSettings: Equatable {
     static let all = [openOn, autoHide, autoHideSeconds, startOpen, iconStyle, arrowEmoji, fadeEmojiWhenOpen, showDivider, showTooltip, hotKey,
                       collapseOnAppSwitch, openWhileDragging, alwaysHidden, trackTucked, showCount,
                       quickOpenHotKey, spacing, keepOpenWithoutNotch, fillWithoutNotch, hideWithMacOS, hideUnkeepable, revealNewIcons, iconShortcuts,
-                      layoutShortcuts,
+                      layoutShortcuts, suggestTucking, layoutsInMenu, layoutRules, layoutOtherwise,
                       suggestUntuck, warnAboutNotch, autoCheckUpdates, autoInstallUpdates,
                       collapsedLength, customHotKey]
   }
@@ -214,6 +226,10 @@ struct TuckSettings: Equatable {
     s.revealNewIcons = bool(Key.revealNewIcons, s.revealNewIcons)
     s.suggestUntuck = bool(Key.suggestUntuck, s.suggestUntuck)
     s.warnAboutNotch = bool(Key.warnAboutNotch, s.warnAboutNotch)
+    s.suggestTucking = bool(Key.suggestTucking, s.suggestTucking)
+    s.layoutsInMenu = bool(Key.layoutsInMenu, s.layoutsInMenu)
+    s.layoutRules = (d.array(forKey: Key.layoutRules) ?? []).compactMap(LayoutRule.init(plist:))
+    s.layoutOtherwise = d.string(forKey: Key.layoutOtherwise) ?? ""
     s.autoCheckUpdates = bool(Key.autoCheckUpdates, s.autoCheckUpdates)
     s.autoInstallUpdates = bool(Key.autoInstallUpdates, s.autoInstallUpdates)
     s.iconShortcuts = validIconShortcuts(d.dictionary(forKey: Key.iconShortcuts) ?? [:])
@@ -268,6 +284,10 @@ struct TuckSettings: Equatable {
     put(revealNewIcons, base.revealNewIcons, Key.revealNewIcons, revealNewIcons)
     put(suggestUntuck, base.suggestUntuck, Key.suggestUntuck, suggestUntuck)
     put(warnAboutNotch, base.warnAboutNotch, Key.warnAboutNotch, warnAboutNotch)
+    put(suggestTucking, base.suggestTucking, Key.suggestTucking, suggestTucking)
+    put(layoutsInMenu, base.layoutsInMenu, Key.layoutsInMenu, layoutsInMenu)
+    put(layoutRules, base.layoutRules, Key.layoutRules, layoutRules.map(\.plist))
+    put(layoutOtherwise, base.layoutOtherwise, Key.layoutOtherwise, layoutOtherwise)
     put(autoCheckUpdates, base.autoCheckUpdates, Key.autoCheckUpdates, autoCheckUpdates)
     put(autoInstallUpdates, base.autoInstallUpdates, Key.autoInstallUpdates, autoInstallUpdates)
     put(iconShortcuts, base.iconShortcuts, Key.iconShortcuts, iconShortcuts)

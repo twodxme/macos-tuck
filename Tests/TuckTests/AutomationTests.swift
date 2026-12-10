@@ -1,0 +1,135 @@
+import Foundation
+import Testing
+@testable import Tuck
+
+@Suite struct LayoutRuleTests {
+  let desk = LayoutRule(when: .externalDisplay, layout: "Desk")
+  let zoom = LayoutRule(when: .appRunning("us.zoom.xos"), layout: "Call")
+  let night = LayoutRule(when: .time(start: 22 * 60, end: 7 * 60), layout: "Night")
+  let work = LayoutRule(when: .time(start: 9 * 60, end: 17 * 60), layout: "Work")
+
+  @Test func firstRuleThatHoldsWins() {
+    var c = LayoutRule.Context(externalDisplay: true, running: ["us.zoom.xos"], minute: 10 * 60)
+    #expect(LayoutRule.chosen([zoom, desk], otherwise: "", in: c) == "Call")
+    #expect(LayoutRule.chosen([desk, zoom], otherwise: "", in: c) == "Desk")
+    c.running = []
+    #expect(LayoutRule.chosen([zoom, desk], otherwise: "", in: c) == "Desk")
+  }
+
+  @Test func otherwiseOrNothing() {
+    let c = LayoutRule.Context(minute: 12 * 60)
+    #expect(LayoutRule.chosen([desk, zoom], otherwise: "Home", in: c) == "Home")
+    #expect(LayoutRule.chosen([desk, zoom], otherwise: "", in: c) == nil)
+  }
+
+  @Test func timesRunPastMidnight() {
+    #expect(night.holds(in: .init(minute: 23 * 60)))
+    #expect(night.holds(in: .init(minute: 3 * 60)))
+    #expect(!night.holds(in: .init(minute: 7 * 60)))
+    #expect(!night.holds(in: .init(minute: 12 * 60)))
+    #expect(work.holds(in: .init(minute: 9 * 60)))
+    #expect(!work.holds(in: .init(minute: 17 * 60)))
+    #expect(!LayoutRule(when: .time(start: 600, end: 600), layout: "x").holds(in: .init(minute: 600)))
+  }
+
+  @Test func oneTimerToTheNextChange() {
+    #expect(LayoutRule.secondsToNextBoundary([desk], minute: 0) == nil)
+    #expect(LayoutRule.secondsToNextBoundary([work], minute: 8 * 60, second: 30) == TimeInterval(60 * 60 - 30))
+    #expect(LayoutRule.secondsToNextBoundary([work, night], minute: 18 * 60) == TimeInterval(4 * 3600))
+    #expect(LayoutRule.secondsToNextBoundary([night], minute: 23 * 60) == TimeInterval(8 * 3600))
+    // At a boundary, the next is a day on, not now.
+    #expect(LayoutRule.secondsToNextBoundary([work], minute: 9 * 60) == TimeInterval(8 * 3600))
+  }
+
+  @Test func storedRulesRoundTripAndJunkIsDropped() {
+    for rule in [desk, zoom, night] { #expect(LayoutRule(plist: rule.plist) == rule) }
+    #expect(LayoutRule(plist: ["when": "time", "start": 2000, "end": 3, "layout": "x"]) == nil)
+    #expect(LayoutRule(plist: ["when": "app", "layout": "x"]) == nil)
+    #expect(LayoutRule(plist: ["when": "display", "layout": ""]) == nil)
+    #expect(LayoutRule(plist: ["when": "moon", "layout": "x"]) == nil)
+    #expect(LayoutRule(plist: "display") == nil)
+  }
+}
+
+@Suite struct ClickLogTests {
+  let day: TimeInterval = 24 * 3600
+  let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+  @Test func unusedMeansSeenLongAgoAndNotClickedSince() {
+    var log = ClickLog()
+    log.saw(["a|x|0", "b|y|0", "c|z|0", "com.apple.clock|Clock|0"], at: now - 40 * day)
+    log.clicked("a|x|0", at: now - 2 * day)
+    log.clicked("b|y|0", at: now - 35 * day)
+    log.saw(["d|new|0"], at: now - 3 * day)
+    #expect(log.unused(among: ["a|x|0", "b|y|0", "c|z|0", "d|new|0", "com.apple.clock|Clock|0"], now: now) == ["b|y|0", "c|z|0"])
+    log.dismissed.insert("c|z|0")
+    #expect(log.unused(among: ["b|y|0", "c|z|0"], now: now) == ["b|y|0"])
+  }
+
+  @Test func seeingAgainKeepsTheFirstDate() {
+    var log = ClickLog()
+    let first = log.saw(["a"], at: now - 40 * day), again = log.saw(["a"], at: now)
+    #expect(first && !again)
+    #expect(log.firstSeen["a"] == now - 40 * day)
+  }
+
+  @Test func savesAndLoads() {
+    let t = TestDefaults()
+    defer { t.done() }
+    var log = ClickLog()
+    log.saw(["a"], at: now); log.clicked("b", at: now); log.dismissed = ["c"]
+    log.save(to: t.defaults)
+    #expect(ClickLog.load(from: t.defaults) == log)
+    ClickLog().save(to: t.defaults)
+    #expect(t.defaults.object(forKey: ClickLog.key) == nil)
+  }
+}
+
+@Suite struct SettingsBackupTests {
+  @Test func backupMovesSettingsAndLayoutsOnly() throws {
+    let from = TestDefaults(), to = TestDefaults()
+    defer { from.done(); to.done() }
+    var s = TuckSettings()
+    s.autoHideSeconds = 42; s.layoutOtherwise = "Home"
+    s.layoutRules = [.init(when: .externalDisplay, layout: "Desk")]
+    s.save(to: from.defaults)
+    IconLayouts(layouts: ["Home": ["a|b|0"]]).save(to: from.defaults)
+    from.defaults.set(["x": [1.0]], forKey: UsageLog.opensKey) // this Mac's, not carried
+    to.defaults.set(true, forKey: TuckSettings.Key.alwaysHidden) // not in the backup: back to default
+
+    try SettingsBackup.restore(SettingsBackup.export(from: from.defaults), into: to.defaults)
+    #expect(TuckSettings.load(from: to.defaults) == s)
+    #expect(IconLayouts.load(from: to.defaults).layouts == ["Home": ["a|b|0"]])
+    #expect(to.defaults.object(forKey: UsageLog.opensKey) == nil)
+  }
+
+  @Test func otherFilesAreRefused() {
+    let t = TestDefaults()
+    defer { t.done() }
+    t.defaults.set(5, forKey: TuckSettings.Key.autoHideSeconds)
+    #expect(throws: SettingsBackup.ImportError.self) { try SettingsBackup.restore(Data("hello".utf8), into: t.defaults) }
+    #expect(t.defaults.integer(forKey: TuckSettings.Key.autoHideSeconds) == 5)
+  }
+}
+
+@Suite struct HiderImportTests {
+  func item(_ app: String, _ x: CGFloat, pid: pid_t) -> BarItem {
+    BarItem(app: app, label: "", frame: CGRect(x: x, y: 0, width: 24, height: 24), pid: pid)
+  }
+
+  /// Left of the hider's divider (its second item from the right) is hidden;
+  /// its own items and icons right of the divider aren't.
+  @Test func iconsLeftOfItsDividerAreHidden() {
+    let hider: pid_t = 99
+    let items = [
+      item("always", 100, pid: 1), item("hiderAlways", 130, pid: hider),
+      item("hidden1", 160, pid: 2), item("hidden2", 190, pid: 3),
+      item("hiderDivider", 220, pid: hider), item("shown", 250, pid: 4), item("hiderToggle", 280, pid: hider),
+    ]
+    #expect(HiderImport.hidden(in: items, hiderPID: hider).map(\.app) == ["always", "hidden1", "hidden2"])
+  }
+
+  @Test func withoutItsDividerNothingIsHidden() {
+    #expect(HiderImport.hidden(in: [item("a", 100, pid: 1), item("toggle", 200, pid: 9)], hiderPID: 9).isEmpty)
+  }
+}

@@ -67,7 +67,11 @@ struct TuckedPane: View {
             Button(L("Forget")) { model.forgetUsage() }
               .controlSize(.small)
               .accessibilityLabel(L("Forget open counts"))
-              .help(L("Clear the open counts and the suggestions you turned down"))
+              .help(L("Clear the open and click counts, and the suggestions you turned down"))
+          }
+          Toggle(isOn: $model.s.suggestTucking) {
+            Subtitled(L("Suggest tucking icons I never click"),
+                      L("Notes which menu bar icon each click lands on, and offers to tuck away ones not clicked in a month. Nothing leaves your Mac."))
           }
           Picker(L("Quick open shortcut"), selection: $model.s.quickOpenHotKey) {
             ForEach(HotKeyPreset.allCases) { Text($0.label).tag($0) }
@@ -157,6 +161,9 @@ struct TuckedPane: View {
         }
 
         LayoutsSection(model: model)
+        if !model.layouts.names.isEmpty {
+          RulesSection(model: model)
+        }
       }
     }
   }
@@ -201,6 +208,9 @@ private struct LayoutsSection: View {
             .accessibilityLabel(L("Delete %@", name))
         }
       }
+      if !model.layouts.names.isEmpty {
+        Toggle(L("Show layouts in Tuck's menu"), isOn: $model.s.layoutsInMenu)
+      }
       HStack {
         TextField(L("Name, like Work"), text: $newName)
           .textFieldStyle(.roundedBorder)
@@ -213,7 +223,7 @@ private struct LayoutsSection: View {
     } header: {
       SectionTitle(L("Layouts (experimental)"))
     } footer: {
-      Caption(L("Save Current keeps which icons are tucked right now under that name. Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus or the time of day, make a Shortcuts automation that opens tuck://layout/Work."))
+      Caption(L("Save Current keeps which icons are tucked right now under that name. Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus, make a Shortcuts automation that opens tuck://layout/Work."))
     }
   }
 

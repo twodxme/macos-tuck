@@ -29,6 +29,9 @@ import Testing
     s.keepOpenWithoutNotch = true; s.fillWithoutNotch = false; s.hideWithMacOS = false; s.hideUnkeepable = true; s.revealNewIcons = false; s.iconShortcuts = ["com.x|Wi-Fi|0": 3]
     s.layoutShortcuts = ["Work": 1, "Home": 2]
     s.suggestUntuck = false; s.warnAboutNotch = false; s.autoCheckUpdates = true; s.autoInstallUpdates = true
+    s.suggestTucking = false; s.layoutsInMenu = false; s.layoutOtherwise = "Home"
+    s.layoutRules = [.init(when: .externalDisplay, layout: "Desk"), .init(when: .appRunning("us.zoom.xos"), layout: "Call"),
+                     .init(when: .time(start: 22 * 60, end: 7 * 60), layout: "Night")]
     s.save(to: d)
     #expect(TuckSettings.load(from: d) == s)
   }

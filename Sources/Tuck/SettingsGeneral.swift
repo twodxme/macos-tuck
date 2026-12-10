@@ -52,6 +52,80 @@ struct GeneralPane: View {
       } header: {
         SectionTitle(L("Startup"))
       }
+
+      SwitchingSection(model: model)
+
+      Section {
+        HStack {
+          Button(L("Back Up Settings…")) { model.backUpSettings() }
+          Button(L("Load Settings…")) { model.restoreSettings() }
+          Spacer()
+        }
+        if let message = model.backupMessage {
+          Text(message).font(.caption).foregroundStyle(.secondary)
+        }
+      } header: {
+        SectionTitle(L("Backup"))
+      } footer: {
+        Caption(L("One file with your settings, shortcuts, layouts and rules, to keep or to load on another Mac. Open counts and click times stay on this Mac."))
+      }
+    }
+  }
+}
+
+/// Switching from Hidden Bar, Ice or Dozer: shown while one of them runs.
+private struct SwitchingSection: View {
+  @ObservedObject var model: SettingsModel
+  @State private var hider: HiderImport.Hider?
+
+  var body: some View {
+    Group {
+      if let hider {
+        Section {
+          content(hider.name)
+        } header: {
+          SectionTitle(L("Switching from %@", hider.name))
+        }
+      }
+    }
+    .onAppear { hider = HiderImport.running()?.0 }
+  }
+
+  @ViewBuilder private func content(_ name: String) -> some View {
+    switch model.switchState {
+    case .idle, .noneShown, .needsTracking:
+      Text(L("%@ is running too. Show its hidden icons, then Tuck can tuck the same ones away and quit %@ for you.", name, name))
+        .fixedSize(horizontal: false, vertical: true)
+      if case .noneShown = model.switchState {
+        Text(L("No icons found left of %@'s divider. Show its hidden icons first, then look again.", name))
+          .font(.caption).foregroundStyle(.orange)
+      }
+      if case .needsTracking = model.switchState {
+        HStack {
+          Text(L("Tuck needs Count and list tucked icons, with Accessibility, to see and move icons."))
+            .font(.caption).foregroundStyle(.orange)
+          Spacer()
+          Button(L("Turn On")) { model.s.trackTucked = true }.controlSize(.small)
+        }
+      }
+      Button(L("Find %@'s Hidden Icons", name)) { model.lookForHiddenIcons() }
+    case .looking:
+      ProgressView().controlSize(.small)
+    case .found(_, let items):
+      Text(L("%@ hides %d icons: %@.", name, items.count, MenuPanel.names(items)))
+        .fixedSize(horizontal: false, vertical: true)
+      HStack {
+        Button(L("Quit %@ and Tuck Them", name)) { model.switchFromOtherHider(items) }
+        Button(L("Look Again")) { model.lookForHiddenIcons() }
+      }
+    case .switching:
+      ProgressView().controlSize(.small)
+    case .done(_, let n):
+      Text(L("Done: %@ quit and Tuck tucked %d icons away. Remove %@ from your login items so it doesn't start again.", name, n, name))
+        .fixedSize(horizontal: false, vertical: true)
+    case .failed:
+      Text(L("%@ didn't quit. Quit it yourself, then try again.", name))
+        .foregroundStyle(.orange)
     }
   }
 }

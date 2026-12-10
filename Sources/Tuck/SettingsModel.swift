@@ -41,6 +41,10 @@ final class SettingsModel: ObservableObject {
   var deleteLayout: (String) -> Void = { _ in }
   var applyLayout: (String) -> Void = { _ in }
   var copyDiagnostics: () -> Void = {}
+  /// Tucks these icons away (by `BarItem.key`), leaving the rest.
+  var tuckKeys: (Set<String>) -> Void = { _ in }
+  @Published var backupMessage: String?
+  @Published var switchState = SwitchState.idle
 
   let updater: Updater
 
@@ -106,4 +110,78 @@ final class SettingsModel: ObservableObject {
   static func openSystemSettings(_ pane: String) {
     if let url = URL(string: "x-apple.systempreferences:\(pane)") { NSWorkspace.shared.open(url) }
   }
+}
+
+// MARK: - backup, and switching from another hider
+
+extension SettingsModel {
+  /// Saves Tuck's settings and layouts to a file the person picks.
+  func backUpSettings() {
+    let panel = NSSavePanel()
+    panel.nameFieldStringValue = L("Tuck Settings") + ".plist"
+    panel.allowedContentTypes = [.propertyList]
+    NSApp.activate(ignoringOtherApps: true)
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    do {
+      try SettingsBackup.export(from: .standard).write(to: url, options: .atomic)
+      backupMessage = L("Saved.")
+    } catch {
+      backupMessage = error.localizedDescription
+    }
+  }
+
+  /// Replaces Tuck's settings and layouts with a backup's.
+  func restoreSettings() {
+    let panel = NSOpenPanel()
+    panel.allowedContentTypes = [.propertyList]
+    NSApp.activate(ignoringOtherApps: true)
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    do {
+      try SettingsBackup.restore(Data(contentsOf: url), into: .standard)
+      s = TuckSettings.load(from: .standard)
+      layouts = IconLayouts.load(from: .standard)
+      backupMessage = L("Loaded. Layouts name icons by app, so ones from apps this Mac doesn't have are left alone.")
+    } catch {
+      backupMessage = error.localizedDescription
+    }
+  }
+
+  /// Looks for the icons another hider hides (it must be showing them).
+  func lookForHiddenIcons() {
+    guard let (hider, app) = HiderImport.running() else { switchState = .idle; return }
+    guard s.trackTucked, TuckedScanner.isTrusted else { switchState = .needsTracking; return }
+    switchState = .looking
+    TuckedScanner.scan { [weak self] found in
+      let hidden = HiderImport.hidden(in: found.map(\.item), hiderPID: app.processIdentifier)
+      self?.switchState = hidden.isEmpty ? .noneShown(hider.name) : .found(hider.name, hidden)
+    }
+  }
+
+  /// Quits the other hider, takes over its settings Tuck shares, then
+  /// tucks away the icons it hid.
+  func switchFromOtherHider(_ items: [BarItem]) {
+    guard let (hider, app) = HiderImport.running() else { switchState = .idle; return }
+    switchState = .switching
+    HiderImport.quit(app) { [weak self] quit in
+      guard let self else { return }
+      guard quit else { self.switchState = .failed(hider.name); return }
+      var copy = self.s
+      HiderImport.copySettings(from: hider, into: &copy)
+      self.s = copy
+      // Give the bar a moment to close the gap its divider left.
+      DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+        self?.tuckKeys(Set(items.map(\.key)))
+        self?.switchState = .done(hider.name, items.count)
+      }
+    }
+  }
+}
+
+/// Where switching from another hider has got to (Settings → General).
+enum SwitchState: Equatable {
+  case idle, needsTracking, looking, switching
+  case noneShown(String)
+  case found(String, [BarItem])
+  case done(String, Int)
+  case failed(String)
 }

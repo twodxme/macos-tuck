@@ -11,6 +11,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private let updater = Updater()
   private let guide = Guide()
   private var usage = UsageLog.load(from: .standard)
+  private var clicks = ClickLog.load(from: .standard)
+  private let clickWatch = ClickWatch()
+  private let automation = LayoutAutomation()
   private var defaultsReload: DispatchWorkItem?
   /// A second copy, launched from another folder, asks this one to show
   /// Settings before it quits.
@@ -43,6 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         || new.trackTucked != old.trackTucked {
         self.registerHotKeys(new)
       }
+      self.syncWatchers()
       self.syncPanel()
     }
     model.untuck = { [weak self] item in self?.status.untuck(item) }
@@ -67,8 +71,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       self.model.layouts.layouts[name] = nil
       self.model.layouts.save(to: .standard)
       self.model.s.layoutShortcuts[name] = nil
+      // Rules can't apply a layout that's gone.
+      self.model.s.layoutRules.removeAll { $0.layout == name }
+      if self.model.s.layoutOtherwise == name { self.model.s.layoutOtherwise = "" }
     }
     model.applyLayout = { [weak self] name in self?.applyLayout(named: name) }
+    model.tuckKeys = { [weak self] keys in self?.status.tuck(keys) }
     model.copyDiagnostics = { [weak self] in
       guard let self else { return }
       Diagnostics.copy(state: .init(mode: String(describing: self.status.mode), misplaced: self.status.isMisplaced, offScreen: self.status.offScreen,
@@ -78,6 +86,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     guide.onFinish = { [weak self] in self?.status.endGuide() }
     status.onTuckedChange = { [weak self] items in self?.model.tucked = items }
     status.onOpenedTucked = { [weak self] item in self?.recordOpen(item) }
+    status.onScanned = { [weak self] items in
+      guard let self, self.status.settings.suggestTucking else { return }
+      if self.clicks.saw(items.map(\.key)) { self.clicks.save(to: .standard) }
+    }
+    clickWatch.onClick = { [weak self] key in
+      guard let self else { return }
+      self.clicks.clicked(key)
+      self.clicks.save(to: .standard)
+    }
+    automation.apply = { [weak self] name in self?.applyLayout(named: name) }
+    automation.busy = { [weak self] in self?.status.movingIcons ?? true }
     settingsWindow = SettingsWindow(model: model)
     status.onOpenSettings = { [weak self] pane in self?.settingsWindow.show(pane: pane) }
 
@@ -89,6 +108,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     panelModel.untuck = { [weak self] item in self?.status.untuck(item) }
     panelModel.dismissSuggestion = { [weak self] item in self?.dismissSuggestion(item) }
     panelModel.resetLayout = { [weak self] in self?.status.resetLayout() }
+    panelModel.tuckAway = { [weak self] items in self?.status.tuck(Set(items.map(\.key))) }
+    panelModel.applyLayout = { [weak self] name in self?.applyLayout(named: name) }
+    panelModel.dismissUnused = { [weak self] items in
+      guard let self else { return }
+      self.clicks.dismissed.formUnion(items.map(\.key))
+      self.clicks.save(to: .standard)
+      self.syncPanel()
+    }
     panelModel.installUpdate = { [weak self] in
       guard let self, let r = self.updater.available else { return }
       self.updater.install(r)
@@ -104,6 +131,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     status.isMenuShown = { [weak self] in self?.panel.isShown ?? false }
     status.onStateChange = { [weak self] in self?.syncPanel() }
+    syncWatchers()
     syncPanel()
     registerHotKeys(settings)
     watchDefaults()
@@ -142,14 +170,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     panelModel.tucked = status.tucked.map(\.item)
     panelModel.newIconKeys = status.newIconKeys
     let s = status.settings
-    panelModel.hiddenByNotch = s.warnAboutNotch ? status.hiddenByNotch.count : 0
+    panelModel.hiddenByNotch = s.warnAboutNotch ? status.hiddenByNotch : []
+    panelModel.layouts = s.layoutsInMenu && status.canScan ? model?.layouts.names ?? [] : []
+    let shown = status.shownItems
+    panelModel.unused = s.suggestTucking && status.canScan
+      ? clicks.unused(among: shown.map(\.key)).compactMap { key in shown.first { $0.key == key } } : []
     let tuckedKeys = panelModel.tucked.map(\.key)
     panelModel.suggestion = s.suggestUntuck ? usage.suggestion(among: tuckedKeys).flatMap { key in
       panelModel.tucked.first { $0.key == key }
     } : nil
     panelModel.update = updater.available?.version
     model?.misplaced = status.isMisplaced
+    // Accessibility may have been allowed since: start what needs it.
+    if model != nil { syncWatchers() }
     panel?.refresh()
+  }
+
+  /// The click watch and the layout rules run only while they're wanted
+  /// and can work (tracking on, Accessibility allowed).
+  private func syncWatchers() {
+    let s = status.settings
+    clickWatch.watch(s.suggestTucking && status.canScan)
+    let rulesChanged = automation.rules != s.layoutRules || automation.otherwise != s.layoutOtherwise
+    automation.rules = s.layoutRules
+    automation.otherwise = s.layoutOtherwise
+    if status.canScan && (!s.layoutRules.isEmpty || !s.layoutOtherwise.isEmpty) {
+      if automation.isOn { if rulesChanged { automation.rulesChanged() } } else { automation.start() }
+    } else {
+      automation.stop()
+    }
   }
 
   private func registerHotKeys(_ s: TuckSettings) {
@@ -223,6 +272,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private func forgetUsage() {
     usage = UsageLog()
     usage.save(to: .standard)
+    clicks = ClickLog()
+    clicks.save(to: .standard)
     syncPanel()
   }
 

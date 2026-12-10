@@ -29,6 +29,7 @@ extension StatusController {
       guard let self, self.expanded else { then?(); return }
       let items = found.map(\.item)
       self.lastFound = found
+      self.onScanned(items)
       self.rememberOwners(items)
       self.hiddenByNotch = itemsUnderNotch(items, notch: notch)
       let tuckedSet = tuckedItems(items, dividerMinX: dividerX, hiddenDividerMinX: includeHidden ? nil : hiddenX)
@@ -55,6 +56,13 @@ extension StatusController {
     let minX = screen.frame.minX + left.width, maxX = screen.frame.maxX - right.width
     guard maxX > minX else { return nil }
     return CGRect(x: minX, y: top - screen.frame.maxY, width: maxX - minX, height: Self.barHeight(screen))
+  }
+
+  /// Icons shown right of the arrow at the last scan.
+  var shownItems: [BarItem] {
+    guard let arrowFrame = arrow.button?.window?.frame else { return [] }
+    // Horizontal positions read the same in both coordinate systems.
+    return lastFound.map(\.item).filter { $0.frame.minX >= arrowFrame.maxX - 2 }
   }
 
   /// Open, wait for the bar to settle, scan, then hand over the fresh list.

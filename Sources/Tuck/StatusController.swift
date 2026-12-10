@@ -138,6 +138,8 @@ final class StatusController: NSObject {
   var onTuckedChange: ([BarItem]) -> Void = { _ in }
   /// A tucked icon was opened through Tuck (for the usage suggestions).
   var onOpenedTucked: (BarItem) -> Void = { _ in }
+  /// A scan finished: every icon it found on screen (for the tidy-up tips).
+  var onScanned: ([BarItem]) -> Void = { _ in }
 
   var settings: TuckSettings { didSet { apply(old: oldValue) } }
   var onOpenSettings: (SettingsPane?) -> Void = { _ in }

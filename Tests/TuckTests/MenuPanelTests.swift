@@ -48,7 +48,8 @@ import Testing
         m.tucked = (0..<6).map { item("app\($0)", CGFloat(100 + $0 * 30)) }
         m.newIconKeys = [m.tucked[0].key]
         m.suggestion = m.tucked[1]
-        m.hiddenByNotch = 2
+        m.hiddenByNotch = [item("app0", 500), item("app1", 530)]
+        m.unused = [item("app6", 900)]
       }),
       ("everything", { m, s in
         s.trackTucked = true; s.alwaysHidden = true
@@ -205,14 +206,45 @@ import Testing
     #expect(opened == ["app2"] && untucked == ["app1"] && dismissed == ["app1"] && settings == 1)
   }
 
-  @Test func notchNoteCountsIcons() {
+  @Test func notchNoteNamesIconsAndTucksThem() {
     var s = TuckSettings()
     s.trackTucked = true
     let m = PanelModel()
-    m.hiddenByNotch = 1
-    #expect(texts(card(m, s)).contains("1 icon is hidden behind the notch. Tuck some away to make room."))
-    m.hiddenByNotch = 3
-    #expect(texts(card(m, s)).contains("3 icons are hidden behind the notch. Tuck some away to make room."))
+    var tucked: [[String]] = []
+    m.tuckAway = { tucked.append($0.map(\.app)) }
+    m.hiddenByNotch = [item("Dropbox", 500)]
+    #expect(texts(card(m, s)).contains("Dropbox is hidden behind the notch."))
+    m.hiddenByNotch = (0..<5).map { item("app\($0)", CGFloat(500 + $0 * 30)) }
+    let v = card(m, s)
+    #expect(texts(v).contains("5 icons are hidden behind the notch: app0, app1, and app2 and 2 more."))
+    press("Tuck Away", in: v)
+    #expect(tucked == [["app0", "app1", "app2", "app3", "app4"]])
+  }
+
+  @Test func tidyUpTipTucksOrForgets() {
+    var s = TuckSettings()
+    s.trackTucked = true
+    let m = PanelModel()
+    var tucked = 0, dismissed = 0
+    m.tuckAway = { _ in tucked += 1 }
+    m.dismissUnused = { _ in dismissed += 1 }
+    m.unused = [item("Old", 900), item("Dusty", 930)]
+    let v = card(m, s)
+    #expect(texts(v).contains("You haven't clicked 2 icons in a month: Old and Dusty."))
+    press("Tuck Away", in: v)
+    press("Don't suggest these again", in: v)
+    #expect(tucked == 1 && dismissed == 1)
+  }
+
+  @Test func layoutsGetOneClickButtons() {
+    let m = PanelModel()
+    var applied: [String] = []
+    m.applyLayout = { applied.append($0) }
+    #expect(!labels(card(m)).contains("Apply Work"))
+    m.layouts = ["Home", "Work"]
+    let v = card(m)
+    press("Apply Work", in: v)
+    #expect(applied == ["Work"])
   }
 
   @Test func footerOpensSettingsAndHelp() {

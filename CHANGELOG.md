@@ -4,6 +4,15 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- **Change by itself.** Rules under Settings → Tucked Icons → Layouts apply a saved layout when a display other than the Mac's own is connected, when an app is open, or between two times of day, with a layout for when nothing matches. Tuck waits while a mouse button is down, since moving icons borrows the pointer.
+- **Layouts in Tuck's menu**, one click each (new setting, on).
+- **Suggest tucking icons you never click.** Tuck notes which menu bar icon each click lands on, and offers to tuck away shown icons not clicked in a month (new setting, on, needs tracking; nothing leaves your Mac).
+- **Icons behind the notch are named**, with a Tuck Away button that moves them left of the divider.
+- **Switching from Hidden Bar, Ice or Dozer**: Settings → General finds the icons the other app hides, quits it and tucks the same icons away (and takes Hidden Bar's delay and always-hidden setting).
+- **Backup**: Settings → General saves your settings, layouts and rules to a file, and loads them on another Mac.
+
 ## 1.4.13
 
 - **Troubleshooting.** Tuck's page on GitHub has a Troubleshooting section for the problems people run into: the divider on the wrong side, a « at the left, an app that can't stay on the menu bar, a lost arrow, Accessibility that stopped working, a dead shortcut, updates. Tuck's menu (the new lifebuoy button), Settings → About and `tuck://help` open it in your browser, and the notices in Settings → Hiding and Displays have a Learn More button that opens the right entry.

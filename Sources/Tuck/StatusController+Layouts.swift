@@ -18,12 +18,25 @@ extension StatusController {
     withFreshScan(body)
   }
 
-  func applyLayout(_ want: Set<String>, move: Int = 0) {
+  /// A layout is being applied, or an icon dragged: nothing else should move icons now.
+  var movingIcons: Bool { layoutRun != nil || TuckedScanner.isDragging }
+
+  /// Tucks these icons away, leaving the rest as they are: the notch
+  /// warning's and the tidy-up tip's Tuck Them.
+  func tuck(_ keys: Set<String>) {
+    guard canScan, !movingIcons else { return }
+    let wasCollapsed = !expanded
+    withPlainOpenScan { [weak self] list in
+      self?.applyLayout(Set(list.map(\.item.key)).union(keys), wasCollapsed: wasCollapsed)
+    }
+  }
+
+  func applyLayout(_ want: Set<String>, move: Int = 0, wasCollapsed: Bool? = nil) {
     guard canScan else { return }
     if move == 0 {
       // One at a time: two interleaved would drag icons back and forth.
-      guard layoutRun == nil, !TuckedScanner.isDragging else { log.info("layout: already moving icons"); return }
-      layoutRun = LayoutRun(wasCollapsed: !expanded)
+      guard !movingIcons else { log.info("layout: already moving icons"); return }
+      layoutRun = LayoutRun(wasCollapsed: wasCollapsed ?? !expanded)
     }
     guard move < Self.maxLayoutMoves else { log.info("layout: gave up after \(move) moves"); finishLayout(); return }
     withPlainOpenScan { [weak self] _ in

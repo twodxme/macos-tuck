@@ -12,8 +12,12 @@ final class PanelModel {
   var misplaced = false
   /// Tucked icons that turned up with a freshly launched app.
   var newIconKeys: Set<String> = []
-  /// How many icons the notch hides.
-  var hiddenByNotch = 0
+  /// Icons the notch hides.
+  var hiddenByNotch: [BarItem] = []
+  /// Saved layouts, for one-click buttons (empty: no card).
+  var layouts: [String] = []
+  /// Shown icons nobody has clicked in a month (the tidy-up tip).
+  var unused: [BarItem] = []
   /// A tucked icon opened often enough to suggest untucking it.
   var suggestion: BarItem?
 
@@ -22,6 +26,9 @@ final class PanelModel {
   var openTucked: (BarItem) -> Void = { _ in }
   var untuck: (BarItem) -> Void = { _ in }
   var dismissSuggestion: (BarItem) -> Void = { _ in }
+  var tuckAway: ([BarItem]) -> Void = { _ in }
+  var applyLayout: (String) -> Void = { _ in }
+  var dismissUnused: ([BarItem]) -> Void = { _ in }
   var resetLayout: () -> Void = {}
   /// A newer Tuck, found by a check (its version).
   var update: String?
@@ -199,6 +206,7 @@ final class MenuPanel {
   private func content() -> [NSView] {
     var cards = [header()]
     if settings.s.trackTucked { cards.append(tuckedCard()) }
+    if !model.layouts.isEmpty { cards.append(layoutsCard()) }
     cards.append(optionsCard())
     cards.append(footer())
     return cards
@@ -318,14 +326,66 @@ final class MenuPanel {
     if let item = model.suggestion {
       rows.append(suggestionRow(item))
     }
-    if model.hiddenByNotch > 0 {
-      let n = model.hiddenByNotch
-      let note = label(n == 1 ? L("1 icon is hidden behind the notch. Tuck some away to make room.")
-                              : L("%d icons are hidden behind the notch. Tuck some away to make room.", n),
-                       size: 11, color: .secondaryLabelColor)
-      note.lineBreakMode = .byWordWrapping
-      note.maximumNumberOfLines = 2
-      rows.append(note)
+    if !model.hiddenByNotch.isEmpty {
+      let items = model.hiddenByNotch
+      rows.append(contentsOf: tip(
+        items.count == 1 ? L("%@ is hidden behind the notch.", items[0].displayName)
+                         : L("%d icons are hidden behind the notch: %@.", items.count, Self.names(items)),
+        help: L("Move them left of the divider, out of the way"),
+        act: { [weak self] in self?.close(); self?.model.tuckAway(items) }))
+    }
+    if !model.unused.isEmpty {
+      let items = model.unused
+      rows.append(contentsOf: tip(
+        items.count == 1 ? L("You haven't clicked %@ in a month.", items[0].displayName)
+                         : L("You haven't clicked %d icons in a month: %@.", items.count, Self.names(items)),
+        help: L("Move them left of the divider, out of the way"),
+        act: { [weak self] in self?.close(); self?.model.tuckAway(items) },
+        dismiss: { [weak self] in self?.model.dismissUnused(items) }))
+    }
+    return CardView(rows: rows)
+  }
+
+  /// Up to three names, then how many more.
+  static func names(_ items: [BarItem]) -> String {
+    let shown = items.prefix(3).map(\.displayName)
+    let list = ListFormatter.localizedString(byJoining: shown)
+    return items.count > 3 ? L("%@ and %d more", list, items.count - 3) : list
+  }
+
+  /// A note with a Tuck Away button (and a way to say no for good).
+  private func tip(_ text: String, help: String, act: @escaping () -> Void, dismiss: (() -> Void)? = nil) -> [NSView] {
+    let note = label(text, size: 11, color: .secondaryLabelColor)
+    note.lineBreakMode = .byWordWrapping
+    note.maximumNumberOfLines = 3
+    let button = HoverButton(style: .primary, height: 22, inset: 8, views: [label(L("Tuck Away"), size: 11, weight: .medium)],
+                             centered: true, help: help, action: act)
+    button.setAccessibilityLabel(L("Tuck Away"))
+    var views: [NSView] = [NSView(), button]
+    if let dismiss {
+      let no = HoverButton(style: .plain, height: 22, inset: 0, views: [symbol("xmark", size: 9, weight: .semibold, width: nil)],
+                           centered: true, help: L("Don't suggest these again"), action: dismiss)
+      no.setAccessibilityLabel(L("Don't suggest these again"))
+      pin(no, width: 22)
+      views.append(no)
+    }
+    let row = NSStackView(views: views)
+    row.spacing = 4
+    return [note, row]
+  }
+
+  /// Saved layouts, one click each.
+  private func layoutsCard() -> NSView {
+    var rows: [NSView] = [sectionTitle(L("Layouts"))]
+    for name in model.layouts {
+      let row = HoverButton(style: .plain, height: 24, inset: 6,
+                            views: [symbol("square.stack", size: 12, weight: .regular, width: 16), label(name, size: 12)],
+                            help: L("Apply %@", name)) { [weak self] in
+        self?.close()
+        self?.model.applyLayout(name)
+      }
+      row.setAccessibilityLabel(L("Apply %@", name))
+      rows.append(row)
     }
     return CardView(rows: rows)
   }
