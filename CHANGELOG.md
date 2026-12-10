@@ -4,7 +4,7 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
-## Unreleased
+## 1.4.15
 
 - **Clean Bar** (macOS 27): one click in Tuck's menu, or `tuck://clean`, takes every app's icon off the menu bar for presenting or sharing your screen; macOS's own stay. Bring Icons Back, or opening Tuck, ends it.
 - **Hide macOS's own icons too** (macOS 27, new setting, on): Wi-Fi, battery, the clock and the like, ⌘-dragged left of the divider, now leave the bar while tucked away. macOS kept them before.
