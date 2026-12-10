@@ -24,6 +24,8 @@ PLURALS = {
 }
 
 T = {
+"Troubleshooting": ("Fehlerbehebung", "Dépannage", "Solución de problemas", "トラブルシューティング", "故障排除"),
+"Learn More": ("Weitere Infos", "En savoir plus", "Más información", "詳しく見る", "了解更多"),
 "Reset Arrow and Divider": ("Pfeil und Trenner zurücksetzen", "Réinitialiser la flèche et le séparateur", "Restablecer flecha y separador", "矢印と区切りをリセット", "重置箭头和分隔符"),
 "%@, new": ("%@, neu", "%@, nouvelle", "%@, nuevo", "%@、新規", "%@，新"),
 "Open System Settings…": ("Systemeinstellungen öffnen …", "Ouvrir Réglages Système…", "Abrir Ajustes del Sistema…", "システム設定を開く…", "打开系统设置…"),

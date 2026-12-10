@@ -102,6 +102,7 @@
 "Launch at login" = "Bei der Anmeldung starten";
 "Layout" = "Anordnung";
 "Layouts (experimental)" = "Anordnungen (experimentell)";
+"Learn More" = "Weitere Infos";
 "Learning which icons are shown…" = "Ermittelt, welche Symbole angezeigt werden …";
 "Menu bar" = "Menüleiste";
 "Menu bar, left to right: always-hidden icons, dashed divider, tucked icons, divider, Tuck's arrow, always-shown icons." = "Menüleiste von links nach rechts: immer ausgeblendete Symbole, gestrichelte Trennlinie, verstaute Symbole, Trennlinie, Tucks Pfeil, immer sichtbare Symbole.";
@@ -202,6 +203,7 @@
 "Tight" = "Eng";
 "Tracking" = "Erkennung";
 "Triangle" = "Dreieck";
+"Troubleshooting" = "Fehlerbehebung";
 "Try Again" = "Erneut versuchen";
 "Tuck" = "Tuck";
 "Tuck %@ is available" = "Tuck %@ ist verfügbar";

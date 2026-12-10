@@ -115,9 +115,9 @@ If you changed icon spacing, set it back to *macOS default* in Settings first, o
 
 ### The menu
 
-Right-click the arrow and Tuck's menu slides down out of the menu bar like a drawer: show or tuck away with one click, flip the everyday options, open a tucked icon, or get to Settings, help, and Quit. Escape, a click elsewhere, or another click on the arrow closes it.
+Right-click the arrow and Tuck's menu slides down out of the menu bar like a drawer: show or tuck away with one click, flip the everyday options, open a tucked icon, or get to Settings, the how-to, Troubleshooting, and Quit. Escape, a click elsewhere, or another click on the arrow closes it.
 
-<img src="docs/menu.png" alt="Tuck's menu: a dark panel with a Tuck card holding a Show Tucked Icons button and the shortcut, an Options card with Tuck away automatically, Tuck away on app switch and Always-hidden section switches, and Settings, help and Quit buttons" width="392">
+<img src="docs/menu.png" alt="Tuck's menu: a dark panel with a Tuck card holding a Show Tucked Icons button and the shortcut, an Options card with Tuck away automatically, Tuck away on app switch and Always-hidden section switches, and Settings, how-to, Troubleshooting and Quit buttons" width="392">
 
 Tuck folds itself away after a few seconds, or as soon as you switch to another app, but never under the pointer or while a menu is open. Arrow keys move through the menu, Escape or ⌘-Tab closes it.
 
@@ -159,6 +159,7 @@ open tuck://diagnostics # copy a diagnostics report, as Settings → About → C
 open tuck://layout/Work # apply the saved layout named Work
 open tuck://reset-layout # put the arrow and divider back in order
 open tuck://guide       # show the first-run guide again
+open tuck://help        # open Troubleshooting, below, in your browser
 ```
 
 In the Shortcuts app, use the **Open URLs** action with any of these: that's how a Focus, a time of day or a location can drive Tuck.
@@ -282,6 +283,46 @@ On macOS 27 Tuck doesn't push tucked icons anywhere. Pushed past the divider, th
 - It can't keep the icons of an app it can't identify, such as iStat Menus before 7.5.1 (started by a launch agent). Tuck checks every tuck-away against its own arrow, which stays put when the same icons are right of it: if it moves, shown icons were hidden, and Tuck switches to the divider within half a second. It names the app in Settings and doesn't try again until that app updates, or you press Try Again. Or turn on **Hide those icons too while tucked away** there: tucked away, macOS then hides that app as well (no «); open, Tuck uses the divider, so its icons show.
 
 A few macOS 27 details Tuck works around: clicks on menu bar icons arrive without their modifier keys (so ⌥-click reads the keyboard directly), freshly created icons report no position for about 0.3 s (so launch waits for real ones), and scroll events never reach menu bar icons.
+
+## Troubleshooting
+
+Tuck's menu (the lifebuoy), Settings → About and `tuck://help` all open this section.
+
+### Nothing tucks away: the divider is right of the arrow
+
+The divider ( | ) must sit left of the arrow; the other way round, tucking away would push the arrow off too, so Tuck refuses and says so in its menu, its tooltip and Settings → Hiding. Choose **Reset Arrow and Divider** there (or `open tuck://reset-layout`): Tuck makes its arrow and divider afresh and macOS puts them back in order, without touching your other icons. Or hold ⌘ and drag the divider left of the arrow yourself.
+
+It usually happens when Tuck starts while another menu bar hider (Ice, Bartender, Hidden Bar, a second copy of Tuck) is tucked away: macOS puts Tuck's new icons behind it. Open the other one first, then start Tuck.
+
+### Tucked icons show at the far left, or a « appears
+
+- **On macOS 27**, macOS shows icons that don't fit behind a « button of its own. Tuck avoids it by asking macOS to take tucked icons off the bar (**Settings → Displays → Take tucked icons off the menu bar**), which needs Accessibility: Settings → Displays says when it's waiting for it. While a camera or microphone is on, Tuck lets go so the indicator stays, and the « can come back until the call ends.
+- **On a display without a notch**, turn on **Settings → Displays → Fill the menu bar on displays without a notch** (also needs Accessibility), so the divider is sized to the front app's menu.
+- Still visible on some display? Set the divider's width by hand: see the expert keys under [Settings](#settings).
+
+### One app's icons stay, or macOS hides icons it shouldn't
+
+Some apps can't stay on the menu bar while macOS takes the others off (iStat Menus before 7.5.1, for one). Tuck notices within half a second, switches to its divider and names the app in Settings → Displays. Updating that app usually fixes it; then press **Try Again**. Or turn on **Hide those icons too while tucked away**: tucked away, macOS hides that app as well; open, it shows.
+
+### I can't find the arrow
+
+Behind the notch, or pushed off by a crowded bar: open Tuck again from Finder, Spotlight or Raycast and Settings comes up. From there, tuck a few icons away, or try **Settings → Appearance → Icon spacing → Compact**.
+
+### Accessibility is on, but Tuck says it isn't
+
+The old entry in System Settings can stay switched on but do nothing (after coming from 1.3.0 or earlier, or running your own build). **Settings → Tucked Icons → Repair Permission** removes it and asks again.
+
+### A shortcut does nothing
+
+Another app probably has it: Settings says so when macOS itself uses one, but other apps' shortcuts can't be seen. Pick a different one in Settings → General.
+
+### Tuck can't update itself
+
+Settings → General says why. Usually Tuck is running from the download: move it to Applications. A copy installed with Homebrew updates in place, or with `brew upgrade --cask twodxme/tap/tuck`.
+
+### Something else
+
+**Settings → About → Copy Diagnostics**, then paste it into [an issue](https://github.com/twodxme/macos-tuck/issues), as below.
 
 ## Reporting a problem
 

@@ -102,6 +102,7 @@
 "Launch at login" = "ログイン時に起動";
 "Layout" = "配置";
 "Layouts (experimental)" = "レイアウト（試験的）";
+"Learn More" = "詳しく見る";
 "Learning which icons are shown…" = "表示中のアイコンを確認しています…";
 "Menu bar" = "メニューバー";
 "Menu bar, left to right: always-hidden icons, dashed divider, tucked icons, divider, Tuck's arrow, always-shown icons." = "メニューバー（左から右）：常に隠すアイコン、破線の区切り線、しまったアイコン、区切り線、Tuck の矢印、常に表示するアイコン。";
@@ -202,6 +203,7 @@
 "Tight" = "狭い";
 "Tracking" = "検出";
 "Triangle" = "三角";
+"Troubleshooting" = "トラブルシューティング";
 "Try Again" = "再試行";
 "Tuck" = "Tuck";
 "Tuck %@ is available" = "Tuck %@ が利用できます";

@@ -102,6 +102,7 @@
 "Launch at login" = "Ouvrir à la connexion";
 "Layout" = "Disposition";
 "Layouts (experimental)" = "Dispositions (expérimental)";
+"Learn More" = "En savoir plus";
 "Learning which icons are shown…" = "Recherche des icônes affichées…";
 "Menu bar" = "Barre des menus";
 "Menu bar, left to right: always-hidden icons, dashed divider, tucked icons, divider, Tuck's arrow, always-shown icons." = "Barre des menus, de gauche à droite : icônes toujours masquées, séparateur en pointillés, icônes rangées, séparateur, flèche de Tuck, icônes toujours affichées.";
@@ -202,6 +203,7 @@
 "Tight" = "Serré";
 "Tracking" = "Suivi";
 "Triangle" = "Triangle";
+"Troubleshooting" = "Dépannage";
 "Try Again" = "Réessayer";
 "Tuck" = "Tuck";
 "Tuck %@ is available" = "Tuck %@ est disponible";

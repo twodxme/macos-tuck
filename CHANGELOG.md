@@ -4,6 +4,10 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- **Troubleshooting.** Tuck's page on GitHub has a Troubleshooting section for the problems people run into: the divider on the wrong side, a « at the left, an app that can't stay on the menu bar, a lost arrow, Accessibility that stopped working, a dead shortcut, updates. Tuck's menu (the new lifebuoy button), Settings → About and `tuck://help` open it in your browser, and the notices in Settings → Hiding and Displays have a Learn More button that opens the right entry.
+
 ## 1.4.12
 
 - **Reset Arrow and Divider works on macOS 27.** macOS 27 remembers where menu bar icons go in a store of its own, which Reset couldn't clear, so the arrow and divider stayed the wrong way round. Reset now gives them new names, and macOS places them in order as it does new icons.

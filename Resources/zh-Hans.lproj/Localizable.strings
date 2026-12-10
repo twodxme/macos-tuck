@@ -102,6 +102,7 @@
 "Launch at login" = "登录时启动";
 "Layout" = "布局";
 "Layouts (experimental)" = "布局（实验性）";
+"Learn More" = "了解更多";
 "Learning which icons are shown…" = "正在了解哪些图标在显示…";
 "Menu bar" = "菜单栏";
 "Menu bar, left to right: always-hidden icons, dashed divider, tucked icons, divider, Tuck's arrow, always-shown icons." = "菜单栏从左到右：始终隐藏的图标、虚线分隔线、收起的图标、分隔线、Tuck 的箭头、始终显示的图标。";
@@ -202,6 +203,7 @@
 "Tight" = "更紧凑";
 "Tracking" = "检测";
 "Triangle" = "三角形";
+"Troubleshooting" = "故障排除";
 "Try Again" = "重试";
 "Tuck" = "Tuck";
 "Tuck %@ is available" = "Tuck %@ 现已推出";

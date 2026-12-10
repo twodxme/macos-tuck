@@ -35,6 +35,10 @@ struct DisplaysPane: View {
         Circle().fill(color).frame(width: 8, height: 8)
         Text(text).font(.caption).fixedSize(horizontal: false, vertical: true)
         Spacer()
+        if case .blocked = model.restriction {
+          Button(L("Learn More")) { Help.open(.cantStay) }
+            .controlSize(.small)
+        }
         if model.restriction.offersRetry {
           Button(L("Try Again")) { model.retryRestriction() }
             .controlSize(.small)

@@ -382,6 +382,7 @@ final class MenuPanel {
     let items: [(String, String, () -> Void)] = [
       ("gearshape", L("Settings…"), { [weak self] in self?.close(); self?.model.openSettings() }),
       ("questionmark.circle", L("How to Tuck Icons"), { [weak self] in self?.close(); self?.model.showHelp() }),
+      ("lifepreserver", L("Troubleshooting"), { [weak self] in self?.close(); Help.open() }),
       ("power", L("Quit Tuck"), { NSApp.terminate(nil) }),
     ]
     let buttons = items.map { name, help, action -> NSView in

@@ -264,7 +264,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   /// tuck://toggle, expand, collapse, all, quickopen, settings, menu,
-  /// diagnostics, layout/<name>, reset-layout, guide
+  /// diagnostics, layout/<name>, reset-layout, guide, help
   @objc private func handleURL(_ event: NSAppleEventDescriptor, withReply reply: NSAppleEventDescriptor) {
     guard let s = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue,
           let host = URL(string: s)?.host else { return }
@@ -279,6 +279,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     case "diagnostics": model.copyDiagnostics()
     case "reset-layout": status.resetLayout()
     case "guide": showGuide()
+    case "help": Help.open()
     case "layout": if let name = IconLayouts.name(fromLinkPath: URL(string: s)?.path ?? "") { applyLayout(named: name) }
     default: break
     }

@@ -18,6 +18,7 @@ struct AboutPane: View {
         .padding(.top, 4)
       HStack(spacing: 10) {
         Button(L("GitHub")) { open("https://github.com/twodxme/macos-tuck") }
+        Button(L("Troubleshooting")) { Help.open() }
         Button(L("Report an Issue")) { open("https://github.com/twodxme/macos-tuck/issues") }
         Button(copied ? L("Copied") : L("Copy Diagnostics")) {
           model.copyDiagnostics()
@@ -81,6 +82,7 @@ struct AboutPane: View {
     ("diagnostics", L("Copy Diagnostics")),
     ("reset-layout", L("Reset Arrow and Divider")),
     ("guide", L("Point out the divider in the menu bar")),
+    ("help", L("Troubleshooting")),
     ("layout/Work", L("Apply a saved layout")),
   ]
 }
