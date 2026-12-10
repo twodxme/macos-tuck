@@ -4,7 +4,7 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
-## Unreleased
+## 1.4.14
 
 - **Change by itself.** Rules under Settings → Tucked Icons → Layouts apply a saved layout when a display other than the Mac's own is connected, when an app is open, or between two times of day, with a layout for when nothing matches. Tuck waits while a mouse button is down, since moving icons borrows the pointer.
 - **Layouts in Tuck's menu**, one click each (new setting, on).
