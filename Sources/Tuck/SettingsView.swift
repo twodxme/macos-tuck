@@ -3,7 +3,7 @@ import ServiceManagement
 import SwiftUI
 
 enum SettingsPane: String, CaseIterable, Identifiable {
-  case general, hiding, displays, tucked, appearance, about
+  case general, hiding, displays, tucked, layouts, appearance, about
   var id: String { rawValue }
 
   var title: String {
@@ -12,6 +12,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     case .hiding: return L("Hiding")
     case .displays: return L("Displays")
     case .tucked: return L("Tucked Icons")
+    case .layouts: return L("Layouts")
     case .appearance: return L("Appearance")
     case .about: return L("About")
     }
@@ -23,6 +24,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     case .hiding: return "eye.slash"
     case .displays: return "display"
     case .tucked: return "list.bullet"
+    case .layouts: return "square.stack"
     case .appearance: return "paintbrush"
     case .about: return "info.circle"
     }
@@ -43,6 +45,7 @@ struct SettingsView: View {
         case .hiding: HidingPane(model: model)
         case .displays: DisplaysPane(model: model)
         case .tucked: TuckedPane(model: model)
+        case .layouts: LayoutsPane(model: model)
         case .appearance: AppearancePane(model: model)
         case .about: AboutPane(model: model)
         }
@@ -74,7 +77,7 @@ private struct Sidebar: View {
       .padding(.top, 46)
       .padding(.bottom, 14)
 
-      // ⌘1–⌘6 switch panes from the keyboard, as in macOS's own settings
+      // ⌘1–⌘7 switch panes from the keyboard, as in macOS's own settings
       // windows (the rows themselves take no focus; see SidebarRow).
       ForEach(Array(SettingsPane.allCases.enumerated()), id: \.element) { i, p in
         SidebarRow(pane: p, selected: pane == p) { pane = p }

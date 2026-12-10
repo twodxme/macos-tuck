@@ -9,11 +9,13 @@
 "%@, new" = "%@，新";
 "%@: %@" = "%@：%@";
 "%d icons are hidden behind the notch: %@." = "%d 个图标被刘海遮住了：%@。";
+"%d min" = "%d 分钟";
 "%d seconds" = "%d 秒";
 "%d tucked" = "已收起 %d 个";
 "1 second" = "1 秒";
 "A count of tucked icons on the arrow" = "箭头上显示收起图标的数量";
 "A display is connected" = "连接了显示器";
+"A layout saves which icons are tucked under a name, like Work or Home, to switch back to by hand, with a shortcut, or by itself. Layouts need Count and list tucked icons, with Accessibility, to see and move icons." = "布局会以名称（如“工作”或“家”）保存收起了哪些图标，可手动、用快捷键或自动切换回来。布局需要开启“统计并列出收起的图标”和辅助功能，才能看到并移动图标。";
 "A list of tucked icons, each with an Untuck button" = "收起图标的列表，每个都有“取出”按钮";
 "A shortcut opens that icon's menu without untucking it." = "快捷键可打开该图标的菜单，而不必将其移出。";
 "A shortcut that applies this layout" = "应用此布局的快捷键";
@@ -123,7 +125,6 @@
 "Launch at login" = "登录时启动";
 "Layout" = "布局";
 "Layouts" = "布局";
-"Layouts (experimental)" = "布局（实验性）";
 "Learn More" = "了解更多";
 "Learning which icons are shown…" = "正在了解哪些图标在显示…";
 "Leave as they are" = "保持不变";
@@ -140,6 +141,7 @@
 "Needs Accessibility permission" = "需要辅助功能权限";
 "Needs macOS 27: Tuck uses its divider" = "需要 macOS 27：Tuck 使用其分隔线";
 "New" = "新";
+"New layout" = "新布局";
 "No icons found left of %@'s divider. Show its hidden icons first, then look again." = "%@ 的分隔符左侧没有找到图标。请先让它显示隐藏的图标，再重新查找。";
 "No shortcut" = "无快捷键";
 "No tucked icons" = "没有收起的图标";
@@ -158,6 +160,8 @@
 "Open %@" = "打开 %@";
 "Open System Settings…" = "打开系统设置…";
 "Open Tuck's menu" = "打开 Tuck 的菜单";
+"Open Tucked Icons" = "打开收起的图标";
+"Open and click counts" = "打开和点按记录";
 "Open on" = "打开方式";
 "Open these links from Terminal, Shortcuts or a script, like this:" = "可以从“终端”、“快捷指令”或脚本中这样打开这些链接：";
 "Open while ⌘-dragging menu bar icons" = "⌘-拖移菜单栏图标时打开";
@@ -168,6 +172,7 @@
 "Paused while a camera or microphone is on, so its indicator stays" = "摄像头或麦克风开启时暂停，以便其指示器保持显示";
 "Pick a tucked icon to open" = "选择要打开的收起图标";
 "Point out the divider in the menu bar" = "在菜单栏中指出分隔线";
+"Put back in order" = "恢复顺序";
 "Put the arrow and divider back in order" = "将箭头和分隔线恢复原有顺序";
 "Puts Tuck's arrow and divider back in order, divider on the left. Your other icons stay where they are." = "将 Tuck 的箭头和分隔线恢复原有顺序，分隔线在左。其他图标保持不动。";
 "Quick open shortcut" = "快速打开快捷键";
@@ -189,11 +194,13 @@
 "Same as ⌥-clicking the arrow" = "与按住 ⌥ 点按箭头相同";
 "Save Current" = "存储当前";
 "Save Current keeps which icons are tucked right now under that name. Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus, make a Shortcuts automation that opens tuck://layout/Work." = "“存储当前”会以该名称记下当前收起了哪些图标。“应用”或布局的快捷键会替你把图标移到分隔线另一侧。要根据专注模式切换，请在“快捷指令”中创建打开 tuck://layout/Work 的自动化。";
+"Saved layouts" = "已存储的布局";
 "Saved layouts of which icons are tucked" = "已存储的收起图标布局";
 "Saved." = "已保存。";
 "Saves which icons are tucked right now under this name" = "以此名称存储当前收起的图标";
 "Scripting" = "脚本";
 "See them all in Settings" = "在设置中查看全部";
+"Settings file" = "设置文件";
 "Settings…" = "设置…";
 "Shortcut" = "快捷键";
 "Shortcut clashes with another of Tuck's" = "快捷键与 Tuck 的另一个快捷键冲突";
@@ -209,7 +216,7 @@
 "Show count on the arrow" = "在箭头上显示数量";
 "Show divider while open" = "打开时显示分隔线";
 "Show every icon again" = "重新显示所有图标";
-"Show for a while: %d minutes" = "暂时显示：%d 分钟";
+"Show for a while" = "暂时显示";
 "Show it for %d minutes, then tuck it away again" = "显示 %d 分钟，然后再收起";
 "Show layouts in Tuck's menu" = "在 Tuck 菜单中显示布局";
 "Show new icons when apps add them" = "应用添加新图标时显示";
@@ -274,6 +281,7 @@
 "Tuck never closes under the pointer or while a menu is open." = "指针停在上面或菜单打开时，Tuck 不会关闭。";
 "Tuck the icons left of the divider away" = "收起分隔线左侧的图标";
 "Tuck's divider is right of its arrow, so nothing can be tucked away." = "Tuck 的分隔线在箭头右侧，因此无法收起任何图标。";
+"Tuck's menu names them, with a button to tuck them away." = "Tuck 菜单会列出它们，并提供收起按钮。";
 "Tuck: hold Command and drag menu bar icons to the left of Tuck's divider to tuck them away." = "Tuck：按住 Command 键将菜单栏图标拖到 Tuck 分隔线左侧即可收起。";
 "Tucked" = "已收起";
 "Tucked Icons" = "收起的图标";
@@ -307,7 +315,7 @@
 "and" = "至";
 "and %d more…" = "还有 %d 个…";
 "macOS default" = "macOS 默认";
-"macOS puts a new app's icon behind the divider; Tuck peeks so you see it" = "macOS 会把新应用的图标放到分隔线后面；Tuck 会短暂打开让你看到";
+"macOS puts a new app's icon behind the divider; Tuck peeks so you see it." = "macOS 会把新应用的图标放到分隔线后面；Tuck 会短暂打开让你看到。";
 "macOS takes tucked icons off the menu bar" = "macOS 正将收起的图标移出菜单栏";
 "macOS takes tucked icons off the menu bar, and %@ too while tucked away" = "macOS 会将收起的图标移出菜单栏，收起时 %@ 也会移出";
 "macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away" = "macOS 会将收起的图标移出菜单栏，收起时也会移出它无法保留的一个 App";

@@ -11,7 +11,7 @@ struct GeneralPane: View {
           ForEach(OpenOn.allCases) { Text($0.label).tag($0) }
         }
         .pickerStyle(.segmented)
-        .frame(maxWidth: 260, alignment: .trailing)
+        .fixedSize()
         Picker(L("Shortcut"), selection: $model.s.hotKey) {
           ForEach(HotKeyPreset.allCases) { Text($0.label).tag($0) }
         }
@@ -57,9 +57,10 @@ struct GeneralPane: View {
 
       Section {
         HStack {
+          Text(L("Settings file"))
+          Spacer()
           Button(L("Back Up Settings…")) { model.backUpSettings() }
           Button(L("Load Settings…")) { model.restoreSettings() }
-          Spacer()
         }
         if let message = model.backupMessage {
           Text(message).font(.caption).foregroundStyle(.secondary)

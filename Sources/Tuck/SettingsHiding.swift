@@ -73,13 +73,13 @@ struct HidingPane: View {
       if !model.misplaced {
         Section {
           HStack {
-            Text(L("Arrow and divider"))
+            Text(L("Put back in order"))
             Spacer()
             Button(L("Learn More")) { Help.open(.wrongWayRound) }
             Button(L("Reset Arrow and Divider")) { model.resetLayout() }
           }
         } header: {
-          SectionTitle(L("Layout"))
+          SectionTitle(L("Arrow and divider"))
         } footer: {
           Caption(L("Puts Tuck's arrow and divider back in order, divider on the left. Your other icons stay where they are."))
         }

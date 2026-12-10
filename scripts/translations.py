@@ -24,6 +24,16 @@ PLURALS = {
 }
 
 T = {
+"A layout saves which icons are tucked under a name, like Work or Home, to switch back to by hand, with a shortcut, or by itself. Layouts need Count and list tucked icons, with Accessibility, to see and move icons.": ("Eine Anordnung speichert unter einem Namen wie „Arbeit“ oder „Zuhause“, welche Symbole verstaut sind – zum Zurückwechseln per Hand, per Kurzbefehl oder automatisch. Anordnungen brauchen „Verstaute Symbole zählen und auflisten“ mit Bedienungshilfen, um Symbole zu sehen und zu bewegen.", "Une disposition enregistre sous un nom, comme Travail ou Maison, les icônes rangées, pour y revenir à la main, par raccourci ou tout seul. Les dispositions ont besoin de « Compter et lister les icônes rangées », avec l’accessibilité, pour voir et déplacer les icônes.", "Una disposición guarda con un nombre, como Trabajo o Casa, qué iconos están recogidos, para volver a ella a mano, con un atajo o sola. Las disposiciones necesitan «Contar y listar los iconos recogidos», con Accesibilidad, para ver y mover iconos.", "レイアウトは、どのアイコンをしまっているかを「仕事」「自宅」などの名前で保存し、手動、ショートカット、または自動で切り替えられます。アイコンを確認して移動するため、「しまったアイコンを数えて一覧表示」とアクセシビリティが必要です。", "布局会以名称（如“工作”或“家”）保存收起了哪些图标，可手动、用快捷键或自动切换回来。布局需要开启“统计并列出收起的图标”和辅助功能，才能看到并移动图标。"),
+"Open Tucked Icons": ("Verstaute Symbole öffnen", "Ouvrir Icônes rangées", "Abrir Iconos recogidos", "しまったアイコンを開く", "打开收起的图标"),
+"New layout": ("Neue Anordnung", "Nouvelle disposition", "Nueva disposición", "新しいレイアウト", "新布局"),
+"Saved layouts": ("Gesicherte Anordnungen", "Dispositions enregistrées", "Disposiciones guardadas", "保存したレイアウト", "已存储的布局"),
+"Show for a while": ("Eine Weile zeigen", "Afficher un moment", "Mostrar un rato", "しばらく表示", "暂时显示"),
+"%d min": ("%d Min.", "%d min", "%d min", "%d分", "%d 分钟"),
+"Open and click counts": ("Öffnungs- und Klickzählungen", "Décomptes d’ouvertures et de clics", "Recuentos de aperturas y clics", "開いた回数とクリック回数", "打开和点按记录"),
+"Tuck's menu names them, with a button to tuck them away.": ("Tucks Menü nennt sie, mit einer Taste zum Verstauen.", "Le menu de Tuck les nomme, avec un bouton pour les ranger.", "El menú de Tuck los nombra, con un botón para recogerlos.", "Tuck のメニューに名前と、しまうボタンが表示されます。", "Tuck 菜单会列出它们，并提供收起按钮。"),
+"Put back in order": ("Wieder ordnen", "Remettre en ordre", "Volver a ordenar", "順番を戻す", "恢复顺序"),
+"Settings file": ("Einstellungsdatei", "Fichier de réglages", "Archivo de ajustes", "設定ファイル", "设置文件"),
 "Applies this layout again every seven days, when no rule matches, so icons dragged across since go back.": ("Wendet diese Anordnung alle sieben Tage erneut an, wenn keine Regel passt, damit seither verschobene Symbole zurückgehen.", "Réapplique cette disposition tous les sept jours, quand aucune règle ne correspond, pour remettre en place les icônes déplacées depuis.", "Vuelve a aplicar esta disposición cada siete días, si ninguna regla coincide, para devolver a su sitio los iconos movidos desde entonces.", "どのルールにも一致しないとき、7日ごとにこのレイアウトを適用し直し、その後に動かしたアイコンを元に戻します。", "在没有规则匹配时，每七天重新应用此布局，让之后被拖动的图标回到原处。"),
 "Bring Icons Back": ("Symbole zurückholen", "Rétablir les icônes", "Recuperar los iconos", "アイコンを戻す", "恢复图标"),
 "Clean Bar": ("Leere Leiste", "Barre épurée", "Barra limpia", "すっきりバー", "清爽菜单栏"),
@@ -32,7 +42,6 @@ T = {
 "Off": ("Aus", "Désactivé", "Desactivado", "オフ", "关"),
 "Show %@ for %d minutes": ("%@ %d Minuten lang zeigen", "Afficher %@ pendant %d minutes", "Mostrar %@ durante %d minutos", "%@ を%d分間表示", "显示 %@ %d 分钟"),
 "Show every icon again": ("Alle Symbole wieder zeigen", "Afficher à nouveau toutes les icônes", "Volver a mostrar todos los iconos", "すべてのアイコンを再表示", "重新显示所有图标"),
-"Show for a while: %d minutes": ("Eine Weile zeigen: %d Minuten", "Afficher un moment : %d minutes", "Mostrar un rato: %d minutos", "しばらく表示：%d分", "暂时显示：%d 分钟"),
 "Show it for %d minutes, then tuck it away again": ("%d Minuten lang zeigen, dann wieder verstauen", "L’afficher %d minutes, puis la ranger à nouveau", "Mostrarlo %d minutos y luego recogerlo de nuevo", "%d分間表示してから、またしまう", "显示 %d 分钟，然后再收起"),
 "Show the front app's icons while tucked away": ("Symbole der vorderen App beim Verstauen zeigen", "Afficher les icônes de l’app au premier plan une fois rangé", "Mostrar los iconos de la app activa mientras está recogido", "しまっている間も前面のアプリのアイコンを表示", "收起时显示最前方应用的图标"),
 "The app you're using shows its own tucked icons, and they go again when you switch away.": ("Die App, die Sie gerade verwenden, zeigt ihre verstauten Symbole; sie verschwinden wieder, wenn Sie wechseln.", "L’app que vous utilisez affiche ses icônes rangées, qui repartent quand vous changez d’app.", "La app que usas muestra sus iconos recogidos, que vuelven a ocultarse al cambiar de app.", "使用中のアプリは、しまったアイコンを表示します。ほかのアプリに切り替えると、また隠れます。", "你正在使用的应用会显示它收起的图标，切换到别的应用后会再次隐藏。"),
@@ -272,7 +281,6 @@ T = {
 "Sizing the divider to the front app's menu": ("Trennlinie wird an das Menü der aktiven App angepasst", "Le séparateur s’ajuste au menu de l’app au premier plan", "El separador se ajusta al menú de la app activa", "区切り線を最前面のアプリのメニューに合わせています", "正在按最前面应用的菜单调整分隔线"),
 "Delete": ("Löschen", "Supprimer", "Eliminar", "削除", "删除"),
 "Delete %@": ("%@ löschen", "Supprimer %@", "Eliminar %@", "%@ を削除", "删除 %@"),
-"Layouts (experimental)": ("Anordnungen (experimentell)", "Dispositions (expérimental)", "Disposiciones (experimental)", "レイアウト（試験的）", "布局（实验性）"),
 "Name, like Work": ("Name, z. B. Arbeit", "Nom, par ex. Travail", "Nombre, como Trabajo", "名前（例：仕事）", "名称，例如“工作”"),
 "Save Current": ("Aktuelle sichern", "Enregistrer l’actuelle", "Guardar actual", "現在の状態を保存", "存储当前"),
 "Saves which icons are tucked right now under this name": ("Sichert unter diesem Namen, welche Symbole gerade verstaut sind", "Enregistre sous ce nom les icônes rangées en ce moment", "Guarda con este nombre qué iconos están recogidos ahora", "今しまっているアイコンをこの名前で保存します", "以此名称存储当前收起的图标"),
@@ -486,7 +494,8 @@ T = {
 "You often open %@.": ("Sie öffnen %@ oft.", "Vous ouvrez souvent %@.", "Abres %@ a menudo.", "%@ をよく開いています。", "你经常打开 %@。"),
 "after %ds": ("nach %d s", "après %d s", "tras %d s", "%d 秒後", "%d 秒后"),
 "macOS default": ("macOS-Standard", "Par défaut de macOS", "Predeterminado de macOS", "macOS の標準", "macOS 默认"),
-"macOS puts a new app's icon behind the divider; Tuck peeks so you see it": ("macOS legt das Symbol einer neuen App hinter die Trennlinie; Tuck blendet es kurz ein, damit Sie es sehen", "macOS place l’icône d’une nouvelle app derrière le séparateur ; Tuck s’ouvre un instant pour que vous la voyiez", "macOS coloca el icono de una app nueva tras el separador; Tuck se abre un momento para que lo veas", "macOS は新しいアプリのアイコンを区切り線の後ろに置くため、Tuck が一瞬開いて表示します", "macOS 会把新应用的图标放到分隔线后面；Tuck 会短暂打开让你看到"),
+"macOS puts a new app's icon behind the divider; Tuck peeks so you see it.": ("macOS legt das Symbol einer neuen App hinter die Trennlinie; Tuck blendet es kurz ein, damit Sie es sehen.", "macOS place l’icône d’une nouvelle app derrière le séparateur ; Tuck s’ouvre un instant pour que vous la voyiez.", "macOS coloca el icono de una app nueva tras el separador; Tuck se abre un momento para que lo veas.", "macOS は新しいアプリのアイコンを区切り線の後ろに置くため、Tuck が一瞬開いて表示します。", "macOS 会把新应用的图标放到分隔线后面；Tuck 会短暂打开让你看到。"),
+
 "macOS uses this shortcut itself": ("macOS nutzt diesen Kurzbefehl selbst", "macOS utilise lui-même ce raccourci", "macOS usa este atajo", "macOS がこのショートカットを使っています", "macOS 自身使用此快捷键"),
 "macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another.": ("macOS nutzt diesen Kurzbefehl selbst (Tastaturkurzbefehle in den Systemeinstellungen), daher erreicht er Tuck nicht. Wählen Sie einen anderen.", "macOS utilise lui-même ce raccourci (Raccourcis clavier dans Réglages Système) : il n’atteindra pas Tuck. Choisissez-en un autre.", "macOS usa este atajo (Funciones rápidas de teclado en Ajustes del Sistema), así que no llegará a Tuck. Elige otro.", "macOS がこのショートカットを使っているため（システム設定のキーボードショートカット）、Tuck には届きません。別のものを選んでください。", "macOS 自身使用此快捷键（系统设置中的键盘快捷键），因此不会传给 Tuck。请另选一个。"),
 "macOS uses this shortcut itself, so it won't reach Tuck.": ("macOS nutzt diesen Kurzbefehl selbst, daher erreicht er Tuck nicht.", "macOS utilise lui-même ce raccourci : il n’atteindra pas Tuck.", "macOS usa este atajo, así que no llegará a Tuck.", "macOS がこのショートカットを使っているため、Tuck には届きません。", "macOS 自身使用此快捷键，因此不会传给 Tuck。"),

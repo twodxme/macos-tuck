@@ -9,11 +9,13 @@
 "%@, new" = "%@, neu";
 "%@: %@" = "%@: %@";
 "%d icons are hidden behind the notch: %@." = "%d Symbole sind hinter der Notch verborgen: %@.";
+"%d min" = "%d Min.";
 "%d seconds" = "%d Sekunden";
 "%d tucked" = "%d verstaut";
 "1 second" = "1 Sekunde";
 "A count of tucked icons on the arrow" = "Die Anzahl verstauter Symbole am Pfeil";
 "A display is connected" = "Ein Bildschirm ist angeschlossen";
+"A layout saves which icons are tucked under a name, like Work or Home, to switch back to by hand, with a shortcut, or by itself. Layouts need Count and list tucked icons, with Accessibility, to see and move icons." = "Eine Anordnung speichert unter einem Namen wie „Arbeit“ oder „Zuhause“, welche Symbole verstaut sind – zum Zurückwechseln per Hand, per Kurzbefehl oder automatisch. Anordnungen brauchen „Verstaute Symbole zählen und auflisten“ mit Bedienungshilfen, um Symbole zu sehen und zu bewegen.";
 "A list of tucked icons, each with an Untuck button" = "Eine Liste verstauter Symbole, jedes mit einer Taste zum Hervorholen";
 "A shortcut opens that icon's menu without untucking it." = "Ein Kurzbefehl öffnet das Menü dieses Symbols, ohne es hervorzuholen.";
 "A shortcut that applies this layout" = "Ein Kurzbefehl, der diese Anordnung anwendet";
@@ -123,7 +125,6 @@
 "Launch at login" = "Bei der Anmeldung starten";
 "Layout" = "Anordnung";
 "Layouts" = "Anordnungen";
-"Layouts (experimental)" = "Anordnungen (experimentell)";
 "Learn More" = "Weitere Infos";
 "Learning which icons are shown…" = "Ermittelt, welche Symbole angezeigt werden …";
 "Leave as they are" = "So lassen";
@@ -140,6 +141,7 @@
 "Needs Accessibility permission" = "Benötigt Berechtigung für Bedienungshilfen";
 "Needs macOS 27: Tuck uses its divider" = "Benötigt macOS 27: Tuck verwendet seine Trennlinie";
 "New" = "Neu";
+"New layout" = "Neue Anordnung";
 "No icons found left of %@'s divider. Show its hidden icons first, then look again." = "Links von der Trennlinie von %@ wurden keine Symbole gefunden. Lassen Sie es zuerst seine ausgeblendeten Symbole zeigen und suchen Sie dann erneut.";
 "No shortcut" = "Kein Kurzbefehl";
 "No tucked icons" = "Keine verstauten Symbole";
@@ -158,6 +160,8 @@
 "Open %@" = "%@ öffnen";
 "Open System Settings…" = "Systemeinstellungen öffnen …";
 "Open Tuck's menu" = "Tucks Menü öffnen";
+"Open Tucked Icons" = "Verstaute Symbole öffnen";
+"Open and click counts" = "Öffnungs- und Klickzählungen";
 "Open on" = "Öffnen durch";
 "Open these links from Terminal, Shortcuts or a script, like this:" = "Öffnen Sie diese Links aus dem Terminal, aus Kurzbefehlen oder einem Skript, etwa so:";
 "Open while ⌘-dragging menu bar icons" = "Beim ⌘-Ziehen von Menüleistensymbolen öffnen";
@@ -168,6 +172,7 @@
 "Paused while a camera or microphone is on, so its indicator stays" = "Pausiert, solange eine Kamera oder ein Mikrofon aktiv ist, damit dessen Anzeige sichtbar bleibt";
 "Pick a tucked icon to open" = "Ein verstautes Symbol zum Öffnen wählen";
 "Point out the divider in the menu bar" = "Die Trennlinie in der Menüleiste zeigen";
+"Put back in order" = "Wieder ordnen";
 "Put the arrow and divider back in order" = "Pfeil und Trennlinie wieder richtig anordnen";
 "Puts Tuck's arrow and divider back in order, divider on the left. Your other icons stay where they are." = "Ordnet Tucks Pfeil und Trennlinie wieder richtig an, mit der Trennlinie links. Ihre anderen Symbole bleiben, wo sie sind.";
 "Quick open shortcut" = "Kurzbefehl für Schnellöffnen";
@@ -189,11 +194,13 @@
 "Same as ⌥-clicking the arrow" = "Wie ⌥-Klick auf den Pfeil";
 "Save Current" = "Aktuelle sichern";
 "Save Current keeps which icons are tucked right now under that name. Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus, make a Shortcuts automation that opens tuck://layout/Work." = "„Aktuelle sichern“ merkt sich unter diesem Namen, welche Symbole gerade verstaut sind. „Anwenden“ oder der Kurzbefehl einer Anordnung verschiebt Symbole für Sie über die Trennlinie. Um je nach Fokus zu wechseln, erstellen Sie in „Kurzbefehle“ eine Automation, die tuck://layout/Work öffnet.";
+"Saved layouts" = "Gesicherte Anordnungen";
 "Saved layouts of which icons are tucked" = "Gesicherte Anordnungen verstauter Symbole";
 "Saved." = "Gesichert.";
 "Saves which icons are tucked right now under this name" = "Sichert unter diesem Namen, welche Symbole gerade verstaut sind";
 "Scripting" = "Skripte";
 "See them all in Settings" = "Alle in den Einstellungen ansehen";
+"Settings file" = "Einstellungsdatei";
 "Settings…" = "Einstellungen …";
 "Shortcut" = "Kurzbefehl";
 "Shortcut clashes with another of Tuck's" = "Kurzbefehl kollidiert mit einem anderen von Tuck";
@@ -209,7 +216,7 @@
 "Show count on the arrow" = "Anzahl am Pfeil anzeigen";
 "Show divider while open" = "Trennlinie anzeigen, solange geöffnet";
 "Show every icon again" = "Alle Symbole wieder zeigen";
-"Show for a while: %d minutes" = "Eine Weile zeigen: %d Minuten";
+"Show for a while" = "Eine Weile zeigen";
 "Show it for %d minutes, then tuck it away again" = "%d Minuten lang zeigen, dann wieder verstauen";
 "Show layouts in Tuck's menu" = "Anordnungen in Tucks Menü zeigen";
 "Show new icons when apps add them" = "Neue Symbole anzeigen, wenn Apps sie hinzufügen";
@@ -274,6 +281,7 @@
 "Tuck never closes under the pointer or while a menu is open." = "Tuck schließt nie unter dem Zeiger oder bei offenem Menü.";
 "Tuck the icons left of the divider away" = "Die Symbole links von der Trennlinie verstauen";
 "Tuck's divider is right of its arrow, so nothing can be tucked away." = "Tucks Trennlinie ist rechts vom Pfeil, daher kann nichts verstaut werden.";
+"Tuck's menu names them, with a button to tuck them away." = "Tucks Menü nennt sie, mit einer Taste zum Verstauen.";
 "Tuck: hold Command and drag menu bar icons to the left of Tuck's divider to tuck them away." = "Tuck: Halten Sie die Befehlstaste gedrückt und ziehen Sie Menüleistensymbole links neben Tucks Trennlinie, um sie zu verstauen.";
 "Tucked" = "Verstaut";
 "Tucked Icons" = "Verstaute Symbole";
@@ -307,7 +315,7 @@
 "and" = "und";
 "and %d more…" = "und %d weitere …";
 "macOS default" = "macOS-Standard";
-"macOS puts a new app's icon behind the divider; Tuck peeks so you see it" = "macOS legt das Symbol einer neuen App hinter die Trennlinie; Tuck blendet es kurz ein, damit Sie es sehen";
+"macOS puts a new app's icon behind the divider; Tuck peeks so you see it." = "macOS legt das Symbol einer neuen App hinter die Trennlinie; Tuck blendet es kurz ein, damit Sie es sehen.";
 "macOS takes tucked icons off the menu bar" = "macOS nimmt verstaute Symbole aus der Menüleiste";
 "macOS takes tucked icons off the menu bar, and %@ too while tucked away" = "macOS nimmt verstaute Symbole aus der Menüleiste, beim Verstauen auch %@";
 "macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away" = "macOS nimmt verstaute Symbole aus der Menüleiste, beim Verstauen auch eine App, die es nicht behalten kann";

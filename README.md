@@ -142,8 +142,8 @@ Turn on **Settings → Count and list tucked icons** (it asks for Accessibility;
 - **a shortcut per icon**: give a tucked icon ⌃⌥1 to ⌃⌥9 in Settings → Tucked Icons, and that shortcut opens its menu straight away
 - **show new icons**: macOS puts a newly launched menu bar app's icon at the far left, which is behind Tuck's divider. When a menu bar app Tuck hasn't seen before launches, Tuck peeks: if the app added an icon, Tuck stays open with it marked *New*; if not, it tucks away again and won't check that app again
 - **spot icons behind the notch**: the menu names the icons hidden under the camera housing, where macOS draws nothing, with **Tuck Away** to move them left of the divider
-- **layouts** *(experimental)*: save which icons are tucked under a name (Work, Home) in Settings → Tucked Icons, and apply one later, from Settings, from a button in Tuck's menu, or with a shortcut of its own (⌃⌥⇧1 to ⌃⌥⇧9); Tuck moves the icons across the divider for you
-- **change by itself**: rules under Layouts apply one when a display other than the Mac's own is connected, when an app is open, or between two times of day; the first rule that matches wins, and *When nothing matches* can name a layout to go back to. Tuck checks when displays change, apps open or quit, a rule's time comes round, or the Mac wakes, and waits while a mouse button is down, since moving icons borrows the pointer for a moment. macOS doesn't tell apps which Focus is on, so for a Focus make a Shortcuts personal automation that opens `tuck://layout/Work`
+- **layouts** *(experimental)*: save which icons are tucked under a name (Work, Home) in Settings → Layouts, and apply one later, from Settings, from a button in Tuck's menu, or with a shortcut of its own (⌃⌥⇧1 to ⌃⌥⇧9); Tuck moves the icons across the divider for you
+- **change by itself**: rules in Settings → Layouts apply one when a display other than the Mac's own is connected, when an app is open, or between two times of day; the first rule that matches wins, and *When nothing matches* can name a layout to go back to. Tuck checks when displays change, apps open or quit, a rule's time comes round, or the Mac wakes, and waits while a mouse button is down, since moving icons borrows the pointer for a moment. macOS doesn't tell apps which Focus is on, so for a Focus make a Shortcuts personal automation that opens `tuck://layout/Work`
 - **suggest untucking**: if you open the same tucked icon five times in a week, the menu offers to move it back into view (or not to ask again). The counts stay on your Mac
 - **show for a while**: the timer button beside a tucked icon in Tuck's menu brings it out for 10 minutes (Settings → Tucked Icons sets how long), to watch a download, say, then tucks it away again. On macOS 27 that app's icons are simply shown on top while Tuck is tucked away, with nothing moved; otherwise Tuck moves the icon out and back
 - **suggest tucking**: Tuck notes which menu bar icon each click lands on, and when shown icons haven't been clicked in a month (and Tuck has known them that long), the menu names them with **Tuck Away**, or ✕ not to ask about them again. macOS's own icons are left out. Only when each icon was last clicked is kept, on your Mac
@@ -207,7 +207,7 @@ Tuck speaks English, German, French, Spanish, Japanese and Simplified Chinese, f
 
 ## Settings
 
-Settings has six sections in a sidebar: General, Hiding, Displays, Tucked Icons, Appearance, and About. Hiding sketches how the menu bar is split up, so the divider trick explains itself; Displays holds taking tucked icons off the menu bar (macOS 27) and what only matters on a display without a notch. ⌘1 to ⌘6 switch sections. About lists every `tuck://` link, each with a button that copies its command.
+Settings has seven sections in a sidebar: General, Hiding, Displays, Tucked Icons, Layouts, Appearance, and About. Hiding sketches how the menu bar is split up, so the divider trick explains itself; Displays holds taking tucked icons off the menu bar (macOS 27) and what only matters on a display without a notch. ⌘1 to ⌘7 switch sections. Layouts holds saved layouts and the rules that switch between them. About lists every `tuck://` link, each with a button that copies its command.
 
 <p>
   <img src="docs/settings.png" alt="Tuck's Settings, Hiding section: a sketch of the menu bar sections, then the tuck-away options and the always-hidden switch" width="49%">
@@ -241,7 +241,7 @@ Settings has six sections in a sidebar: General, Hiding, Displays, Tucked Icons,
 | **Show layouts in Tuck's menu** | on | Saved layouts as one-click buttons in Tuck's menu. |
 | **Tidy up once a week** | off | Under *Change by itself*: applies the chosen layout again every seven days, when no rule matches, so icons dragged across since go back. The first tidy comes a week after you turn it on. |
 | **Show for a while** | 10 minutes | 1–240. How long the timer button in Tuck's menu brings a tucked icon out. |
-| **Change by itself** | none | Rules under *Layouts*: a display connected, an app open, or between two times, each applying a layout; plus *When nothing matches*. Needs tracking. |
+| **Change by itself** | none | Rules in Settings → Layouts: a display connected, an app open, or between two times, each applying a layout; plus *When nothing matches*. Needs tracking. |
 | **Per-icon shortcuts** | none | ⌃⌥1 to ⌃⌥9, one icon each. All assigned ones are listed under *Icon shortcuts*, tucked right now or not. |
 | **Layout shortcuts** | none | ⌃⌥⇧1 to ⌃⌥⇧9, one layout each, picked beside it under *Layouts*. Pressing one applies that layout. Needs tracking, like the layouts themselves. |
 | **Quick open shortcut** | none | Same choices as the main shortcut; ignored if they clash. |

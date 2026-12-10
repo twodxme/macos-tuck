@@ -58,24 +58,34 @@ struct TuckedPane: View {
           Toggle(L("Show count on the arrow"), isOn: $model.s.showCount)
           Toggle(isOn: $model.s.revealNewIcons) {
             Subtitled(L("Show new icons when apps add them"),
-                      L("macOS puts a new app's icon behind the divider; Tuck peeks so you see it"))
+                      L("macOS puts a new app's icon behind the divider; Tuck peeks so you see it."))
           }
-          Toggle(L("Warn about icons hidden behind the notch"), isOn: $model.s.warnAboutNotch)
+          Toggle(isOn: $model.s.warnAboutNotch) {
+            Subtitled(L("Warn about icons hidden behind the notch"),
+                      L("Tuck's menu names them, with a button to tuck them away."))
+          }
+          Toggle(L("Suggest untucking icons I open often"), isOn: $model.s.suggestUntuck)
+          Toggle(isOn: $model.s.suggestTucking) {
+            Subtitled(L("Suggest tucking icons I never click"),
+                      L("Notes which menu bar icon each click lands on, and offers to tuck away ones not clicked in a month. Nothing leaves your Mac."))
+          }
           HStack {
-            Toggle(L("Suggest untucking icons I open often"), isOn: $model.s.suggestUntuck)
+            Text(L("Open and click counts"))
             Spacer()
             Button(L("Forget")) { model.forgetUsage() }
               .controlSize(.small)
               .accessibilityLabel(L("Forget open counts"))
               .help(L("Clear the open and click counts, and the suggestions you turned down"))
           }
-          Toggle(isOn: $model.s.suggestTucking) {
-            Subtitled(L("Suggest tucking icons I never click"),
-                      L("Notes which menu bar icon each click lands on, and offers to tuck away ones not clicked in a month. Nothing leaves your Mac."))
-          }
           Stepper(value: $model.s.showForMinutes, in: TuckSettings.minutesRange, step: 5) {
-            Subtitled(L("Show for a while: %d minutes", model.s.showForMinutes),
-                      L("The timer button beside a tucked icon, in Tuck's menu, brings it out this long, then tucks it away again."))
+            HStack {
+              Subtitled(L("Show for a while"),
+                        L("The timer button beside a tucked icon, in Tuck's menu, brings it out this long, then tucks it away again."))
+              Spacer()
+              Text(L("%d min", model.s.showForMinutes))
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+            }
           }
           Picker(L("Quick open shortcut"), selection: $model.s.quickOpenHotKey) {
             ForEach(HotKeyPreset.allCases) { Text($0.label).tag($0) }
@@ -164,9 +174,32 @@ struct TuckedPane: View {
           }
         }
 
+      }
+    }
+  }
+}
+
+/// Settings → Layouts: saved layouts, and the rules that switch between them.
+struct LayoutsPane: View {
+  @ObservedObject var model: SettingsModel
+
+  var body: some View {
+    Form {
+      if model.s.trackTucked && model.trusted {
         LayoutsSection(model: model)
         if !model.layouts.names.isEmpty {
           RulesSection(model: model)
+        }
+      } else {
+        Section {
+          Text(L("A layout saves which icons are tucked under a name, like Work or Home, to switch back to by hand, with a shortcut, or by itself. Layouts need Count and list tucked icons, with Accessibility, to see and move icons."))
+            .fixedSize(horizontal: false, vertical: true)
+          HStack {
+            Spacer()
+            Button(L("Open Tucked Icons")) { model.pane = .tucked }
+          }
+        } header: {
+          SectionTitle(L("Layouts"))
         }
       }
     }
@@ -216,7 +249,7 @@ private struct LayoutsSection: View {
         Toggle(L("Show layouts in Tuck's menu"), isOn: $model.s.layoutsInMenu)
       }
       HStack {
-        TextField(L("Name, like Work"), text: $newName)
+        TextField(L("New layout"), text: $newName, prompt: Text(L("Name, like Work")))
           .textFieldStyle(.roundedBorder)
           .onSubmit(save)
         Button(L("Save Current")) { save() }
@@ -225,7 +258,7 @@ private struct LayoutsSection: View {
           .help(L("Saves which icons are tucked right now under this name"))
       }
     } header: {
-      SectionTitle(L("Layouts (experimental)"))
+      SectionTitle(L("Saved layouts"))
     } footer: {
       Caption(L("Save Current keeps which icons are tucked right now under that name. Apply moves icons across the divider for you, as does a layout's shortcut. To switch with a Focus, make a Shortcuts automation that opens tuck://layout/Work."))
     }

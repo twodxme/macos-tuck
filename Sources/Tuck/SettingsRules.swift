@@ -24,11 +24,13 @@ struct RulesSection: View {
           Text(L("Leave as they are")).tag("")
           ForEach(model.layouts.names, id: \.self) { Text($0).tag($0) }
         }
-        Spacer()
+      }
+      HStack {
         Button(L("Add Rule")) {
           model.s.layoutRules.append(.init(when: .externalDisplay, layout: model.layouts.names.first ?? ""))
         }
         .controlSize(.small)
+        Spacer()
       }
     } header: {
       SectionTitle(L("Change by itself"))

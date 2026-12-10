@@ -4,6 +4,11 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- **Settings has a Layouts section.** Saved layouts and the rules that switch between them moved there from Tucked Icons, which is now one screen. ⌘1 to ⌘7 switch sections.
+- **Settings polish:** controls line up on the right of their rows; Show for a while reads like Tuck away's delay; Forget has its own row under both suggestions; the notch warning explains itself; a new layout's name field says what to type; Add Rule has its own row; Hiding's last section is called Arrow and divider.
+
 ## 1.4.16
 
 - **Settings → About is no longer cut off at the top and bottom.** It scrolls like the other sections, and its buttons sit on two rows so longer translations fit.
