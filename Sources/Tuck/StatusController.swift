@@ -82,6 +82,10 @@ final class StatusController: NSObject {
   /// The clean bar: tucked away with every app's icons off the bar, not
   /// just the tucked ones (macOS 27). Ends when Tuck opens.
   var cleanBar = false
+  /// Mirroring was seen (and dealt with) since it began, and whether Tuck
+  /// turned the clean bar on for it, so it turns it off again after.
+  var mirroring = false
+  var cleanBarForMirroring = false
   /// Apps brought out for a while (bundle ID → until when), shown on top
   /// while tucked away with the restriction.
   var shownForAWhile: [String: Date] = [:]
@@ -429,6 +433,7 @@ final class StatusController: NSObject {
     }
     // Moved to a display to stay open on (no notch, if asked).
     if mode == .collapsed, !mayCollapseOnItsOwn { expand() }
+    checkMirroring()
     onStateChange()   // Settings says whether this display needs the fill
   }
 
@@ -465,6 +470,8 @@ final class StatusController: NSObject {
       unrelated.suggestTucking = settings.suggestTucking
       unrelated.tidyLayout = settings.tidyLayout
       unrelated.showForMinutes = settings.showForMinutes
+      unrelated.explainCallPause = settings.explainCallPause
+      unrelated.cleanBarWhenMirroring = settings.cleanBarWhenMirroring
       if unrelated != settings { setMode(mode) }
     }
     // Just asked to stay open on this display: open now.

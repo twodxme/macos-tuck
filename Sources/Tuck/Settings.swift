@@ -154,6 +154,11 @@ struct TuckSettings: Equatable {
   var hideTuckedSystemItems = true
   /// On macOS 27, while tucked away, show the front app's own icons.
   var showFrontAppIcons = false
+  /// Say in the menu why the « is back while a camera or microphone is on.
+  var explainCallPause = true
+  /// Turn on the Clean Bar by itself while the screen is mirrored (to a
+  /// projector or TV), and off again after.
+  var cleanBarWhenMirroring = true
   /// How long "Show for a while" brings a tucked icon out, in minutes.
   var showForMinutes = 10
   /// Ask GitHub for a newer Tuck once a day. Off by default: Tuck stays
@@ -194,6 +199,7 @@ struct TuckSettings: Equatable {
     static let layoutRules = "layoutRules", layoutOtherwise = "layoutOtherwise"
     static let tidyLayout = "tidyLayout", hideTuckedSystemItems = "hideTuckedSystemItems"
     static let showFrontAppIcons = "showFrontAppIcons", showForMinutes = "showForMinutes"
+    static let explainCallPause = "explainCallPause", cleanBarWhenMirroring = "cleanBarWhenMirroring"
     static let iconShortcuts = "iconShortcuts", suggestUntuck = "suggestUntuck", warnAboutNotch = "warnAboutNotch"
     static let autoCheckUpdates = "autoCheckUpdates", autoInstallUpdates = "autoInstallUpdates"
     static let collapsedLength = "collapsedLength", customHotKey = "customHotKey"
@@ -202,7 +208,7 @@ struct TuckSettings: Equatable {
                       collapseOnAppSwitch, openWhileDragging, alwaysHidden, trackTucked, showCount,
                       quickOpenHotKey, spacing, keepOpenWithoutNotch, fillWithoutNotch, hideWithMacOS, hideUnkeepable, revealNewIcons, iconShortcuts,
                       layoutShortcuts, suggestTucking, layoutsInMenu, layoutRules, layoutOtherwise,
-                      tidyLayout, hideTuckedSystemItems, showFrontAppIcons, showForMinutes,
+                      tidyLayout, hideTuckedSystemItems, showFrontAppIcons, showForMinutes, explainCallPause, cleanBarWhenMirroring,
                       suggestUntuck, warnAboutNotch, autoCheckUpdates, autoInstallUpdates,
                       collapsedLength, customHotKey]
   }
@@ -247,6 +253,8 @@ struct TuckSettings: Equatable {
     s.tidyLayout = d.string(forKey: Key.tidyLayout) ?? ""
     s.hideTuckedSystemItems = bool(Key.hideTuckedSystemItems, s.hideTuckedSystemItems)
     s.showFrontAppIcons = bool(Key.showFrontAppIcons, s.showFrontAppIcons)
+    s.explainCallPause = bool(Key.explainCallPause, s.explainCallPause)
+    s.cleanBarWhenMirroring = bool(Key.cleanBarWhenMirroring, s.cleanBarWhenMirroring)
     if d.object(forKey: Key.showForMinutes) != nil {
       s.showForMinutes = min(minutesRange.upperBound, max(minutesRange.lowerBound, d.integer(forKey: Key.showForMinutes)))
     }
@@ -311,6 +319,8 @@ struct TuckSettings: Equatable {
     put(tidyLayout, base.tidyLayout, Key.tidyLayout, tidyLayout)
     put(hideTuckedSystemItems, base.hideTuckedSystemItems, Key.hideTuckedSystemItems, hideTuckedSystemItems)
     put(showFrontAppIcons, base.showFrontAppIcons, Key.showFrontAppIcons, showFrontAppIcons)
+    put(explainCallPause, base.explainCallPause, Key.explainCallPause, explainCallPause)
+    put(cleanBarWhenMirroring, base.cleanBarWhenMirroring, Key.cleanBarWhenMirroring, cleanBarWhenMirroring)
     put(showForMinutes, base.showForMinutes, Key.showForMinutes, showForMinutes)
     put(autoCheckUpdates, base.autoCheckUpdates, Key.autoCheckUpdates, autoCheckUpdates)
     put(autoInstallUpdates, base.autoInstallUpdates, Key.autoInstallUpdates, autoInstallUpdates)

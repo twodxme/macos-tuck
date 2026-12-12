@@ -13,6 +13,7 @@
 "%d seconds" = "%d Sekunden";
 "%d tucked" = "%d verstaut";
 "1 second" = "1 Sekunde";
+"A camera or microphone is on, so macOS may show its « button for now. It goes again when they're off." = "Eine Kamera oder ein Mikrofon ist aktiv, daher zeigt macOS vorerst eventuell seine «-Taste. Sie verschwindet wieder, wenn beide aus sind.";
 "A count of tucked icons on the arrow" = "Die Anzahl verstauter Symbole am Pfeil";
 "A display is connected" = "Ein Bildschirm ist angeschlossen";
 "A layout saves which icons are tucked under a name, like Work or Home, to switch back to by hand, with a shortcut, or by itself. Layouts need Count and list tucked icons, with Accessibility, to see and move icons." = "Eine Anordnung speichert unter einem Namen wie „Arbeit“ oder „Zuhause“, welche Symbole verstaut sind – zum Zurückwechseln per Hand, per Kurzbefehl oder automatisch. Anordnungen brauchen „Verstaute Symbole zählen und auflisten“ mit Bedienungshilfen, um Symbole zu sehen und zu bewegen.";
@@ -59,6 +60,7 @@
 "Chevron" = "Winkel";
 "Choose…" = "Auswählen …";
 "Clean Bar" = "Leere Leiste";
+"Clean Bar while mirroring your screen" = "Leere Leiste beim Bildschirmspiegeln";
 "Clear the open and click counts, and the suggestions you turned down" = "Öffnungs- und Klickzählungen sowie abgelehnte Vorschläge löschen";
 "Click" = "Klick";
 "Compact" = "Kompakt";
@@ -91,6 +93,7 @@
 "Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away." = "Ziehen Sie Tucks Trennlinie links neben den Pfeil (⌘ gedrückt halten und ziehen), damit Tuck Symbole verstauen kann.";
 "Each opens its icon's menu, tucked or not. Set them in the list above." = "Jeder öffnet das Menü seines Symbols, ob verstaut oder nicht. Legen Sie sie in der Liste oben fest.";
 "Emoji" = "Emoji";
+"Explain the « during calls" = "Die «-Taste bei Anrufen erklären";
 "Fade the emoji while open" = "Emoji beim Öffnen abblenden";
 "Fill the menu bar on displays without a notch" = "Menüleiste auf Bildschirmen ohne Notch ausfüllen";
 "Find %@'s Hidden Icons" = "Von %@ ausgeblendete Symbole finden";
@@ -153,6 +156,7 @@
 "Notes which menu bar icon each click lands on, and offers to tuck away ones not clicked in a month. Nothing leaves your Mac." = "Merkt sich, welches Menüleistensymbol Sie anklicken, und bietet an, seit einem Monat nicht angeklickte zu verstauen. Nichts verlässt Ihren Mac.";
 "Nothing tucked, or Tuck hasn't looked yet." = "Nichts verstaut, oder Tuck hat noch nicht nachgesehen.";
 "Off" = "Aus";
+"On battery power" = "Im Batteriebetrieb";
 "On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown." = "Unter macOS 27 blendet macOS verstaute Symbole selbst aus und zeigt dafür keine «-Taste links in der Menüleiste. Benötigt die Bedienungshilfen, um zu sehen, welche Symbole angezeigt werden.";
 "One file with your settings, shortcuts, layouts and rules, to keep or to load on another Mac. Open counts and click times stay on this Mac." = "Eine Datei mit Ihren Einstellungen, Kurzbefehlen, Anordnungen und Regeln, zum Aufbewahren oder zum Laden auf einem anderen Mac. Öffnungs- und Klickzählungen bleiben auf diesem Mac.";
 "Only updates signed with Tuck's update key install by themselves." = "Nur mit Tucks Update-Schlüssel signierte Updates installieren sich selbst.";
@@ -265,7 +269,7 @@
 "Tuck Away" = "Verstauen";
 "Tuck Settings" = "Tuck-Einstellungen";
 "Tuck always-hidden divider" = "Tuck-Trennlinie für immer Ausgeblendetes";
-"Tuck applies the first rule that matches when you connect a display, open or quit an app, or a time comes round, and waits while you hold the mouse button. Moving icons takes a moment and borrows the pointer." = "Tuck wendet die erste passende Regel an, wenn Sie einen Bildschirm anschließen, eine App öffnen oder beenden oder eine Uhrzeit erreicht ist, und wartet, solange Sie die Maustaste halten. Das Verschieben dauert einen Moment und nutzt kurz den Zeiger.";
+"Tuck applies the first rule that matches when you connect a display, open or quit an app, a time comes round, or you plug in or unplug, and waits while you hold the mouse button. Moving icons takes a moment and borrows the pointer." = "Tuck wendet die erste passende Regel an, wenn Sie einen Bildschirm anschließen, eine App öffnen oder beenden, eine Uhrzeit erreicht ist oder Sie das Netzteil an- oder abstecken, und wartet, solange Sie die Maustaste halten. Das Verschieben dauert einen Moment und nutzt kurz den Zeiger.";
 "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. An update installs only if it's signed with Tuck's update key." = "Tuck fragt GitHub nur dann nach der neuesten Version, wenn Sie auf „Jetzt prüfen“ klicken oder die automatische Prüfung (einmal täglich) einschalten. Ein Update wird nur installiert, wenn es mit Tucks Update-Schlüssel signiert ist.";
 "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. Homebrew installed this copy: update it with %@." = "Tuck fragt GitHub nur dann nach der neuesten Version, wenn Sie auf „Jetzt prüfen“ klicken oder die automatische Prüfung (einmal täglich) einschalten. Homebrew hat diese Kopie installiert: Aktualisieren Sie sie mit %@.";
 "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. To install updates from here, move Tuck to your Applications folder. Until then, Download opens the release in your browser." = "Tuck fragt GitHub nur dann nach der neuesten Version, wenn Sie auf „Jetzt prüfen“ klicken oder die automatische Prüfung (einmal täglich) einschalten. Um Updates von hier aus zu installieren, bewegen Sie Tuck in Ihren Programme-Ordner. Bis dahin öffnet „Laden“ die Version im Browser.";
@@ -307,6 +311,8 @@
 "What you get" = "Was Sie bekommen";
 "When" = "Wenn";
 "When nothing matches" = "Wenn nichts passt";
+"When you mirror to a projector or TV, every app's icon leaves the bar, and comes back when you stop." = "Wenn Sie auf einen Projektor oder Fernseher spiegeln, verschwinden alle App-Symbole aus der Leiste und kommen zurück, wenn Sie aufhören.";
+"While a camera or microphone is on, macOS needs its indicator on the bar, so Tuck lets the « back. Tuck's menu says so." = "Solange eine Kamera oder ein Mikrofon aktiv ist, braucht macOS seine Anzeige in der Leiste, daher lässt Tuck die «-Taste zurück. Tucks Menü sagt das.";
 "Wi-Fi, battery, the clock and the like, if you ⌘-drag them left of the divider. Otherwise macOS keeps them on the bar." = "WLAN, Batterie, Uhr und Ähnliches, wenn Sie sie mit ⌘ links der Trennlinie ziehen. Sonst behält macOS sie in der Leiste.";
 "You haven't clicked %@ in a month." = "Sie haben %@ seit einem Monat nicht angeklickt.";
 "You haven't clicked %d icons in a month: %@." = "Sie haben %d Symbole seit einem Monat nicht angeklickt: %@.";

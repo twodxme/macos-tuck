@@ -7,6 +7,15 @@ import Testing
   let zoom = LayoutRule(when: .appRunning("us.zoom.xos"), layout: "Call")
   let night = LayoutRule(when: .time(start: 22 * 60, end: 7 * 60), layout: "Night")
   let work = LayoutRule(when: .time(start: 9 * 60, end: 17 * 60), layout: "Work")
+  let unplugged = LayoutRule(when: .onBattery, layout: "Light")
+
+  @Test func batteryRuleHoldsOnlyUnplugged() {
+    #expect(unplugged.holds(in: .init(onBattery: true)))
+    #expect(!unplugged.holds(in: .init(onBattery: false)))
+    #expect(LayoutRule.chosen([unplugged, desk], otherwise: "Home", in: .init(externalDisplay: true, onBattery: true)) == "Light")
+    #expect(LayoutRule.chosen([unplugged], otherwise: "Home", in: .init()) == "Home")
+    #expect(LayoutRule.secondsToNextBoundary([unplugged], minute: 0) == nil)
+  }
 
   @Test func firstRuleThatHoldsWins() {
     var c = LayoutRule.Context(externalDisplay: true, running: ["us.zoom.xos"], minute: 10 * 60)
@@ -42,7 +51,7 @@ import Testing
   }
 
   @Test func storedRulesRoundTripAndJunkIsDropped() {
-    for rule in [desk, zoom, night] { #expect(LayoutRule(plist: rule.plist) == rule) }
+    for rule in [desk, zoom, night, unplugged] { #expect(LayoutRule(plist: rule.plist) == rule) }
     #expect(LayoutRule(plist: ["when": "time", "start": 2000, "end": 3, "layout": "x"]) == nil)
     #expect(LayoutRule(plist: ["when": "app", "layout": "x"]) == nil)
     #expect(LayoutRule(plist: ["when": "display", "layout": ""]) == nil)

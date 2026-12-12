@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import IOKit.ps
 import os
 
 private let log = Logger(subsystem: AppVariant.bundleID, category: "automation")
@@ -59,8 +60,8 @@ final class ClickWatch {
 
 /// "Change by itself": applies the layout the rules pick whenever what they
 /// look at changes: displays, apps launching or quitting, a rule's time
-/// coming round, waking from sleep. Notifications and one timer to the
-/// next time boundary; nothing polls.
+/// coming round, plugging in or unplugging, waking from sleep. Notifications
+/// and one timer to the next time boundary; nothing polls.
 @MainActor
 final class LayoutAutomation {
   var rules: [LayoutRule] = []
@@ -78,6 +79,8 @@ final class LayoutAutomation {
   private var observers: [(NotificationCenter, NSObjectProtocol)] = []
   private var timer: Timer?
   private var retry: DispatchWorkItem?
+  /// Tells of plugging in or unplugging, for battery rules.
+  private var power: CFRunLoopSource?
 
   var isOn: Bool { !observers.isEmpty }
 
@@ -94,12 +97,23 @@ final class LayoutAutomation {
     observers.append((nc, nc.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
       MainActor.assumeIsolated { self?.soon() }
     }))
+    let me = Unmanaged.passUnretained(self).toOpaque()
+    if let source = IOPSNotificationCreateRunLoopSource({ context in
+      guard let context else { return }
+      let automation = Unmanaged<LayoutAutomation>.fromOpaque(context).takeUnretainedValue()
+      MainActor.assumeIsolated { automation.soon() }
+    }, me)?.takeRetainedValue() {
+      CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+      power = source
+    }
     soon()
   }
 
   func stop() {
     for (center, o) in observers { center.removeObserver(o) }
     observers = []
+    if let power { CFRunLoopRemoveSource(CFRunLoopGetMain(), power, .commonModes) }
+    power = nil
     timer?.invalidate(); timer = nil
     retry?.cancel(); retry = nil
     applied = nil
@@ -128,7 +142,14 @@ final class LayoutAutomation {
     }
     return .init(externalDisplay: external,
                  running: Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier)),
-                 minute: (c.hour ?? 0) * 60 + (c.minute ?? 0))
+                 minute: (c.hour ?? 0) * 60 + (c.minute ?? 0), onBattery: onBattery)
+  }
+
+  /// The Mac draws on its battery now; false on a desktop Mac.
+  static var onBattery: Bool {
+    guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
+          let type = IOPSGetProvidingPowerSourceType(info)?.takeUnretainedValue() else { return false }
+    return (type as String) == kIOPMBatteryPowerKey
   }
 
   /// When the last tidy-up was; set the first time tidying is on, so the

@@ -174,6 +174,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     panelModel.newIconKeys = status.newIconKeys
     let s = status.settings
     panelModel.hiddenByNotch = s.warnAboutNotch ? status.hiddenByNotch : []
+    panelModel.pausedForCall = MenuPanel.showsCallNote(status.restrictionStatus, expanded: status.expanded,
+                                                       wanted: s.explainCallPause)
     panelModel.cleanBar = status.cleanBar
     panelModel.cleanBarAvailable = s.hideWithMacOS && MenuBarRestriction.isAvailable && status.cleanBarWorks
     panelModel.showForMinutes = status.canScan ? s.showForMinutes : 0

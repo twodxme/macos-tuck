@@ -12,6 +12,8 @@ struct LayoutRule: Equatable, Sendable {
     /// Between two times of day, in minutes after midnight. `start` later
     /// than `end` runs past midnight (22:00 to 7:00).
     case time(start: Int, end: Int)
+    /// The Mac runs on its battery (unplugged).
+    case onBattery
   }
 
   var when: When
@@ -23,6 +25,7 @@ struct LayoutRule: Equatable, Sendable {
     var running: Set<String> = []
     /// Minutes after midnight, local time.
     var minute = 0
+    var onBattery = false
   }
 
   func holds(in c: Context) -> Bool {
@@ -32,6 +35,7 @@ struct LayoutRule: Equatable, Sendable {
     case .time(let start, let end):
       if start == end { return false }
       return start < end ? (start..<end).contains(c.minute) : c.minute >= start || c.minute < end
+    case .onBattery: return c.onBattery
     }
   }
 
@@ -63,6 +67,7 @@ struct LayoutRule: Equatable, Sendable {
     case .externalDisplay: return ["when": "display", "layout": layout]
     case .appRunning(let id): return ["when": "app", "app": id, "layout": layout]
     case .time(let s, let e): return ["when": "time", "start": s, "end": e, "layout": layout]
+    case .onBattery: return ["when": "battery", "layout": layout]
     }
   }
 
@@ -84,6 +89,7 @@ struct LayoutRule: Equatable, Sendable {
       guard let s = d["start"] as? Int, let e = d["end"] as? Int,
             (0..<1440).contains(s), (0..<1440).contains(e) else { return nil }
       when = .time(start: s, end: e)
+    case "battery": when = .onBattery
     default: return nil
     }
     self.layout = layout

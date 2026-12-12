@@ -13,6 +13,7 @@
 "%d seconds" = "%d 秒";
 "%d tucked" = "已收起 %d 个";
 "1 second" = "1 秒";
+"A camera or microphone is on, so macOS may show its « button for now. It goes again when they're off." = "摄像头或麦克风正在使用，macOS 可能会暂时显示 « 按钮。关闭后它会消失。";
 "A count of tucked icons on the arrow" = "箭头上显示收起图标的数量";
 "A display is connected" = "连接了显示器";
 "A layout saves which icons are tucked under a name, like Work or Home, to switch back to by hand, with a shortcut, or by itself. Layouts need Count and list tucked icons, with Accessibility, to see and move icons." = "布局会以名称（如“工作”或“家”）保存收起了哪些图标，可手动、用快捷键或自动切换回来。布局需要开启“统计并列出收起的图标”和辅助功能，才能看到并移动图标。";
@@ -59,6 +60,7 @@
 "Chevron" = "尖角";
 "Choose…" = "选择…";
 "Clean Bar" = "清爽菜单栏";
+"Clean Bar while mirroring your screen" = "镜像屏幕时使用清爽菜单栏";
 "Clear the open and click counts, and the suggestions you turned down" = "清除打开和点按次数，以及你拒绝过的建议";
 "Click" = "点按";
 "Compact" = "紧凑";
@@ -91,6 +93,7 @@
 "Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away." = "将 Tuck 的分隔线拖到其箭头左侧（按住 ⌘ 拖移），这样它才能收起图标。";
 "Each opens its icon's menu, tucked or not. Set them in the list above." = "每个快捷键都会打开对应图标的菜单，无论是否收起。在上方列表中设置。";
 "Emoji" = "表情符号";
+"Explain the « during calls" = "通话时说明 « 按钮";
 "Fade the emoji while open" = "打开时淡化表情符号";
 "Fill the menu bar on displays without a notch" = "在无刘海的显示器上填满菜单栏";
 "Find %@'s Hidden Icons" = "查找 %@ 隐藏的图标";
@@ -153,6 +156,7 @@
 "Notes which menu bar icon each click lands on, and offers to tuck away ones not clicked in a month. Nothing leaves your Mac." = "记录每次点按落在哪个菜单栏图标上，并建议收起一个月没点过的图标。数据不会离开你的 Mac。";
 "Nothing tucked, or Tuck hasn't looked yet." = "没有收起的图标，或 Tuck 还没查看。";
 "Off" = "关";
+"On battery power" = "使用电池供电时";
 "On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown." = "在 macOS 27 上，由 macOS 自己隐藏收起的图标，因此菜单栏左侧不会为它们显示 « 按钮。需要辅助功能权限，以查看哪些图标在显示。";
 "One file with your settings, shortcuts, layouts and rules, to keep or to load on another Mac. Open counts and click times stay on this Mac." = "一个包含你的设置、快捷键、布局和规则的文件，可保存或在另一台 Mac 上载入。打开和点按记录留在这台 Mac 上。";
 "Only updates signed with Tuck's update key install by themselves." = "只有用 Tuck 更新密钥签名的更新才会自动安装。";
@@ -265,7 +269,7 @@
 "Tuck Away" = "收起";
 "Tuck Settings" = "Tuck 设置";
 "Tuck always-hidden divider" = "Tuck 始终隐藏分隔线";
-"Tuck applies the first rule that matches when you connect a display, open or quit an app, or a time comes round, and waits while you hold the mouse button. Moving icons takes a moment and borrows the pointer." = "当你连接显示器、打开或退出应用、或到达某个时间时，Tuck 会应用第一条匹配的规则；按住鼠标按钮时会等待。移动图标需要片刻，并会借用指针。";
+"Tuck applies the first rule that matches when you connect a display, open or quit an app, a time comes round, or you plug in or unplug, and waits while you hold the mouse button. Moving icons takes a moment and borrows the pointer." = "当你连接显示器、打开或退出应用、到达某个时间、或接上或拔下电源时，Tuck 会应用第一条匹配的规则；按住鼠标按钮时会等待。移动图标需要片刻，并会借用指针。";
 "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. An update installs only if it's signed with Tuck's update key." = "只有在你点按“立即检查”或开启自动检查（每天一次）时，Tuck 才会向 GitHub 查询最新版本。只有使用 Tuck 更新密钥签名的更新才会被安装。";
 "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. Homebrew installed this copy: update it with %@." = "只有在你点按“立即检查”或开启自动检查（每天一次）时，Tuck 才会向 GitHub 查询最新版本。此副本由 Homebrew 安装：请用 %@ 更新。";
 "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. To install updates from here, move Tuck to your Applications folder. Until then, Download opens the release in your browser." = "只有在你点按“立即检查”或开启自动检查（每天一次）时，Tuck 才会向 GitHub 查询最新版本。要从这里安装更新，请将 Tuck 移到“应用程序”文件夹。在此之前，“下载”会在浏览器中打开该版本。";
@@ -307,6 +311,8 @@
 "What you get" = "你将获得";
 "When" = "当";
 "When nothing matches" = "都不匹配时";
+"When you mirror to a projector or TV, every app's icon leaves the bar, and comes back when you stop." = "镜像到投影仪或电视时，所有应用的图标都会离开菜单栏，停止后再回来。";
+"While a camera or microphone is on, macOS needs its indicator on the bar, so Tuck lets the « back. Tuck's menu says so." = "摄像头或麦克风开启时，macOS 需要在菜单栏显示其指示器，因此 Tuck 会让 « 按钮回来。Tuck 的菜单会说明这一点。";
 "Wi-Fi, battery, the clock and the like, if you ⌘-drag them left of the divider. Otherwise macOS keeps them on the bar." = "Wi‑Fi、电池、时钟等，如果你按住 ⌘ 把它们拖到分隔符左侧。否则 macOS 会把它们留在菜单栏上。";
 "You haven't clicked %@ in a month." = "你一个月没点按过 %@ 了。";
 "You haven't clicked %d icons in a month: %@." = "你有 %d 个图标一个月没点按过了：%@。";

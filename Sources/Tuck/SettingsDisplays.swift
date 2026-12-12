@@ -100,6 +100,14 @@ struct DisplaysPane: View {
               Subtitled(L("Show the front app's icons while tucked away"),
                         L("The app you're using shows its own tucked icons, and they go again when you switch away."))
             }
+            Toggle(isOn: $model.s.cleanBarWhenMirroring) {
+              Subtitled(L("Clean Bar while mirroring your screen"),
+                        L("When you mirror to a projector or TV, every app's icon leaves the bar, and comes back when you stop."))
+            }
+            Toggle(isOn: $model.s.explainCallPause) {
+              Subtitled(L("Explain the « during calls"),
+                        L("While a camera or microphone is on, macOS needs its indicator on the bar, so Tuck lets the « back. Tuck's menu says so."))
+            }
           }
         }
       } header: {

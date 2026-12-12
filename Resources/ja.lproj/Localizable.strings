@@ -13,6 +13,7 @@
 "%d seconds" = "%d 秒";
 "%d tucked" = "%d 個をしまっています";
 "1 second" = "1 秒";
+"A camera or microphone is on, so macOS may show its « button for now. It goes again when they're off." = "カメラまたはマイクが使用中のため、macOS が « ボタンを表示することがあります。オフにすると消えます。";
 "A count of tucked icons on the arrow" = "矢印にしまったアイコンの数";
 "A display is connected" = "ディスプレイが接続されている";
 "A layout saves which icons are tucked under a name, like Work or Home, to switch back to by hand, with a shortcut, or by itself. Layouts need Count and list tucked icons, with Accessibility, to see and move icons." = "レイアウトは、どのアイコンをしまっているかを「仕事」「自宅」などの名前で保存し、手動、ショートカット、または自動で切り替えられます。アイコンを確認して移動するため、「しまったアイコンを数えて一覧表示」とアクセシビリティが必要です。";
@@ -59,6 +60,7 @@
 "Chevron" = "山形";
 "Choose…" = "選択…";
 "Clean Bar" = "すっきりバー";
+"Clean Bar while mirroring your screen" = "画面のミラーリング中は「すっきりバー」";
 "Clear the open and click counts, and the suggestions you turned down" = "開いた回数・クリック回数と、断った提案を消去";
 "Click" = "クリック";
 "Compact" = "コンパクト";
@@ -91,6 +93,7 @@
 "Drag Tuck's divider to the left of its arrow (hold ⌘ and drag) so it can tuck icons away." = "Tuck の区切り線を矢印の左にドラッグしてください（⌘ キーを押しながらドラッグ）。これでアイコンをしまえるようになります。";
 "Each opens its icon's menu, tucked or not. Set them in the list above." = "それぞれ、しまっているかに関わらずアイコンのメニューを開きます。上の一覧で設定します。";
 "Emoji" = "絵文字";
+"Explain the « during calls" = "通話中の « ボタンについて説明する";
 "Fade the emoji while open" = "開いている間は絵文字を薄く表示";
 "Fill the menu bar on displays without a notch" = "ノッチのないディスプレイではメニューバーを埋める";
 "Find %@'s Hidden Icons" = "%@ が隠しているアイコンを探す";
@@ -153,6 +156,7 @@
 "Notes which menu bar icon each click lands on, and offers to tuck away ones not clicked in a month. Nothing leaves your Mac." = "クリックしたメニューバーアイコンを記録し、1か月クリックしていないアイコンをしまうよう提案します。Mac の外には何も送りません。";
 "Nothing tucked, or Tuck hasn't looked yet." = "何もしまっていないか、Tuck がまだ確認していません。";
 "Off" = "オフ";
+"On battery power" = "バッテリー駆動中";
 "On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown." = "macOS 27 では macOS 自身がしまったアイコンを隠すので、メニューバーの左に « ボタンが表示されません。表示中のアイコンを確認するためにアクセシビリティが必要です。";
 "One file with your settings, shortcuts, layouts and rules, to keep or to load on another Mac. Open counts and click times stay on this Mac." = "設定・ショートカット・レイアウト・ルールを1つのファイルに保存し、別の Mac で読み込めます。開いた回数とクリック時刻はこの Mac に残ります。";
 "Only updates signed with Tuck's update key install by themselves." = "Tuck のアップデート鍵で署名されたアップデートだけが自動でインストールされます。";
@@ -265,7 +269,7 @@
 "Tuck Away" = "しまう";
 "Tuck Settings" = "Tuck の設定";
 "Tuck always-hidden divider" = "Tuck の常に隠す区切り線";
-"Tuck applies the first rule that matches when you connect a display, open or quit an app, or a time comes round, and waits while you hold the mouse button. Moving icons takes a moment and borrows the pointer." = "ディスプレイの接続、アプリの起動や終了、指定時刻のたびに、最初に一致するルールを適用します。マウスボタンを押している間は待ちます。アイコンの移動には少し時間がかかり、ポインタを一時的に使います。";
+"Tuck applies the first rule that matches when you connect a display, open or quit an app, a time comes round, or you plug in or unplug, and waits while you hold the mouse button. Moving icons takes a moment and borrows the pointer." = "ディスプレイの接続、アプリの起動や終了、指定時刻、電源の接続や取り外しのたびに、最初に一致するルールを適用します。マウスボタンを押している間は待ちます。アイコンの移動には少し時間がかかり、ポインタを一時的に使います。";
 "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. An update installs only if it's signed with Tuck's update key." = "Tuck が GitHub に最新リリースを問い合わせるのは、「今すぐ確認」をクリックしたときか、自動確認をオンにした場合（1日1回）だけです。アップデートは Tuck のアップデート鍵で署名されている場合のみインストールされます。";
 "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. Homebrew installed this copy: update it with %@." = "Tuck が GitHub に最新リリースを問い合わせるのは、「今すぐ確認」をクリックしたときか、自動確認をオンにした場合（1日1回）だけです。このコピーは Homebrew でインストールされました。%@ でアップデートしてください。";
 "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. To install updates from here, move Tuck to your Applications folder. Until then, Download opens the release in your browser." = "Tuck が GitHub に最新リリースを問い合わせるのは、「今すぐ確認」をクリックしたときか、自動確認をオンにした場合（1日1回）だけです。ここからアップデートをインストールするには、Tuck をアプリケーションフォルダに移動してください。それまでは「ダウンロード」でリリースをブラウザに開きます。";
@@ -307,6 +311,8 @@
 "What you get" = "できること";
 "When" = "条件";
 "When nothing matches" = "どれにも一致しないとき";
+"When you mirror to a projector or TV, every app's icon leaves the bar, and comes back when you stop." = "プロジェクタやテレビにミラーリングすると、すべてのアプリのアイコンがバーから消え、終了すると戻ります。";
+"While a camera or microphone is on, macOS needs its indicator on the bar, so Tuck lets the « back. Tuck's menu says so." = "カメラまたはマイクの使用中は macOS がバーにインジケータを表示する必要があるため、Tuck は « ボタンを戻します。Tuck のメニューでその旨を知らせます。";
 "Wi-Fi, battery, the clock and the like, if you ⌘-drag them left of the divider. Otherwise macOS keeps them on the bar." = "Wi‑Fi、バッテリー、時計などを ⌘ を押しながら区切りの左へドラッグした場合。それ以外は macOS がバーに残します。";
 "You haven't clicked %@ in a month." = "%@ を1か月クリックしていません。";
 "You haven't clicked %d icons in a month: %@." = "%d個のアイコンを1か月クリックしていません：%@。";

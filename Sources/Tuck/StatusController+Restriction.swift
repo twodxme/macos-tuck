@@ -104,6 +104,34 @@ extension StatusController {
   /// The clean bar can hide every icon right now.
   var cleanBarWorks: Bool { mayConceal }
 
+  /// Presenting: when the screen starts being mirrored, the clean bar comes
+  /// on by itself, once; when mirroring ends, it goes off again if Tuck
+  /// turned it on. Turning it off by hand meanwhile is left alone.
+  func checkMirroring() {
+    let now = Self.isMirroring
+    guard now != mirroring else { return }
+    mirroring = now
+    if now {
+      guard settings.cleanBarWhenMirroring, !cleanBar, cleanBarWorks else { return }
+      log.info("screen mirrored: clean bar on")
+      toggleCleanBar()
+      cleanBarForMirroring = cleanBar
+    } else if cleanBarForMirroring {
+      cleanBarForMirroring = false
+      log.info("mirroring ended: clean bar off")
+      if cleanBar { toggleCleanBar() }
+    }
+  }
+
+  /// Some display is mirrored (to a projector, a TV, AirPlay).
+  static var isMirroring: Bool {
+    var count: UInt32 = 0
+    guard CGGetOnlineDisplayList(0, nil, &count) == .success, count > 0 else { return false }
+    var ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
+    guard CGGetOnlineDisplayList(count, &ids, &count) == .success else { return false }
+    return ids.prefix(Int(count)).contains { CGDisplayIsInMirrorSet($0) != 0 }
+  }
+
   func watchFrontAppIcons(_ on: Bool) {
     if on, frontAppObserver == nil {
       frontApp = Self.frontBundleID()

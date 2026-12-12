@@ -14,6 +14,9 @@ final class PanelModel {
   var newIconKeys: Set<String> = []
   /// Icons the notch hides.
   var hiddenByNotch: [BarItem] = []
+  /// A camera or microphone is on, so the restriction is paused and the «
+  /// can be back: say so, so it doesn't look broken.
+  var pausedForCall = false
   /// Saved layouts, for one-click buttons (empty: no card).
   var layouts: [String] = []
   /// Shown icons nobody has clicked in a month (the tidy-up tip).
@@ -287,6 +290,19 @@ final class MenuPanel {
           : Updater.installedWithHomebrew ? L("Copy the brew upgrade command") : L("Download it in your browser")
       ) { [weak self] in self?.close(); self?.model.installUpdate() })
     }
+    if model.pausedForCall {
+      let note = label(L("A camera or microphone is on, so macOS may show its « button for now. It goes again when they're off."),
+                       size: 11, color: .secondaryLabelColor)
+      note.lineBreakMode = .byWordWrapping
+      note.maximumNumberOfLines = 3
+      let icon = symbol("video.fill", size: 10, weight: .regular, width: 16)
+      let row = NSStackView(views: [icon, note])
+      row.alignment = .top
+      row.spacing = 4
+      row.setAccessibilityElement(true)
+      row.setAccessibilityLabel(note.stringValue)
+      rows.append(row)
+    }
     if model.misplaced {
       let note = label(L("Tuck's divider is right of its arrow, so nothing can be tucked away."),
                        size: 11, color: .secondaryLabelColor)
@@ -376,6 +392,13 @@ final class MenuPanel {
   }
 
   /// Up to three names, then how many more.
+  /// The call note shows while tucked away, when the restriction is
+  /// paused for a camera or microphone, and the note is wanted.
+  static func showsCallNote(_ status: RestrictionStatus, expanded: Bool, wanted: Bool) -> Bool {
+    guard wanted, !expanded, case .paused = status else { return false }
+    return true
+  }
+
   static func names(_ items: [BarItem]) -> String {
     let shown = items.prefix(3).map(\.displayName)
     let list = ListFormatter.localizedString(byJoining: shown)

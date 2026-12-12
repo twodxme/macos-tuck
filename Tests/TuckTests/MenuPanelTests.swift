@@ -280,4 +280,20 @@ import Testing
     #expect(calls == ["settings", "help"])
     #expect(labels(v).contains("Quit Tuck"))  // not pressed: it quits
   }
+
+  @Test func callNoteOnlyWhilePausedAndTucked() {
+    #expect(MenuPanel.showsCallNote(.paused, expanded: false, wanted: true))
+    #expect(!MenuPanel.showsCallNote(.paused, expanded: true, wanted: true))
+    #expect(!MenuPanel.showsCallNote(.paused, expanded: false, wanted: false))
+    #expect(!MenuPanel.showsCallNote(.hiding, expanded: false, wanted: true))
+  }
+
+  @Test func callNoteMakesTheMenuTaller() throws {
+    let plain = card { _, _ in }.fittingSize.height
+    let noted = card { m, _ in m.pausedForCall = true }
+    #expect(noted.fittingSize.height > plain)
+    #expect(noted.fittingSize.width == MenuPanel.width)
+    #expect(ambiguous(noted).isEmpty)
+    try snapshot(noted, "call-note")
+  }
 }

@@ -35,7 +35,7 @@ struct RulesSection: View {
     } header: {
       SectionTitle(L("Change by itself"))
     } footer: {
-      Caption(L("Tuck applies the first rule that matches when you connect a display, open or quit an app, or a time comes round, and waits while you hold the mouse button. Moving icons takes a moment and borrows the pointer."))
+      Caption(L("Tuck applies the first rule that matches when you connect a display, open or quit an app, a time comes round, or you plug in or unplug, and waits while you hold the mouse button. Moving icons takes a moment and borrows the pointer."))
     }
   }
 }
@@ -44,7 +44,7 @@ private struct RuleRow: View {
   @ObservedObject var model: SettingsModel
   let index: Int
 
-  private enum Kind: Hashable { case display, app, time }
+  private enum Kind: Hashable { case display, app, time, battery }
 
   private var rule: LayoutRule {
     get { model.s.layoutRules.indices.contains(index) ? model.s.layoutRules[index] : .init(when: .externalDisplay, layout: "") }
@@ -57,12 +57,14 @@ private struct RuleRow: View {
       case .externalDisplay: .display
       case .appRunning: .app
       case .time: .time
+      case .onBattery: .battery
       }
     }, set: { k in
       switch k {
       case .display: rule.when = .externalDisplay
       case .app: rule.when = .appRunning(RuleRow.apps().first?.id ?? "")
       case .time: rule.when = .time(start: 9 * 60, end: 17 * 60)
+      case .battery: rule.when = .onBattery
       }
     })
   }
@@ -73,6 +75,7 @@ private struct RuleRow: View {
         Text(L("A display is connected")).tag(Kind.display)
         Text(L("An app is open")).tag(Kind.app)
         Text(L("Between")).tag(Kind.time)
+        Text(L("On battery power")).tag(Kind.battery)
       }
       .labelsHidden()
       .fixedSize()
@@ -100,7 +103,7 @@ private struct RuleRow: View {
 
   @ViewBuilder private var detail: some View {
     switch rule.when {
-    case .externalDisplay:
+    case .externalDisplay, .onBattery:
       EmptyView()
     case .appRunning(let id):
       Picker(L("App"), selection: Binding(get: { id }, set: { rule.when = .appRunning($0) })) {
