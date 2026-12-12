@@ -4,7 +4,7 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
-## Unreleased
+## 1.4.19
 
 - **Clean Bar while mirroring your screen.** Mirror to a projector or TV and every app's icon leaves the bar by itself; stop and they come back. Settings → Displays.
 - **New rule: on battery power.** *Change by itself* can switch to a layout when you unplug, and back when you plug in.
