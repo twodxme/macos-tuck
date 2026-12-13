@@ -4,7 +4,7 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
-## Unreleased
+## 1.4.21
 
 - **Layouts move icons a little faster.** After each move Tuck goes on as soon as the menu bar has settled, instead of always waiting half a second.
 - **What's new after an update.** Once Tuck has updated, its menu shows the new version's highlights once, with **See What's New** for the full notes. Settings → General.
