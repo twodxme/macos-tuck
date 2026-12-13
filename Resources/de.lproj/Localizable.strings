@@ -18,7 +18,6 @@
 "A display is connected" = "Ein Bildschirm ist angeschlossen";
 "A layout saves which icons are tucked under a name, like Work or Home, to switch back to by hand, with a shortcut, or by itself. Layouts need Count and list tucked icons, with Accessibility, to see and move icons." = "Eine Anordnung speichert unter einem Namen wie „Arbeit“ oder „Zuhause“, welche Symbole verstaut sind – zum Zurückwechseln per Hand, per Kurzbefehl oder automatisch. Anordnungen brauchen „Verstaute Symbole zählen und auflisten“ mit Bedienungshilfen, um Symbole zu sehen und zu bewegen.";
 "A list of tucked icons, each with an Untuck button" = "Eine Liste verstauter Symbole, jedes mit einer Taste zum Hervorholen";
-"A shortcut opens that icon's menu without untucking it." = "Ein Kurzbefehl öffnet das Menü dieses Symbols, ohne es hervorzuholen.";
 "A shortcut that applies this layout" = "Ein Kurzbefehl, der diese Anordnung anwendet";
 "A shortcut that opens this icon's menu without untucking it" = "Ein Kurzbefehl, der das Menü dieses Symbols öffnet, ohne es hervorzuholen";
 "About" = "Über";
@@ -63,6 +62,8 @@
 "Clean Bar while mirroring your screen" = "Leere Leiste beim Bildschirmspiegeln";
 "Clear the open and click counts, and the suggestions you turned down" = "Öffnungs- und Klickzählungen sowie abgelehnte Vorschläge löschen";
 "Click" = "Klick";
+"Click a name to give the icon a nickname; clear it to go back. A shortcut opens that icon's menu without untucking it." = "Klicken Sie auf einen Namen, um dem Symbol einen Spitznamen zu geben; leeren Sie ihn, um zurückzukehren. Ein Kurzbefehl öffnet das Menü dieses Symbols, ohne es hervorzuholen.";
+"Click to give this icon a nickname" = "Klicken, um diesem Symbol einen Spitznamen zu geben";
 "Compact" = "Kompakt";
 "Copied" = "Kopiert";
 "Copied “%@”: paste it in Terminal to update." = "„%@“ kopiert: Zum Aktualisieren im Terminal einfügen.";
@@ -115,6 +116,7 @@
 "Hover" = "Zeiger darauf";
 "How it works" = "So funktioniert's";
 "How to Tuck Icons" = "So verstauen Sie Symbole";
+"How to make a Focus switch layouts, with the Shortcuts app" = "So wechselt ein Fokus die Anordnung, mit der App „Kurzbefehle“";
 "Icon shortcuts" = "Symbol-Kurzbefehle";
 "Icon spacing" = "Symbolabstand";
 "Icons left of the dashed divider stay hidden even when Tuck is open. ⌥-click the arrow to show them." = "Symbole links von der gestrichelten Trennlinie bleiben ausgeblendet, auch wenn Tuck geöffnet ist. ⌥-Klick auf den Pfeil blendet sie ein.";
@@ -145,6 +147,8 @@
 "Needs macOS 27: Tuck uses its divider" = "Benötigt macOS 27: Tuck verwendet seine Trennlinie";
 "New" = "Neu";
 "New layout" = "Neue Anordnung";
+"Nickname" = "Spitzname";
+"Nickname for %@" = "Spitzname für %@";
 "No icons found left of %@'s divider. Show its hidden icons first, then look again." = "Links von der Trennlinie von %@ wurden keine Symbole gefunden. Lassen Sie es zuerst seine ausgeblendeten Symbole zeigen und suchen Sie dann erneut.";
 "No shortcut" = "Kein Kurzbefehl";
 "No tucked icons" = "Keine verstauten Symbole";
@@ -239,6 +243,7 @@
 "Suggest tucking icons I never click" = "Verstauen von Symbolen vorschlagen, die ich nie anklicke";
 "Suggest untucking icons I open often" = "Hervorholen oft geöffneter Symbole vorschlagen";
 "Suggestion: you often open %@" = "Vorschlag: Sie öffnen %@ oft";
+"Switch with a Focus…" = "Mit einem Fokus wechseln …";
 "Switching from %@" = "Umstieg von %@";
 "System item" = "Systemobjekt";
 "Take tucked icons off the menu bar" = "Verstaute Symbole aus der Menüleiste nehmen";

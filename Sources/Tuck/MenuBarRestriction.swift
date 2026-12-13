@@ -284,6 +284,12 @@ enum Concealment {
   /// `clean`: the clean bar, every app's icons off (tucked away only).
   /// `extra`: apps shown on top while tucked away (the front app, icons
   /// shown for a while) and macOS's own items to keep (`systemKeep`).
+  /// Whether the restriction may be used at all. Never while a camera or
+  /// microphone is on: macOS's indicator for them would leave the bar too.
+  static func mayConceal(hideWithMacOS: Bool, available: Bool, trusted: Bool, captureInUse: Bool, refused: Bool) -> Bool {
+    hideWithMacOS && available && trusted && !captureInUse && !refused
+  }
+
   static func keepSet(mayConceal: Bool, hides: Bool, scanned: Bool, shown: Set<String>?,
                       collapsed: Bool, hideUnkeepable: Bool, isBlocked: (Set<String>) -> Bool,
                       clean: Bool = false, extra: Set<String> = []) -> Set<String>? {

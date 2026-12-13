@@ -95,4 +95,44 @@ import Testing
     devices.set(false)
     #expect(told.values == [false])
   }
+
+  // From the watcher to the bar: a call lets go of macOS's restriction.
+
+  @Test func aCallStopsTheRestriction() {
+    func may(_ capture: Bool) -> Bool {
+      Concealment.mayConceal(hideWithMacOS: true, available: true, trusted: true, captureInUse: capture, refused: false)
+    }
+    #expect(may(false))
+    #expect(!may(true))
+  }
+
+  @Test func aCallEndsTheCleanBarsHidingToo() {
+    // Even the clean bar, which hides every app, lets go during a call.
+    let keep = Concealment.keepSet(mayConceal: false, hides: true, scanned: true, shown: ["com.a"],
+                                   collapsed: true, hideUnkeepable: true, isBlocked: { _ in false }, clean: true)
+    #expect(keep == nil)
+  }
+
+  @Test func aCallPausesTheStatusWhateverElseHolds() {
+    for blocked in [nil, ["iStat"]] as [[String]?] {
+      for concealed in [false, true] {
+        #expect(RestrictionStatus.from(hideWithMacOS: true, available: true, trusted: true, captureInUse: true,
+                                       refused: true, blocked: blocked, hideUnkeepable: true,
+                                       concealed: concealed, scanned: true) == .paused)
+      }
+    }
+  }
+
+  @MainActor @Test func theWatcherDrivesThePause() {
+    let (watch, devices, _) = make()
+    watch.start()
+    func may() -> Bool {
+      Concealment.mayConceal(hideWithMacOS: true, available: true, trusted: true, captureInUse: watch.inUse, refused: false)
+    }
+    #expect(may())
+    devices.set(true)
+    #expect(!may())
+    devices.set(false)
+    #expect(may())
+  }
 }

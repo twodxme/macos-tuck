@@ -171,6 +171,9 @@ struct TuckSettings: Equatable {
   var iconShortcuts: [String: Int] = [:]
   /// Saved layouts with a shortcut: layout name → n, for ⌃⌥⇧n.
   var layoutShortcuts: [String: Int] = [:]
+  /// Names the person gave icons: `BarItem.key` → nickname, shown in
+  /// Tuck's lists instead of the icon's own name.
+  var iconNicknames: [String: String] = [:]
   /// Expert override for the collapsed divider width (points; 0 = automatic),
   /// for displays where the automatic width doesn't hide everything. Only
   /// settable with `defaults write`, never from the UI.
@@ -200,6 +203,7 @@ struct TuckSettings: Equatable {
     static let tidyLayout = "tidyLayout", hideTuckedSystemItems = "hideTuckedSystemItems"
     static let showFrontAppIcons = "showFrontAppIcons", showForMinutes = "showForMinutes"
     static let explainCallPause = "explainCallPause", cleanBarWhenMirroring = "cleanBarWhenMirroring"
+    static let iconNicknames = "iconNicknames"
     static let iconShortcuts = "iconShortcuts", suggestUntuck = "suggestUntuck", warnAboutNotch = "warnAboutNotch"
     static let autoCheckUpdates = "autoCheckUpdates", autoInstallUpdates = "autoInstallUpdates"
     static let collapsedLength = "collapsedLength", customHotKey = "customHotKey"
@@ -208,7 +212,7 @@ struct TuckSettings: Equatable {
                       collapseOnAppSwitch, openWhileDragging, alwaysHidden, trackTucked, showCount,
                       quickOpenHotKey, spacing, keepOpenWithoutNotch, fillWithoutNotch, hideWithMacOS, hideUnkeepable, revealNewIcons, iconShortcuts,
                       layoutShortcuts, suggestTucking, layoutsInMenu, layoutRules, layoutOtherwise,
-                      tidyLayout, hideTuckedSystemItems, showFrontAppIcons, showForMinutes, explainCallPause, cleanBarWhenMirroring,
+                      tidyLayout, hideTuckedSystemItems, showFrontAppIcons, showForMinutes, explainCallPause, cleanBarWhenMirroring, iconNicknames,
                       suggestUntuck, warnAboutNotch, autoCheckUpdates, autoInstallUpdates,
                       collapsedLength, customHotKey]
   }
@@ -262,6 +266,7 @@ struct TuckSettings: Equatable {
     s.autoInstallUpdates = bool(Key.autoInstallUpdates, s.autoInstallUpdates)
     s.iconShortcuts = validIconShortcuts(d.dictionary(forKey: Key.iconShortcuts) ?? [:])
     s.layoutShortcuts = validIconShortcuts(d.dictionary(forKey: Key.layoutShortcuts) ?? [:])
+    s.iconNicknames = validNicknames(d.dictionary(forKey: Key.iconNicknames) ?? [:])
     let override = d.double(forKey: Key.collapsedLength)
     s.collapsedLengthOverride = (100...5000).contains(override) ? override : 0
     s.customHotKey = d.string(forKey: Key.customHotKey).flatMap(HotKeyCombo.init(parsing:))
@@ -269,6 +274,22 @@ struct TuckSettings: Equatable {
   }
 
   /// Keeps entries whose slot is 1–9, one per slot (icons or layouts).
+  /// Longest nickname kept, in characters.
+  static let nicknameLimit = 40
+
+  /// A nickname as typed, tidied: trimmed and cut to `nicknameLimit`; nil
+  /// when nothing's left, which means "use the icon's own name".
+  static func nickname(_ raw: String) -> String? {
+    let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    return t.isEmpty ? nil : String(t.prefix(nicknameLimit))
+  }
+
+  static func validNicknames(_ raw: [String: Any]) -> [String: String] {
+    raw.reduce(into: [:]) { out, pair in
+      if let s = pair.value as? String, let n = nickname(s) { out[pair.key] = n }
+    }
+  }
+
   static func validIconShortcuts(_ raw: [String: Any]) -> [String: Int] {
     var out: [String: Int] = [:], taken = Set<Int>()
     for (key, value) in raw.sorted(by: { $0.key < $1.key }) {
@@ -326,6 +347,7 @@ struct TuckSettings: Equatable {
     put(autoInstallUpdates, base.autoInstallUpdates, Key.autoInstallUpdates, autoInstallUpdates)
     put(iconShortcuts, base.iconShortcuts, Key.iconShortcuts, iconShortcuts)
     put(layoutShortcuts, base.layoutShortcuts, Key.layoutShortcuts, layoutShortcuts)
+    put(iconNicknames, base.iconNicknames, Key.iconNicknames, iconNicknames)
     // collapsedLengthOverride and customHotKey are never written: they stay
     // hand-set expert keys.
   }

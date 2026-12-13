@@ -32,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       return
     }
     let settings = TuckSettings.load(from: .standard)
+    BarItem.setNicknames(settings.iconNicknames)
     Guide.markDoneIfAlreadyUsed()
     status = StatusController(settings: settings, guiding: !Guide.isDone)
 
@@ -39,6 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     model.onChange = { [weak self] new in
       guard let self else { return }
       let old = self.status.settings
+      BarItem.setNicknames(new.iconNicknames)
       self.status.settings = new
       if new.autoCheckUpdates != old.autoCheckUpdates { self.scheduleUpdateChecks() }
       if new.toggleCombo != old.toggleCombo || new.quickOpenHotKey != old.quickOpenHotKey

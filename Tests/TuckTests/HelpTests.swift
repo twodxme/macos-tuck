@@ -22,7 +22,7 @@ import Testing
       .split(separator: "\n")
       .filter { $0.hasPrefix("#") }
       .map { Self.anchor(String($0.drop { $0 == "#" }.dropFirst())) }
-    for topic in [Help.Topic.all, .wrongWayRound, .cantStay] {
+    for topic in [Help.Topic.all, .wrongWayRound, .cantStay, .focus] {
       #expect(headings.contains(topic.rawValue), "no README heading for #\(topic.rawValue)")
       #expect(Help.url(topic).absoluteString.hasSuffix("#\(topic.rawValue)"))
     }

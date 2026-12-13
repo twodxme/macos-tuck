@@ -140,10 +140,11 @@ Turn on **Settings → Tucked Icons → Count and list tucked icons** (it asks f
 - list them in the menu too, with app icons: click one to open it
 - **quick open**: a shortcut (set in Settings → Tucked Icons once tracking is on) that lists tucked icons under the arrow. Type a few letters, press Return, and that icon's menu opens. Dismiss it and Tuck tucks away again.
 - **a shortcut per icon**: give a tucked icon ⌃⌥1 to ⌃⌥9 in Settings → Tucked Icons, and that shortcut opens its menu straight away
+- **nicknames**: click a tucked icon's name in Settings → Tucked Icons and type a better one ("Backup" for an app's "Item-0"); Tuck's menu, Quick Open and tips use it from then on. Clear it to go back. Nicknames stay on this Mac, and Copy Diagnostics only counts them
 - **show new icons**: macOS puts a newly launched menu bar app's icon at the far left, which is behind Tuck's divider. When a menu bar app Tuck hasn't seen before launches, Tuck peeks: if the app added an icon, Tuck stays open with it marked *New*; if not, it tucks away again and won't check that app again
 - **spot icons behind the notch**: the menu names the icons hidden under the camera housing, where macOS draws nothing, with **Tuck Away** to move them left of the divider
 - **layouts**: save which icons are tucked under a name (Work, Home) in Settings → Layouts, and apply one later, from Settings, from a button in Tuck's menu, or with a shortcut of its own (⌃⌥⇧1 to ⌃⌥⇧9); Tuck moves the icons across the divider for you
-- **change by itself**: rules in Settings → Layouts apply one when a display other than the Mac's own is connected, when an app is open, between two times of day, or while the Mac runs on its battery; the first rule that matches wins, and *When nothing matches* can name a layout to go back to. Tuck checks when displays change, apps open or quit, a rule's time comes round, the Mac is plugged in or unplugged, or it wakes, and waits while a mouse button is down, since moving icons borrows the pointer for a moment. macOS doesn't tell apps which Focus is on, so for a Focus make a Shortcuts personal automation that opens `tuck://layout/Work`
+- **change by itself**: rules in Settings → Layouts apply one when a display other than the Mac's own is connected, when an app is open, between two times of day, or while the Mac runs on its battery; the first rule that matches wins, and *When nothing matches* can name a layout to go back to. Tuck checks when displays change, apps open or quit, a rule's time comes round, the Mac is plugged in or unplugged, or it wakes, and waits while a mouse button is down, since moving icons borrows the pointer for a moment. macOS doesn't tell apps which Focus is on, so for a Focus make a Shortcuts automation that opens `tuck://layout/Work` (see [Switch layouts with a Focus](#switch-layouts-with-a-focus))
 - **suggest untucking**: if you open the same tucked icon five times in a week, the menu offers to move it back into view (or not to ask again). The counts stay on your Mac
 - **show for a while**: the timer button beside a tucked icon in Tuck's menu brings it out for 10 minutes (Settings → Tucked Icons sets how long), to watch a download, say, then tucks it away again. On macOS 27 that app's icons are simply shown on top while Tuck is tucked away, with nothing moved; otherwise Tuck moves the icon out and back
 - **suggest tucking**: Tuck notes which menu bar icon each click lands on, and when shown icons haven't been clicked in a month (and Tuck has known them that long), the menu names them with **Tuck Away**, or ✕ not to ask about them again. macOS's own icons are left out. Only when each icon was last clicked is kept, on your Mac
@@ -171,6 +172,17 @@ open tuck://clean       # Clean Bar: every app's icon off the bar, or back (macO
 ```
 
 In the Shortcuts app, use the **Open URLs** action with any of these: that's how a Focus or a location can drive Tuck. Displays, apps and times of day are built in: see *change by itself* under [Tracking tucked icons](#tracking-tucked-icons).
+
+### Switch layouts with a Focus
+
+macOS doesn't tell apps which Focus is on, but the Shortcuts app can tell Tuck. Say you have layouts named Work and Home:
+
+1. Open **Shortcuts**, choose **Automation** in the sidebar, and click **+** (New Automation).
+2. Pick **Focus**, choose **Work**, tick **When Turning On**, and choose **Run Immediately**. Click **Next**, then **New Blank Automation**.
+3. Add the **Open URLs** action and type `tuck://layout/Work`. Click **Done**.
+4. Do the same with **When Turning Off** and `tuck://layout/Home`, so your icons go back when the Focus ends.
+
+The same works for any automation Shortcuts offers, like arriving somewhere or joining a Wi-Fi network. Layout names with spaces need `%20` in place of each space (`tuck://layout/Deep%20Work`).
 
 ### Switching from another menu bar app
 
@@ -264,6 +276,7 @@ Each section's settings, in the order Settings shows them:
 | **Open and click counts** | | **Forget** clears both suggestions' counts, and the suggestions you turned down. |
 | **Show for a while** | 10 min | 1–240 minutes. How long the timer button in Tuck's menu brings a tucked icon out. |
 | **Quick open shortcut** | none | Same choices as the main shortcut; ignored if they clash. |
+| **Nicknames** | none | Click an icon's name under *Tucked now* to rename it, up to 40 characters. Shown in Tuck's menu, Quick Open, tips and Settings. Empty goes back to the icon's own name. |
 | **Per-icon shortcuts** | none | ⌃⌥1 to ⌃⌥9, one icon each, picked beside it under *Tucked now*. All assigned ones are listed under *Icon shortcuts*, tucked right now or not. |
 
 **Layouts** (needs *Count and list tucked icons*)

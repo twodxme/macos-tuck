@@ -1,4 +1,5 @@
 import AppKit
+import os
 
 /// The one rule that keeps Tuck from hiding itself: collapsing only makes
 /// sense while the divider sits to the left of the arrow. If the user has
@@ -109,7 +110,10 @@ struct BarItem: Equatable, Sendable {
 
   /// What to call it in lists: its own label when it has one, else its app.
   /// System items without a label get a plain name instead of "MenuBarAgent".
-  var displayName: String {
+  var displayName: String { Self.nickname(for: key) ?? ownName }
+
+  /// What it's called without any nickname.
+  var ownName: String {
     let l = label.trimmingCharacters(in: .whitespacesAndNewlines)
     let short = l.count > 40 ? String(l.prefix(39)) + "…" : l
     let isSystem = ["MenuBarAgent", "SystemUIServer", "ControlCenter", "Control Center"].contains(app)
@@ -117,6 +121,14 @@ struct BarItem: Equatable, Sendable {
     if short.isEmpty || short == app { return appName }
     return isSystem ? short : L("%@: %@", appName, short)
   }
+}
+
+extension BarItem {
+  /// The nicknames in use (`TuckSettings.iconNicknames`), set whenever
+  /// settings change; read from wherever names are shown.
+  private static let nicknames = OSAllocatedUnfairLock(initialState: [String: String]())
+  static func setNicknames(_ names: [String: String]) { nicknames.withLock { $0 = names } }
+  static func nickname(for key: String) -> String? { nicknames.withLock { $0[key] } }
 }
 
 /// Numbers each icon among same-app, same-label siblings, left to right, so
@@ -141,6 +153,7 @@ func matchItem(_ item: BarItem, in items: [BarItem]) -> Int? {
 /// What to call an icon known only by its saved `BarItem.key`
 /// ("bundle.id|label|ordinal"), for icons not in the current scan.
 func displayName(forKey key: String) -> String {
+  if let nick = BarItem.nickname(for: key) { return nick }
   let parts = key.split(separator: "|", maxSplits: 2, omittingEmptySubsequences: false).map(String.init)
   guard parts.count == 3 else { return key }
   let owner = parts[0].split(separator: ".").last.map(String.init) ?? parts[0]

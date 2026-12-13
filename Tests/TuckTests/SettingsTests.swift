@@ -30,7 +30,7 @@ import Testing
     s.layoutShortcuts = ["Work": 1, "Home": 2]
     s.suggestUntuck = false; s.warnAboutNotch = false; s.autoCheckUpdates = true; s.autoInstallUpdates = true
     s.suggestTucking = false; s.layoutsInMenu = false; s.layoutOtherwise = "Home"
-    s.tidyLayout = "Home"; s.hideTuckedSystemItems = false; s.showFrontAppIcons = true; s.showForMinutes = 30; s.explainCallPause = false; s.cleanBarWhenMirroring = false
+    s.tidyLayout = "Home"; s.hideTuckedSystemItems = false; s.showFrontAppIcons = true; s.showForMinutes = 30; s.explainCallPause = false; s.cleanBarWhenMirroring = false; s.iconNicknames = ["com.x|Wi-Fi|0": "Net"]
     s.layoutRules = [.init(when: .externalDisplay, layout: "Desk"), .init(when: .appRunning("us.zoom.xos"), layout: "Call"),
                      .init(when: .time(start: 22 * 60, end: 7 * 60), layout: "Night")]
     s.save(to: d)
@@ -344,5 +344,19 @@ import Testing
     #expect(s.emojiAlpha(open: true) == TuckSettings.fadedEmojiAlpha)
     s.fadeEmojiWhenOpen = false
     #expect(s.emojiAlpha(open: true) == 1)
+  }
+
+  @Test func nicknamesAreTidiedAndShownInsteadOfTheName() {
+    #expect(TuckSettings.nickname("  Backup  ") == "Backup")
+    #expect(TuckSettings.nickname("   ") == nil)
+    #expect(TuckSettings.nickname(String(repeating: "x", count: 99))?.count == TuckSettings.nicknameLimit)
+    #expect(TuckSettings.validNicknames(["a|b|0": "  Net ", "c|d|0": "", "e|f|0": 3]) == ["a|b|0": "Net"])
+
+    let item = BarItem(app: "Helper", label: "Item-0", frame: .zero, pid: 1, bundleID: "com.example.helper")
+    BarItem.setNicknames([item.key: "Backup"])
+    defer { BarItem.setNicknames([:]) }
+    #expect(item.displayName == "Backup")
+    #expect(item.ownName != "Backup")
+    #expect(displayName(forKey: item.key) == "Backup")
   }
 }

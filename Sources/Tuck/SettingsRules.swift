@@ -31,6 +31,9 @@ struct RulesSection: View {
         }
         .controlSize(.small)
         Spacer()
+        Button(L("Switch with a Focus…")) { Help.open(.focus) }
+          .controlSize(.small)
+          .help(L("How to make a Focus switch layouts, with the Shortcuts app"))
       }
     } header: {
       SectionTitle(L("Change by itself"))

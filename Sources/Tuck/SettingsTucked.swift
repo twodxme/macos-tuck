@@ -109,8 +109,7 @@ struct TuckedPane: View {
           ForEach(Array(model.tucked.enumerated()), id: \.offset) { _, item in
             HStack(spacing: 8) {
               BarItemIcon(item: item)
-              Text(item.displayName).lineLimit(1).truncationMode(.tail)
-              Spacer()
+              NicknameField(model: model, item: item).id(item.key)
               if let st = model.iconShortcutStatus[item.key], st == .taken || st == .system {
                 Image(systemName: "exclamationmark.triangle.fill")
                   .foregroundStyle(.orange)
@@ -148,7 +147,7 @@ struct TuckedPane: View {
             .accessibilityLabel(L("Refresh the list"))
           }
         } footer: {
-          Caption(L("A shortcut opens that icon's menu without untucking it."))
+          Caption(L("Click a name to give the icon a nickname; clear it to go back. A shortcut opens that icon's menu without untucking it."))
         }
 
         if !model.s.iconShortcuts.isEmpty {
@@ -269,5 +268,29 @@ private struct LayoutsSection: View {
     guard !name.isEmpty else { return }
     model.saveLayout(name)
     newName = ""
+  }
+}
+
+/// An icon's name in the Tucked list, editable in place: typing gives it a
+/// nickname, shown everywhere Tuck lists it; clearing it goes back.
+/// Saved as you type, so clicking away keeps it.
+private struct NicknameField: View {
+  @ObservedObject var model: SettingsModel
+  let item: BarItem
+  @State private var text = ""
+
+  var body: some View {
+    TextField(L("Nickname"), text: $text, prompt: Text(item.ownName))
+      .textFieldStyle(.plain)
+      .lineLimit(1)
+      .help(L("Click to give this icon a nickname"))
+      .accessibilityLabel(L("Nickname for %@", item.ownName))
+      .onAppear { text = model.s.iconNicknames[item.key] ?? "" }
+      .onChange(of: text) { new in
+        if new.count > TuckSettings.nicknameLimit { text = String(new.prefix(TuckSettings.nicknameLimit)); return }
+        let nick = TuckSettings.nickname(new)
+        if model.s.iconNicknames[item.key] != nick { model.s.iconNicknames[item.key] = nick }
+      }
+      .onSubmit { text = TuckSettings.nickname(text) ?? "" }
   }
 }

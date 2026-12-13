@@ -8,6 +8,7 @@ enum Help {
     case all = "troubleshooting"
     case wrongWayRound = "nothing-tucks-away-the-divider-is-right-of-the-arrow"
     case cantStay = "one-apps-icons-stay-or-macos-hides-icons-it-shouldnt"
+    case focus = "switch-layouts-with-a-focus"
   }
 
   static func url(_ topic: Topic = .all) -> URL {

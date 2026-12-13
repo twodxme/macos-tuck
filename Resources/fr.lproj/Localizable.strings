@@ -18,7 +18,6 @@
 "A display is connected" = "Un écran est branché";
 "A layout saves which icons are tucked under a name, like Work or Home, to switch back to by hand, with a shortcut, or by itself. Layouts need Count and list tucked icons, with Accessibility, to see and move icons." = "Une disposition enregistre sous un nom, comme Travail ou Maison, les icônes rangées, pour y revenir à la main, par raccourci ou tout seul. Les dispositions ont besoin de « Compter et lister les icônes rangées », avec l’accessibilité, pour voir et déplacer les icônes.";
 "A list of tucked icons, each with an Untuck button" = "Une liste des icônes rangées, chacune avec un bouton Ressortir";
-"A shortcut opens that icon's menu without untucking it." = "Un raccourci ouvre le menu de cette icône sans la ressortir.";
 "A shortcut that applies this layout" = "Un raccourci qui applique cette disposition";
 "A shortcut that opens this icon's menu without untucking it" = "Un raccourci qui ouvre le menu de cette icône sans la ressortir";
 "About" = "À propos";
@@ -63,6 +62,8 @@
 "Clean Bar while mirroring your screen" = "Barre épurée pendant la recopie de l’écran";
 "Clear the open and click counts, and the suggestions you turned down" = "Effacer les décomptes d’ouvertures et de clics, et les suggestions refusées";
 "Click" = "Clic";
+"Click a name to give the icon a nickname; clear it to go back. A shortcut opens that icon's menu without untucking it." = "Cliquez sur un nom pour donner un surnom à l’icône ; effacez-le pour revenir au nom d’origine. Un raccourci ouvre le menu de cette icône sans la ressortir.";
+"Click to give this icon a nickname" = "Cliquez pour donner un surnom à cette icône";
 "Compact" = "Compact";
 "Copied" = "Copié";
 "Copied “%@”: paste it in Terminal to update." = "« %@ » copié : collez-le dans Terminal pour mettre à jour.";
@@ -115,6 +116,7 @@
 "Hover" = "Survol";
 "How it works" = "Fonctionnement";
 "How to Tuck Icons" = "Comment ranger des icônes";
+"How to make a Focus switch layouts, with the Shortcuts app" = "Comment faire changer de disposition un mode de concentration, avec l’app Raccourcis";
 "Icon shortcuts" = "Raccourcis d’icônes";
 "Icon spacing" = "Espacement des icônes";
 "Icons left of the dashed divider stay hidden even when Tuck is open. ⌥-click the arrow to show them." = "Les icônes à gauche du séparateur en pointillés restent masquées même quand Tuck est ouvert. ⌥-clic sur la flèche pour les afficher.";
@@ -145,6 +147,8 @@
 "Needs macOS 27: Tuck uses its divider" = "Nécessite macOS 27 : Tuck utilise son séparateur";
 "New" = "Nouvelle";
 "New layout" = "Nouvelle disposition";
+"Nickname" = "Surnom";
+"Nickname for %@" = "Surnom pour %@";
 "No icons found left of %@'s divider. Show its hidden icons first, then look again." = "Aucune icône à gauche du séparateur de %@. Affichez d’abord ses icônes masquées, puis cherchez à nouveau.";
 "No shortcut" = "Aucun raccourci";
 "No tucked icons" = "Aucune icône rangée";
@@ -239,6 +243,7 @@
 "Suggest tucking icons I never click" = "Suggérer de ranger les icônes que je ne clique jamais";
 "Suggest untucking icons I open often" = "Suggérer de ressortir les icônes souvent ouvertes";
 "Suggestion: you often open %@" = "Suggestion : vous ouvrez souvent %@";
+"Switch with a Focus…" = "Changer avec un mode de concentration…";
 "Switching from %@" = "Passer de %@ à Tuck";
 "System item" = "Élément système";
 "Take tucked icons off the menu bar" = "Retirer les icônes rangées de la barre des menus";

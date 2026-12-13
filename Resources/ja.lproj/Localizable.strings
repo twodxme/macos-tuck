@@ -18,7 +18,6 @@
 "A display is connected" = "ディスプレイが接続されている";
 "A layout saves which icons are tucked under a name, like Work or Home, to switch back to by hand, with a shortcut, or by itself. Layouts need Count and list tucked icons, with Accessibility, to see and move icons." = "レイアウトは、どのアイコンをしまっているかを「仕事」「自宅」などの名前で保存し、手動、ショートカット、または自動で切り替えられます。アイコンを確認して移動するため、「しまったアイコンを数えて一覧表示」とアクセシビリティが必要です。";
 "A list of tucked icons, each with an Untuck button" = "しまったアイコンの一覧と、それぞれの「出す」ボタン";
-"A shortcut opens that icon's menu without untucking it." = "ショートカットで、そのアイコンを出さずにメニューを開けます。";
 "A shortcut that applies this layout" = "このレイアウトを適用するショートカット";
 "A shortcut that opens this icon's menu without untucking it" = "このアイコンを出さずにメニューを開くショートカット";
 "About" = "情報";
@@ -63,6 +62,8 @@
 "Clean Bar while mirroring your screen" = "画面のミラーリング中は「すっきりバー」";
 "Clear the open and click counts, and the suggestions you turned down" = "開いた回数・クリック回数と、断った提案を消去";
 "Click" = "クリック";
+"Click a name to give the icon a nickname; clear it to go back. A shortcut opens that icon's menu without untucking it." = "名前をクリックするとアイコンにニックネームを付けられます。消すと元に戻ります。ショートカットで、そのアイコンを出さずにメニューを開けます。";
+"Click to give this icon a nickname" = "クリックしてこのアイコンにニックネームを付ける";
 "Compact" = "コンパクト";
 "Copied" = "コピーしました";
 "Copied “%@”: paste it in Terminal to update." = "「%@」をコピーしました。ターミナルに貼り付けてアップデートしてください。";
@@ -115,6 +116,7 @@
 "Hover" = "ポインタを重ねる";
 "How it works" = "しくみ";
 "How to Tuck Icons" = "アイコンのしまい方";
+"How to make a Focus switch layouts, with the Shortcuts app" = "ショートカット App で、集中モードに合わせてレイアウトを切り替える方法";
 "Icon shortcuts" = "アイコンのショートカット";
 "Icon spacing" = "アイコン間隔";
 "Icons left of the dashed divider stay hidden even when Tuck is open. ⌥-click the arrow to show them." = "破線の区切り線より左のアイコンは、Tuck を開いていても隠れたままです。矢印を ⌥-クリックすると表示します。";
@@ -145,6 +147,8 @@
 "Needs macOS 27: Tuck uses its divider" = "macOS 27 が必要です：Tuck は区切り線を使います";
 "New" = "新規";
 "New layout" = "新しいレイアウト";
+"Nickname" = "ニックネーム";
+"Nickname for %@" = "%@ のニックネーム";
 "No icons found left of %@'s divider. Show its hidden icons first, then look again." = "%@ の区切りの左にアイコンが見つかりません。先に隠しているアイコンを表示させてから、もう一度探してください。";
 "No shortcut" = "ショートカットなし";
 "No tucked icons" = "しまったアイコンはありません";
@@ -239,6 +243,7 @@
 "Suggest tucking icons I never click" = "クリックしないアイコンをしまうよう提案";
 "Suggest untucking icons I open often" = "よく開くアイコンを出すよう提案";
 "Suggestion: you often open %@" = "提案：%@ をよく開いています";
+"Switch with a Focus…" = "集中モードで切り替える…";
 "Switching from %@" = "%@ からの乗り換え";
 "System item" = "システム項目";
 "Take tucked icons off the menu bar" = "しまったアイコンをメニューバーから外す";

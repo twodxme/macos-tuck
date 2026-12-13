@@ -18,7 +18,6 @@
 "A display is connected" = "Hay una pantalla conectada";
 "A layout saves which icons are tucked under a name, like Work or Home, to switch back to by hand, with a shortcut, or by itself. Layouts need Count and list tucked icons, with Accessibility, to see and move icons." = "Una disposición guarda con un nombre, como Trabajo o Casa, qué iconos están recogidos, para volver a ella a mano, con un atajo o sola. Las disposiciones necesitan «Contar y listar los iconos recogidos», con Accesibilidad, para ver y mover iconos.";
 "A list of tucked icons, each with an Untuck button" = "Una lista de iconos recogidos, cada uno con un botón Sacar";
-"A shortcut opens that icon's menu without untucking it." = "Un atajo abre el menú de ese icono sin sacarlo.";
 "A shortcut that applies this layout" = "Un atajo que aplica esta disposición";
 "A shortcut that opens this icon's menu without untucking it" = "Un atajo que abre el menú de este icono sin sacarlo";
 "About" = "Acerca de";
@@ -63,6 +62,8 @@
 "Clean Bar while mirroring your screen" = "Barra limpia al duplicar la pantalla";
 "Clear the open and click counts, and the suggestions you turned down" = "Borrar los recuentos de aperturas y clics, y las sugerencias rechazadas";
 "Click" = "Clic";
+"Click a name to give the icon a nickname; clear it to go back. A shortcut opens that icon's menu without untucking it." = "Haz clic en un nombre para darle un apodo al icono; bórralo para volver al original. Un atajo abre el menú de ese icono sin sacarlo.";
+"Click to give this icon a nickname" = "Haz clic para darle un apodo a este icono";
 "Compact" = "Compacto";
 "Copied" = "Copiado";
 "Copied “%@”: paste it in Terminal to update." = "Se copió «%@»: pégalo en Terminal para actualizar.";
@@ -115,6 +116,7 @@
 "Hover" = "Puntero encima";
 "How it works" = "Cómo funciona";
 "How to Tuck Icons" = "Cómo recoger iconos";
+"How to make a Focus switch layouts, with the Shortcuts app" = "Cómo hacer que un modo de concentración cambie de disposición, con la app Atajos";
 "Icon shortcuts" = "Atajos de iconos";
 "Icon spacing" = "Espaciado de iconos";
 "Icons left of the dashed divider stay hidden even when Tuck is open. ⌥-click the arrow to show them." = "Los iconos a la izquierda del separador discontinuo siguen ocultos aunque Tuck esté abierto. ⌥-clic en la flecha para mostrarlos.";
@@ -145,6 +147,8 @@
 "Needs macOS 27: Tuck uses its divider" = "Necesita macOS 27: Tuck usa su separador";
 "New" = "Nuevo";
 "New layout" = "Nueva disposición";
+"Nickname" = "Apodo";
+"Nickname for %@" = "Apodo para %@";
 "No icons found left of %@'s divider. Show its hidden icons first, then look again." = "No hay iconos a la izquierda del separador de %@. Muestra primero sus iconos ocultos y vuelve a buscar.";
 "No shortcut" = "Sin atajo";
 "No tucked icons" = "No hay iconos recogidos";
@@ -239,6 +243,7 @@
 "Suggest tucking icons I never click" = "Sugerir recoger iconos que nunca pulso";
 "Suggest untucking icons I open often" = "Sugerir sacar los iconos que abro a menudo";
 "Suggestion: you often open %@" = "Sugerencia: abres %@ a menudo";
+"Switch with a Focus…" = "Cambiar con un modo de concentración…";
 "Switching from %@" = "Cambiar desde %@";
 "System item" = "Elemento del sistema";
 "Take tucked icons off the menu bar" = "Quitar los iconos recogidos de la barra de menús";

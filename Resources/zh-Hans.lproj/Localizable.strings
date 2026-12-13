@@ -18,7 +18,6 @@
 "A display is connected" = "连接了显示器";
 "A layout saves which icons are tucked under a name, like Work or Home, to switch back to by hand, with a shortcut, or by itself. Layouts need Count and list tucked icons, with Accessibility, to see and move icons." = "布局会以名称（如“工作”或“家”）保存收起了哪些图标，可手动、用快捷键或自动切换回来。布局需要开启“统计并列出收起的图标”和辅助功能，才能看到并移动图标。";
 "A list of tucked icons, each with an Untuck button" = "收起图标的列表，每个都有“取出”按钮";
-"A shortcut opens that icon's menu without untucking it." = "快捷键可打开该图标的菜单，而不必将其移出。";
 "A shortcut that applies this layout" = "应用此布局的快捷键";
 "A shortcut that opens this icon's menu without untucking it" = "无需取出即可打开此图标菜单的快捷键";
 "About" = "关于";
@@ -63,6 +62,8 @@
 "Clean Bar while mirroring your screen" = "镜像屏幕时使用清爽菜单栏";
 "Clear the open and click counts, and the suggestions you turned down" = "清除打开和点按次数，以及你拒绝过的建议";
 "Click" = "点按";
+"Click a name to give the icon a nickname; clear it to go back. A shortcut opens that icon's menu without untucking it." = "点按名称可为图标取个昵称；清空即可恢复。快捷键可打开该图标的菜单，而不必将其移出。";
+"Click to give this icon a nickname" = "点按为此图标取昵称";
 "Compact" = "紧凑";
 "Copied" = "已拷贝";
 "Copied “%@”: paste it in Terminal to update." = "已拷贝“%@”：粘贴到“终端”中以更新。";
@@ -115,6 +116,7 @@
 "Hover" = "悬停";
 "How it works" = "工作原理";
 "How to Tuck Icons" = "如何收起图标";
+"How to make a Focus switch layouts, with the Shortcuts app" = "如何用“快捷指令”App 让专注模式切换布局";
 "Icon shortcuts" = "图标快捷键";
 "Icon spacing" = "图标间距";
 "Icons left of the dashed divider stay hidden even when Tuck is open. ⌥-click the arrow to show them." = "虚线分隔线左侧的图标即使在 Tuck 打开时也保持隐藏。按住 ⌥ 点按箭头即可显示。";
@@ -145,6 +147,8 @@
 "Needs macOS 27: Tuck uses its divider" = "需要 macOS 27：Tuck 使用其分隔线";
 "New" = "新";
 "New layout" = "新布局";
+"Nickname" = "昵称";
+"Nickname for %@" = "%@ 的昵称";
 "No icons found left of %@'s divider. Show its hidden icons first, then look again." = "%@ 的分隔符左侧没有找到图标。请先让它显示隐藏的图标，再重新查找。";
 "No shortcut" = "无快捷键";
 "No tucked icons" = "没有收起的图标";
@@ -239,6 +243,7 @@
 "Suggest tucking icons I never click" = "建议收起我从不点按的图标";
 "Suggest untucking icons I open often" = "建议取出我常打开的图标";
 "Suggestion: you often open %@" = "建议：你经常打开 %@";
+"Switch with a Focus…" = "用专注模式切换…";
 "Switching from %@" = "从 %@ 切换过来";
 "System item" = "系统项目";
 "Take tucked icons off the menu bar" = "将收起的图标移出菜单栏";
