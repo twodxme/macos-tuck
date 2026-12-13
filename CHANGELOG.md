@@ -4,7 +4,7 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
-## Unreleased
+## 1.4.20
 
 - **Nicknames for icons.** Click a tucked icon's name in Settings → Tucked Icons and type a better one; Tuck's menu, Quick Open and tips use it. Clear it to go back.
 - **Switch layouts with a Focus.** A new **Switch with a Focus…** button under *Change by itself* opens step-by-step instructions using the Shortcuts app.
