@@ -57,13 +57,18 @@ extension StatusController {
         step = nil
       }
       guard let (found, to) = step else {
-        log.info("layout applied in \(move) moves")
+        let secs = Date().timeIntervalSince(self.layoutRun?.started ?? Date())
+        log.info("layout applied in \(move, privacy: .public) moves, \(String(format: "%.1f", secs), privacy: .public) s")
         self.finishLayout()
         return
       }
       let from = CGPoint(x: found.item.frame.midX, y: found.item.frame.midY)
       TuckedScanner.commandDrag(from: from, to: to) { [weak self] in
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self?.applyLayout(want, move: move + 1) }
+        // Next move as soon as the bar has stopped moving, not after a
+        // fixed wait: the icon crossing shifts the divider, then settles.
+        // Next move as soon as the bar has stopped moving, not after a
+        // fixed wait: the icon crossing shifts the divider, then settles.
+        self?.whenSettled(atLeast: 0.2) { self?.applyLayout(want, move: move + 1) }
       }
     }
   }

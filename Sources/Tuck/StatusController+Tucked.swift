@@ -80,9 +80,9 @@ extension StatusController {
   }
 
   /// Calls back once the divider's frame has stopped changing: the bar has
-  /// relaid out after a length change. At least 0.3 s (revealed icons take
-  /// that long to report positions), at most 0.8 s.
-  private func whenSettled(_ body: @escaping () -> Void) {
+  /// relaid out after a length change or an icon move. At least `least`
+  /// (revealed icons take 0.3 s to report positions), at most 0.8 s.
+  func whenSettled(atLeast least: TimeInterval = 0.3, _ body: @escaping () -> Void) {
     let start = Date()
     var last = divider.button?.window?.frame
     var steady = 0
@@ -93,7 +93,7 @@ extension StatusController {
         steady = now == last ? steady + 1 : 0
         last = now
         let elapsed = Date().timeIntervalSince(start)
-        if (elapsed >= 0.3 && steady >= 2) || elapsed >= 0.8 { body() } else { check() }
+        if (elapsed >= least && steady >= 2) || elapsed >= 0.8 { body() } else { check() }
       }
     }
     check()

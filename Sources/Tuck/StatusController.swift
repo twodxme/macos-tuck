@@ -148,7 +148,7 @@ final class StatusController: NSObject {
   var lastFound: [TuckedScanner.Found] = []
   /// A layout is being applied; whether Tuck was tucked away before it.
   var layoutRun: LayoutRun?
-  struct LayoutRun { var wasCollapsed: Bool }
+  struct LayoutRun { var wasCollapsed: Bool; var started = Date() }
   /// Icons the last scan found under the notch, where macOS draws nothing.
   var hiddenByNotch: [BarItem] = []
   /// Keys of tucked icons that turned up after their app launched (see

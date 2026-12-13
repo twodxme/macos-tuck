@@ -6,6 +6,7 @@ the release workflow publishes the section matching the tag.
 
 ## Unreleased
 
+- **Layouts move icons a little faster.** After each move Tuck goes on as soon as the menu bar has settled, instead of always waiting half a second.
 - **What's new after an update.** Once Tuck has updated, its menu shows the new version's highlights once, with **See What's New** for the full notes. Settings → General.
 
 ## 1.4.20

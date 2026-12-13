@@ -151,6 +151,12 @@ enum TuckedScanner {
   /// A drag under way (callers skip starting another).
   @MainActor static private(set) var isDragging = false
 
+  /// How a ⌘-drag is paced: microseconds held before moving, steps, and
+  /// microseconds before letting go. Tried on macOS 27: 150 ms, 12 steps
+  /// and 100 ms never picked the icon up; these do. Don't shorten them
+  /// without trying a layout on a real menu bar.
+  nonisolated static let dragTiming = (hold: useconds_t(250_000), steps: 20, settle: useconds_t(150_000))
+
   @MainActor static func commandDrag(from: CGPoint, to: CGPoint, done: @escaping @MainActor () -> Void) {
     let back = CGEvent(source: nil)?.location ?? from
     isDragging = true
@@ -172,12 +178,15 @@ enum TuckedScanner {
       }
       post(.mouseMoved, from)
       post(.leftMouseDown, from)
-      usleep(250_000)
-      for i in 1...20 {
-        let t = CGFloat(i) / 20
+      // Held long enough for the menu bar to pick the icon up, then moved in
+      // steps (a jump straight there isn't seen as a drag), then a pause so
+      // the drop lands where the pointer is.
+      usleep(dragTiming.hold)
+      for i in 1...dragTiming.steps {
+        let t = CGFloat(i) / CGFloat(dragTiming.steps)
         post(.leftMouseDragged, CGPoint(x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t))
       }
-      usleep(150_000)
+      usleep(dragTiming.settle)
       post(.leftMouseUp, to)
     }
   }
