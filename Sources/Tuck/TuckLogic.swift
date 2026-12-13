@@ -51,6 +51,26 @@ enum TuckLogic {
     pointerInBar || menuOpen
   }
 
+  /// How long auto-hide waits after the pointer leaves the bar or a menu
+  /// closes, with `autoHideGrace` on, so icons don't vanish the instant
+  /// you move away.
+  static let autoHideGraceSeconds: TimeInterval = 2
+
+  enum AutoHideStep: Equatable {
+    /// Check again after this long.
+    case wait(TimeInterval)
+    case collapse
+  }
+
+  /// What auto-hide does when its timer fires. `waited`: the last check
+  /// waited for the pointer or a menu. Returns the step and whether this
+  /// one waited for them.
+  static func autoHideStep(pointerInBar: Bool, menuOpen: Bool, waited: Bool, grace: Bool) -> (AutoHideStep, waited: Bool) {
+    if autoHideShouldWait(pointerInBar: pointerInBar, menuOpen: menuOpen) { return (.wait(1), true) }
+    if waited && grace { return (.wait(autoHideGraceSeconds), false) }
+    return (.collapse, false)
+  }
+
   enum HoverStep: Equatable {
     case check(after: TimeInterval)
     case collapse
@@ -127,9 +147,9 @@ struct UsageLog: Equatable {
   static func load(from d: UserDefaults) -> UsageLog {
     var log = UsageLog()
     for (k, v) in d.dictionary(forKey: opensKey) ?? [:] {
-      if let times = v as? [Double] { log.opens[k] = times.map(Date.init(timeIntervalSince1970:)) }
+      if let times = v as? [Double] { log.opens[BarItem.steadyKey(k), default: []] += times.map(Date.init(timeIntervalSince1970:)) }
     }
-    log.dismissed = Set(d.stringArray(forKey: dismissedKey) ?? [])
+    log.dismissed = Set((d.stringArray(forKey: dismissedKey) ?? []).map(BarItem.steadyKey))
     log.trim()
     return log
   }
@@ -159,7 +179,7 @@ struct IconLayouts: Equatable {
   static func load(from d: UserDefaults) -> IconLayouts {
     var l = IconLayouts()
     for (name, keys) in d.dictionary(forKey: key) ?? [:] {
-      if let keys = keys as? [String], !name.isEmpty { l.layouts[name] = Set(keys) }
+      if let keys = keys as? [String], !name.isEmpty { l.layouts[name] = Set(keys.map(BarItem.steadyKey)) }
     }
     return l
   }

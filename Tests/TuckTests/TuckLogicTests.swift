@@ -44,6 +44,18 @@ import Testing
     #expect(!TuckLogic.autoHideShouldWait(pointerInBar: false, menuOpen: false))
   }
 
+  @Test func autoHideGivesAMomentAfterThePointerLeaves() {
+    func step(_ inBar: Bool, waited: Bool, grace: Bool = true) -> (TuckLogic.AutoHideStep, waited: Bool) {
+      TuckLogic.autoHideStep(pointerInBar: inBar, menuOpen: false, waited: waited, grace: grace)
+    }
+    #expect(step(true, waited: false) == (.wait(1), true))
+    #expect(step(false, waited: true) == (.wait(TuckLogic.autoHideGraceSeconds), false))
+    #expect(step(false, waited: false) == (.collapse, false))
+    #expect(step(false, waited: true, grace: false) == (.collapse, false))
+    // Never waited for the pointer: tucks away on time, no grace.
+    #expect(TuckLogic.autoHideStep(pointerInBar: false, menuOpen: false, waited: false, grace: true).0 == .collapse)
+  }
+
   @Test func hoverSteps() {
     #expect(TuckLogic.hoverStep(pointerInBar: true, menuOpen: false, sinceInBar: 0) == .check(after: 0.15))
     #expect(TuckLogic.hoverStep(pointerInBar: false, menuOpen: true, sinceInBar: 5) == .check(after: 0.6))
@@ -212,5 +224,36 @@ import Testing
     #expect(!plan(.open, from: .all).scan)
     #expect(!plan(.all, from: .all).scan)
     #expect(!plan(.collapsed, from: .open).scan)
+  }
+
+  // Icons named by a live reading keep their key as it changes.
+
+  @Test func numbersAreLeftOutOfKeys() {
+    #expect(BarItem.steadyLabel("CPU 13%") == "CPU #%")
+    #expect(BarItem.steadyLabel("Upload 29 KB/s, Download 1,024 KB/s") == "Upload # KB/s, Download # KB/s")
+    #expect(BarItem.steadyLabel("Fri 9:41 PM") == "Fri # PM")
+    #expect(BarItem.steadyLabel("Wi-Fi") == "Wi-Fi")
+    let a = BarItem(app: "iStat", label: "CPU 13%", frame: .zero, pid: 1, bundleID: "com.bjango.istatmenus.status")
+    var b = a; b.label = "CPU 87%"
+    #expect(a.key == b.key)
+    #expect(matchItem(a, in: [b]) == 0)
+  }
+
+  @Test func oldKeysWithNumbersStillMatch() {
+    #expect(BarItem.steadyKey("com.x|CPU 13%|0") == "com.x|CPU #%|0")
+    #expect(BarItem.steadyKey("com.x|Wi-Fi|0") == "com.x|Wi-Fi|0")
+    #expect(BarItem.steadyKey("odd") == "odd")
+    #expect(BarItem.steadyKeys(["com.x|CPU 1%|0": 1, "com.x|Mem 2%|0": 2]) == ["com.x|CPU #%|0": 1, "com.x|Mem #%|0": 2])
+    #expect(displayName(forKey: "com.x|CPU #%|0") == "CPU …%")
+
+    let d = UserDefaults(suiteName: "steady-keys-test")!
+    defer { d.removePersistentDomain(forName: "steady-keys-test") }
+    d.set(["Work": ["com.x|CPU 13%|0"]], forKey: IconLayouts.key)
+    #expect(IconLayouts.load(from: d).layouts["Work"] == ["com.x|CPU #%|0"])
+    d.set(["com.x|CPU 13%|0": 3], forKey: TuckSettings.Key.iconShortcuts)
+    d.set(["com.x|CPU 13%|0": "Load"], forKey: TuckSettings.Key.iconNicknames)
+    let s = TuckSettings.load(from: d)
+    #expect(s.iconShortcuts == ["com.x|CPU #%|0": 3])
+    #expect(s.iconNicknames == ["com.x|CPU #%|0": "Load"])
   }
 }

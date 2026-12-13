@@ -27,6 +27,8 @@ final class StatusController: NSObject {
   var hiddenDivider: NSStatusItem?
 
   var autoHideTimer: Timer?
+  /// Auto-hide's last check waited for the pointer or a menu.
+  var autoHideWaited = false
   var hoverOpenTimer: Timer?
   var hoverWatch: Timer?
   var scanTimer: Timer?
@@ -470,6 +472,7 @@ final class StatusController: NSObject {
       unrelated.suggestTucking = settings.suggestTucking
       unrelated.tidyLayout = settings.tidyLayout
       unrelated.showForMinutes = settings.showForMinutes
+      unrelated.autoHideGrace = settings.autoHideGrace
       unrelated.explainCallPause = settings.explainCallPause
       unrelated.cleanBarWhenMirroring = settings.cleanBarWhenMirroring
       if unrelated != settings { setMode(mode) }

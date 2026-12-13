@@ -8,6 +8,9 @@ the release workflow publishes the section matching the tag.
 
 - **Nicknames for icons.** Click a tucked icon's name in Settings → Tucked Icons and type a better one; Tuck's menu, Quick Open and tips use it. Clear it to go back.
 - **Switch layouts with a Focus.** A new **Switch with a Focus…** button under *Change by itself* opens step-by-step instructions using the Shortcuts app.
+- **Icons with live readings are remembered.** iStat Menus' "CPU 13%" and the like kept losing their layouts, shortcuts and counts as the number changed; Tuck now leaves numbers out when it recognizes an icon. Ones saved before carry over.
+- **Check for Problems.** A button in Settings → About looks for the usual reasons Tuck misbehaves (the « setting off for an app macOS can't keep, the arrow and divider swapped, missing Accessibility, another hider running, a clashing shortcut) and offers a one-click fix for each.
+- **Auto-hide waits a moment after you move away.** Once the pointer leaves the menu bar or a menu closes, Tuck waits two seconds more before tucking away. Settings → Hiding.
 - Under the hood: tests for how a call pauses hiding, and the two largest files split up.
 
 ## 1.4.19

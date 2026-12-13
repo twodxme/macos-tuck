@@ -181,3 +181,42 @@ import Testing
     #expect(keep(clean: true, collapsed: false, extra: ["com.example.front"]) == shown.union(Concealment.ownBundleIDs))
   }
 }
+
+@Suite struct HealthCheckTests {
+  @Test func allClearFindsNothing() {
+    #expect(HealthCheck.findings(.init()).isEmpty)
+  }
+
+  @Test func theOverflowSettingOffIsFoundAndFixable() {
+    let f = HealthCheck.findings(.init(restriction: .blocked(["iStat Menus"]), hideUnkeepable: false))
+    #expect(f.map(\.id) == ["blocked"])
+    #expect(f.first?.fix == .hideUnkeepable)
+    #expect(f.first?.text.contains("iStat Menus") == true)
+    // Already on: nothing to say.
+    #expect(HealthCheck.findings(.init(restriction: .blocked(["iStat Menus"]), hideUnkeepable: true)).isEmpty)
+  }
+
+  @Test func eachProblemHasItsFix() {
+    let f = HealthCheck.findings(.init(restriction: .refused, misplaced: true, trusted: false, needsTrust: true,
+                                       otherHider: "Ice", otherTuckRunning: true, shortcutClash: true, update: "9.9"))
+    let fixes = Dictionary(uniqueKeysWithValues: f.map { ($0.id, $0.fix) })
+    #expect(fixes["misplaced"] == .resetLayout)
+    #expect(fixes["access"] == .openAccessibility)
+    #expect(fixes["refused"] == .retryRestriction)
+    #expect(fixes["hider"] == .open(.general))
+    #expect(fixes["shortcut"] == .open(.general))
+    #expect(fixes["update"] == .update)
+    #expect(fixes["twoTucks"] == .some(nil))
+    #expect(f.allSatisfy { ($0.fix == nil) == ($0.fixLabel == nil) })
+  }
+
+  @Test func aCallIsSaidButNeedsNoFix() {
+    let f = HealthCheck.findings(.init(restriction: .paused))
+    #expect(f.map(\.id) == ["paused"])
+    #expect(f.first?.fix == nil)
+  }
+
+  @Test func accessibilityOnlyMattersWhenSomethingNeedsIt() {
+    #expect(HealthCheck.findings(.init(trusted: false, needsTrust: false)).isEmpty)
+  }
+}

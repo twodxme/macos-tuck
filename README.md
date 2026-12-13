@@ -141,6 +141,7 @@ Turn on **Settings → Tucked Icons → Count and list tucked icons** (it asks f
 - **quick open**: a shortcut (set in Settings → Tucked Icons once tracking is on) that lists tucked icons under the arrow. Type a few letters, press Return, and that icon's menu opens. Dismiss it and Tuck tucks away again.
 - **a shortcut per icon**: give a tucked icon ⌃⌥1 to ⌃⌥9 in Settings → Tucked Icons, and that shortcut opens its menu straight away
 - **nicknames**: click a tucked icon's name in Settings → Tucked Icons and type a better one ("Backup" for an app's "Item-0"); Tuck's menu, Quick Open and tips use it from then on. Clear it to go back. Nicknames stay on this Mac, and Copy Diagnostics only counts them
+- **icons with live readings**: Tuck knows each icon by its app, its name and its place among that app's icons. Numbers in the name are left out, so an icon showing a reading (iStat Menus' "CPU 13%") keeps its layouts, shortcut, nickname and counts as the reading changes
 - **show new icons**: macOS puts a newly launched menu bar app's icon at the far left, which is behind Tuck's divider. When a menu bar app Tuck hasn't seen before launches, Tuck peeks: if the app added an icon, Tuck stays open with it marked *New*; if not, it tucks away again and won't check that app again
 - **spot icons behind the notch**: the menu names the icons hidden under the camera housing, where macOS draws nothing, with **Tuck Away** to move them left of the divider
 - **layouts**: save which icons are tucked under a name (Work, Home) in Settings → Layouts, and apply one later, from Settings, from a button in Tuck's menu, or with a shortcut of its own (⌃⌥⇧1 to ⌃⌥⇧9); Tuck moves the icons across the divider for you
@@ -245,6 +246,7 @@ Each section's settings, in the order Settings shows them:
 | Setting | Default | |
 |---|---|---|
 | **Tuck away automatically** | on, 10 s | 1–300 seconds. Waits while the pointer is in the menu bar or a menu is open. |
+| **Wait a moment after you move away** | on | Once the pointer has left the menu bar or a menu has closed, auto-hide waits two seconds more before tucking away, so icons don't vanish the instant you leave. |
 | **Tuck away on app switch** | on | |
 | **Open while ⌘-dragging menu bar icons** | off | Opens as you start rearranging, so icons can be dropped into the tucked area. |
 | **Always-hidden section** | off | |
@@ -354,6 +356,8 @@ On macOS 27 Tuck doesn't push tucked icons anywhere. Pushed past the divider, th
 A few macOS 27 details Tuck works around: clicks on menu bar icons arrive without their modifier keys (so ⌥-click reads the keyboard directly), freshly created icons report no position for about 0.3 s (so launch waits for real ones), and scroll events never reach menu bar icons.
 
 ## Troubleshooting
+
+Start with **Check for Problems** in Settings → About. It looks for the usual causes below and offers a one-click fix where there is one.
 
 Tuck's menu (the lifebuoy), Settings → About and `tuck://help` all open this section.
 

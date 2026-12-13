@@ -2,10 +2,12 @@
 
 "%@ and %d more" = "%@ 等另外 %d 个";
 "%@ can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this." = "%@ 无法在 macOS 隐藏其他图标时留在菜单栏中，因此 Tuck 使用其分隔线。更新通常可以解决。";
+"%@ can't stay on the menu bar while macOS hides the rest, so the « button can show." = "macOS 隐藏其余图标时，%@ 无法留在菜单栏上，因此可能出现 « 按钮。";
 "%@ didn't quit. Quit it yourself, then try again." = "%@ 没有退出。请手动退出后再试。";
 "%@ hides %d icons: %@." = "%@ 隐藏了 %d 个图标：%@。";
 "%@ is hidden behind the notch." = "%@ 被刘海遮住了。";
 "%@ is running too. Show its hidden icons, then Tuck can tuck the same ones away and quit %@ for you." = "%@ 也在运行。先让它显示隐藏的图标，Tuck 就能收起同样的图标并替你退出 %@。";
+"%@ is running too. Two menu bar hiders move each other's icons around." = "%@ 也在运行。两个菜单栏隐藏工具会互相移动对方的图标。";
 "%@, new" = "%@，新";
 "%@: %@" = "%@：%@";
 "%d icons are hidden behind the notch: %@." = "%d 个图标被刘海遮住了：%@。";
@@ -32,6 +34,7 @@
 "Always hidden" = "始终隐藏";
 "Always shown" = "始终显示";
 "Always-hidden section" = "始终隐藏区域";
+"An app" = "某个应用";
 "An app is open" = "某个应用已打开";
 "An app right of the arrow can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this." = "箭头右侧的某个应用无法在 macOS 隐藏其他图标时留在菜单栏中，因此 Tuck 使用其分隔线。更新该应用通常可以解决。";
 "An emoji doesn't turn around like the arrow, so fading it shows whether Tuck is open." = "表情符号不会像箭头那样转向，淡化显示可以表明 Tuck 是否已打开。";
@@ -51,9 +54,11 @@
 "Backup" = "备份";
 "Between" = "时间段";
 "Bring Icons Back" = "恢复图标";
+"Change Shortcut…" = "更改快捷键…";
 "Change by itself" = "自动切换";
 "Changes spacing for every app's icon, so more fit beside the notch. Apps pick it up when they relaunch; log out to apply it everywhere." = "更改所有应用图标的间距，让刘海旁能放下更多图标。应用重新打开后生效；退出登录后全部生效。";
 "Check Now" = "立即检查";
+"Check for Problems" = "检查问题";
 "Check for updates automatically" = "自动检查更新";
 "Checking…" = "正在检查…";
 "Chevron" = "尖角";
@@ -107,6 +112,7 @@
 "GitHub is busy right now. Try again later." = "GitHub 当前繁忙，请稍后再试。";
 "Got it" = "知道了";
 "Hide Always-Hidden Icons" = "隐藏始终隐藏的图标";
+"Hide Those Too" = "也隐藏它们";
 "Hide every app's icon, for presenting or sharing your screen. macOS's own stay." = "隐藏所有应用的图标，适合演示或共享屏幕。macOS 自带的图标保留。";
 "Hide macOS's own icons left of the divider too" = "也隐藏分隔符左侧的 macOS 图标";
 "Hide those icons too while tucked away" = "收起时也隐藏这些图标";
@@ -150,6 +156,7 @@
 "Nickname" = "昵称";
 "Nickname for %@" = "%@ 的昵称";
 "No icons found left of %@'s divider. Show its hidden icons first, then look again." = "%@ 的分隔符左侧没有找到图标。请先让它显示隐藏的图标，再重新查找。";
+"No problems found." = "未发现问题。";
 "No shortcut" = "无快捷键";
 "No tucked icons" = "没有收起的图标";
 "No tucked icons yet. Open Tuck once to list them." = "还没有收起的图标。打开一次 Tuck 即可列出。";
@@ -243,6 +250,7 @@
 "Suggest tucking icons I never click" = "建议收起我从不点按的图标";
 "Suggest untucking icons I open often" = "建议取出我常打开的图标";
 "Suggestion: you often open %@" = "建议：你经常打开 %@";
+"Switch to Tuck…" = "切换到 Tuck…";
 "Switch with a Focus…" = "用专注模式切换…";
 "Switching from %@" = "从 %@ 切换过来";
 "System item" = "系统项目";
@@ -271,9 +279,11 @@
 "Tuck" = "Tuck";
 "Tuck %@ is available" = "Tuck %@ 现已推出";
 "Tuck %@ is installed. Quit Tuck and open it again to start using it." = "Tuck %@ 已安装。退出 Tuck 并重新打开即可使用。";
+"Tuck %@ is out. Problems may already be fixed there." = "Tuck %@ 已发布，问题可能已在其中修复。";
 "Tuck Away" = "收起";
 "Tuck Settings" = "Tuck 设置";
 "Tuck always-hidden divider" = "Tuck 始终隐藏分隔线";
+"Tuck and Tuck Dev are both running. Quit one, or open it first, before the other." = "Tuck 和 Tuck Dev 都在运行。请退出其中一个，或先于另一个打开它。";
 "Tuck applies the first rule that matches when you connect a display, open or quit an app, a time comes round, or you plug in or unplug, and waits while you hold the mouse button. Moving icons takes a moment and borrows the pointer." = "当你连接显示器、打开或退出应用、到达某个时间、或接上或拔下电源时，Tuck 会应用第一条匹配的规则；按住鼠标按钮时会等待。移动图标需要片刻，并会借用指针。";
 "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. An update installs only if it's signed with Tuck's update key." = "只有在你点按“立即检查”或开启自动检查（每天一次）时，Tuck 才会向 GitHub 查询最新版本。只有使用 Tuck 更新密钥签名的更新才会被安装。";
 "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. Homebrew installed this copy: update it with %@." = "只有在你点按“立即检查”或开启自动检查（每天一次）时，Tuck 才会向 GitHub 查询最新版本。此副本由 Homebrew 安装：请用 %@ 更新。";
@@ -282,6 +292,7 @@
 "Tuck away on app switch" = "切换应用时收起";
 "Tuck divider" = "Tuck 分隔线";
 "Tuck divider: ⌘-drag icons to its left to tuck them" = "Tuck 分隔线：将图标 ⌘-拖移到其左侧即可收起";
+"Tuck doesn't have Accessibility permission, so it can't see or hide other apps' icons." = "Tuck 没有辅助功能权限，因此无法查看或隐藏其他应用的图标。";
 "Tuck guide" = "Tuck 指南";
 "Tuck hidden divider: icons left of it stay hidden until you ⌥-click the arrow" = "Tuck 隐藏分隔线：其左侧的图标会一直隐藏，直到你按住 ⌥ 点按箭头";
 "Tuck icons away" = "收起图标";
@@ -289,8 +300,10 @@
 "Tuck needs Count and list tucked icons, with Accessibility, to see and move icons." = "Tuck 需要开启“统计并列出收起的图标”和辅助功能，才能看到并移动图标。";
 "Tuck never closes under the pointer or while a menu is open." = "指针停在上面或菜单打开时，Tuck 不会关闭。";
 "Tuck the icons left of the divider away" = "收起分隔线左侧的图标";
+"Tuck waits while the pointer is on the menu bar or a menu is open, then two seconds more, so icons don't vanish the instant you leave." = "指针在菜单栏上或菜单打开时，Tuck 会等待，然后再等两秒，免得你一移开图标就消失。";
 "Tuck's divider is right of its arrow, so nothing can be tucked away." = "Tuck 的分隔线在箭头右侧，因此无法收起任何图标。";
 "Tuck's menu names them, with a button to tuck them away." = "Tuck 菜单会列出它们，并提供收起按钮。";
+"Tuck's shortcut is taken by macOS or another of Tuck's shortcuts, so it won't work." = "Tuck 的快捷键已被 macOS 或 Tuck 的其他快捷键占用，因此不起作用。";
 "Tuck: hold Command and drag menu bar icons to the left of Tuck's divider to tuck them away." = "Tuck：按住 Command 键将菜单栏图标拖到 Tuck 分隔线左侧即可收起。";
 "Tucked" = "已收起";
 "Tucked Icons" = "收起的图标";
@@ -307,11 +320,13 @@
 "Untuck" = "取出";
 "Untuck %@" = "取出 %@";
 "Up to date, checked %@" = "已是最新，检查于 %@";
+"Update" = "更新";
 "Update to Tuck %@" = "更新到 Tuck %@";
 "Updates" = "更新";
 "Use a Preset" = "使用预设";
 "Using the custom shortcut set with defaults write (customHotKey)." = "正在使用通过 defaults write 设置的自定快捷键（customHotKey）。";
 "Version %@" = "版本 %@";
+"Wait a moment after you move away" = "移开后稍等片刻";
 "Warn about icons hidden behind the notch" = "提醒被刘海挡住的图标";
 "What you get" = "你将获得";
 "When" = "当";
@@ -330,6 +345,7 @@
 "macOS takes tucked icons off the menu bar" = "macOS 正将收起的图标移出菜单栏";
 "macOS takes tucked icons off the menu bar, and %@ too while tucked away" = "macOS 会将收起的图标移出菜单栏，收起时 %@ 也会移出";
 "macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away" = "macOS 会将收起的图标移出菜单栏，收起时也会移出它无法保留的一个 App";
+"macOS turned down hiding tucked icons the macOS 27 way, so Tuck uses its divider for now." = "macOS 拒绝以 macOS 27 的方式隐藏收起的图标，因此 Tuck 暂时使用分隔符。";
 "macOS turned this down just now, so Tuck uses its divider." = "macOS 刚刚拒绝了此操作，因此 Tuck 改用分隔符。";
 "macOS uses this shortcut itself" = "macOS 自身使用此快捷键";
 "macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another." = "macOS 自身使用此快捷键（系统设置中的键盘快捷键），因此不会传给 Tuck。请另选一个。";

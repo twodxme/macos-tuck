@@ -23,6 +23,7 @@ extension StatusController {
 
   func restartAutoHide() {
     autoHideTimer?.invalidate(); autoHideTimer = nil
+    autoHideWaited = false
     guard expanded, settings.openOn == .click, settings.autoHide else { return }
     autoHideTimer = timer(TimeInterval(settings.autoHideSeconds), tolerance: 0.5) { $0.autoHideFired() }
   }
@@ -30,11 +31,14 @@ extension StatusController {
   private func autoHideFired() {
     // Never collapse under the pointer or out from under an open menu
     // (say, the dropdown of an icon that was just revealed).
-    if TuckLogic.autoHideShouldWait(pointerInBar: pointerInMenuBar(), menuOpen: menuOpen()) {
-      autoHideTimer = timer(1, tolerance: 0.3) { $0.autoHideFired() }
-      return
+    // With the grace on, a moment more once they've gone.
+    let (step, waited) = TuckLogic.autoHideStep(pointerInBar: pointerInMenuBar(), menuOpen: menuOpen(),
+                                                waited: autoHideWaited, grace: settings.autoHideGrace)
+    autoHideWaited = waited
+    switch step {
+    case .wait(let seconds): autoHideTimer = timer(seconds, tolerance: 0.3) { $0.autoHideFired() }
+    case .collapse: autoCollapse()
     }
-    autoCollapse()
   }
 
   /// Checked only when a timer fires or an app switches, never polled.

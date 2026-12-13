@@ -106,7 +106,30 @@ struct BarItem: Equatable, Sendable {
   var systemID: String? = nil
 
   /// Names this icon across scans and launches (pids and positions change).
-  var key: String { "\(bundleID ?? app)|\(label)|\(ordinal)" }
+  /// The label's numbers are left out ("CPU 13%" is "CPU #%"), so an icon
+  /// showing a live reading keeps its key as the reading changes.
+  var key: String { "\(bundleID ?? app)|\(Self.steadyLabel(label))|\(ordinal)" }
+
+  /// A label with each number (12, 3.5, 9:41, 1,024) as "#": what stays the
+  /// same while an icon's reading changes.
+  static func steadyLabel(_ label: String) -> String {
+    label.replacingOccurrences(of: #"\d+(?:[.,:]\d+)*"#, with: "#", options: .regularExpression)
+  }
+
+  /// A key saved before numbers were left out, as it reads now. Keys
+  /// already steady come back unchanged.
+  static func steadyKey(_ key: String) -> String {
+    let parts = key.split(separator: "|", maxSplits: 2, omittingEmptySubsequences: false).map(String.init)
+    guard parts.count == 3 else { return key }
+    return "\(parts[0])|\(steadyLabel(parts[1]))|\(parts[2])"
+  }
+
+  static func steadyKeys<T>(_ map: [String: T]) -> [String: T] {
+    map.reduce(into: [:]) { out, pair in
+      let k = steadyKey(pair.key)
+      if out[k] == nil { out[k] = pair.value }
+    }
+  }
 
   /// What to call it in lists: its own label when it has one, else its app.
   /// System items without a label get a plain name instead of "MenuBarAgent".
@@ -135,7 +158,7 @@ extension BarItem {
 /// `BarItem.key` and `matchItem` can tell them apart.
 func numberSiblings(_ items: [BarItem]) -> [BarItem] {
   var out = items
-  let groups = Dictionary(grouping: items.indices) { "\(items[$0].pid)|\(items[$0].label)" }
+  let groups = Dictionary(grouping: items.indices) { "\(items[$0].pid)|\(BarItem.steadyLabel(items[$0].label))" }
   for (_, indices) in groups {
     for (n, i) in indices.sorted(by: { items[$0].frame.minX < items[$1].frame.minX }).enumerated() {
       out[i].ordinal = n
@@ -144,10 +167,11 @@ func numberSiblings(_ items: [BarItem]) -> [BarItem] {
   return out
 }
 
-/// The same icon in a fresh scan: same app, label and place among its
-/// siblings. Positions change between scans; those three don't.
+/// The same icon in a fresh scan: same app, label (numbers aside) and
+/// place among its siblings. Positions change between scans; those don't.
 func matchItem(_ item: BarItem, in items: [BarItem]) -> Int? {
-  items.firstIndex { $0.pid == item.pid && $0.label == item.label && $0.ordinal == item.ordinal }
+  let label = BarItem.steadyLabel(item.label)
+  return items.firstIndex { $0.pid == item.pid && BarItem.steadyLabel($0.label) == label && $0.ordinal == item.ordinal }
 }
 
 /// What to call an icon known only by its saved `BarItem.key`
@@ -157,7 +181,8 @@ func displayName(forKey key: String) -> String {
   let parts = key.split(separator: "|", maxSplits: 2, omittingEmptySubsequences: false).map(String.init)
   guard parts.count == 3 else { return key }
   let owner = parts[0].split(separator: ".").last.map(String.init) ?? parts[0]
-  let base = parts[1].isEmpty ? owner : parts[1]
+  // A number left out of the key shows as "…": "CPU …%".
+  let base = parts[1].isEmpty ? owner : parts[1].replacingOccurrences(of: "#", with: "…")
   let n = Int(parts[2]) ?? 0
   return n > 0 ? "\(base) (\(n + 1))" : base
 }

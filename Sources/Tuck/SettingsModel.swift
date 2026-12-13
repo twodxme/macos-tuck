@@ -110,6 +110,40 @@ final class SettingsModel: ObservableObject {
   static func openSystemSettings(_ pane: String) {
     if let url = URL(string: "x-apple.systempreferences:\(pane)") { NSWorkspace.shared.open(url) }
   }
+
+  // MARK: check for problems
+
+  /// What Check for Problems found, or nil before it's been pressed.
+  @Published var health: [HealthCheck.Finding]?
+
+  func checkHealth() {
+    trusted = TuckedScanner.isTrusted
+    let other = AppVariant.isDev ? "com.twodxme.tuck" : "com.twodxme.tuck.dev"
+    health = HealthCheck.findings(.init(
+      restriction: restriction, hideUnkeepable: s.hideUnkeepable, misplaced: misplaced, trusted: trusted,
+      needsTrust: s.trackTucked || s.hideWithMacOS,
+      otherHider: HiderImport.running()?.0.name,
+      otherTuckRunning: !NSRunningApplication.runningApplications(withBundleIdentifier: other).isEmpty,
+      shortcutClash: hotKeyStatus == .system || hotKeyStatus == .taken,
+      update: updater.available?.version))
+  }
+
+  func fix(_ fix: HealthCheck.Fix) {
+    switch fix {
+    case .hideUnkeepable: s.hideUnkeepable = true
+    case .resetLayout: resetLayout()
+    case .openAccessibility:
+      TuckedScanner.requestTrust()
+      Self.openSystemSettings("com.apple.preference.security?Privacy_Accessibility")
+    case .retryRestriction: retryRestriction()
+    case .update: if let r = updater.available { updater.install(r) }
+    case .open(let p): pane = p
+    }
+    // Look again once the fix has had a moment to take.
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+      if self?.health != nil { self?.checkHealth() }
+    }
+  }
 }
 
 // MARK: - backup, and switching from another hider

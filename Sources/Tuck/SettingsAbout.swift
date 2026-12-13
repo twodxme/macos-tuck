@@ -24,6 +24,8 @@ struct AboutPane: View {
         .font(.system(size: 12))
         .foregroundStyle(.secondary)
         .padding(.top, 4)
+      HealthCard(model: model)
+        .padding(.top, 8)
       // Two rows, so longer translations fit the pane.
       VStack(spacing: 8) {
         HStack(spacing: 10) {
@@ -99,4 +101,41 @@ struct AboutPane: View {
     ("clean", L("Clean Bar")),
     ("layout/Work", L("Apply a saved layout")),
   ]
+}
+
+/// Check for Problems: a button, then what it found, each with its fix.
+private struct HealthCard: View {
+  @ObservedObject var model: SettingsModel
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      HStack {
+        Button(L("Check for Problems")) { model.checkHealth() }
+        Spacer()
+      }
+      if let found = model.health {
+        if found.isEmpty {
+          Label(L("No problems found."), systemImage: "checkmark.circle.fill")
+            .foregroundStyle(.green)
+            .font(.system(size: 12))
+        }
+        ForEach(found) { f in
+          HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: f.fix == nil ? "info.circle" : "exclamationmark.triangle.fill")
+              .foregroundStyle(f.fix == nil ? Color.secondary : Color.orange)
+              .accessibilityHidden(true)
+            Text(f.text).font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            if let fix = f.fix, let label = f.fixLabel {
+              Button(label) { model.fix(fix) }.controlSize(.small)
+            }
+          }
+          .accessibilityElement(children: .combine)
+        }
+      }
+    }
+    .padding(12)
+    .frame(maxWidth: 420, alignment: .leading)
+    .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.05)))
+  }
 }

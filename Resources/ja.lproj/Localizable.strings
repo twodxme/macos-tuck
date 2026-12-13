@@ -2,10 +2,12 @@
 
 "%@ and %d more" = "%@ ほか%d個";
 "%@ can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this." = "%@ は macOS がほかを隠している間メニューバーに残れないため、Tuck は区切り線を使います。通常はアップデートすると解決します。";
+"%@ can't stay on the menu bar while macOS hides the rest, so the « button can show." = "macOS がほかを隠している間、%@ はメニューバーに残れないため、« ボタンが表示されることがあります。";
 "%@ didn't quit. Quit it yourself, then try again." = "%@ が終了しませんでした。手動で終了してから、もう一度お試しください。";
 "%@ hides %d icons: %@." = "%@ は%d個のアイコンを隠しています：%@。";
 "%@ is hidden behind the notch." = "%@ はノッチの裏に隠れています。";
 "%@ is running too. Show its hidden icons, then Tuck can tuck the same ones away and quit %@ for you." = "%@ も起動しています。隠しているアイコンを表示させると、Tuck が同じアイコンをしまい、%@ を終了します。";
+"%@ is running too. Two menu bar hiders move each other's icons around." = "%@ も起動しています。メニューバーを隠すアプリが2つあると、互いのアイコンを動かしてしまいます。";
 "%@, new" = "%@、新規";
 "%@: %@" = "%@：%@";
 "%d icons are hidden behind the notch: %@." = "%d個のアイコンがノッチの裏に隠れています：%@。";
@@ -32,6 +34,7 @@
 "Always hidden" = "常に隠す";
 "Always shown" = "常に表示";
 "Always-hidden section" = "常に隠すセクション";
+"An app" = "あるアプリ";
 "An app is open" = "アプリが開いている";
 "An app right of the arrow can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this." = "矢印の右にあるアプリが、macOS がほかを隠している間メニューバーに残れないため、Tuck は区切り線を使います。通常はアプリをアップデートすると解決します。";
 "An emoji doesn't turn around like the arrow, so fading it shows whether Tuck is open." = "絵文字は矢印のように向きが変わらないため、薄く表示して Tuck が開いているかを示します。";
@@ -51,9 +54,11 @@
 "Backup" = "バックアップ";
 "Between" = "時間帯";
 "Bring Icons Back" = "アイコンを戻す";
+"Change Shortcut…" = "ショートカットを変更…";
 "Change by itself" = "自動で切り替える";
 "Changes spacing for every app's icon, so more fit beside the notch. Apps pick it up when they relaunch; log out to apply it everywhere." = "すべてのアプリのアイコン間隔を変更し、ノッチの横により多く収まるようにします。アプリの再起動後に反映され、ログアウトするとすべてに反映されます。";
 "Check Now" = "今すぐ確認";
+"Check for Problems" = "問題をチェック";
 "Check for updates automatically" = "アップデートを自動で確認";
 "Checking…" = "確認中…";
 "Chevron" = "山形";
@@ -107,6 +112,7 @@
 "GitHub is busy right now. Try again later." = "GitHub が混み合っています。しばらくしてからやり直してください。";
 "Got it" = "了解";
 "Hide Always-Hidden Icons" = "常に隠すアイコンを隠す";
+"Hide Those Too" = "それも隠す";
 "Hide every app's icon, for presenting or sharing your screen. macOS's own stay." = "すべてのアプリのアイコンを隠します。発表や画面共有に。macOS のアイコンは残ります。";
 "Hide macOS's own icons left of the divider too" = "区切りの左にある macOS のアイコンも隠す";
 "Hide those icons too while tucked away" = "しまっている間はそれらのアイコンも隠す";
@@ -150,6 +156,7 @@
 "Nickname" = "ニックネーム";
 "Nickname for %@" = "%@ のニックネーム";
 "No icons found left of %@'s divider. Show its hidden icons first, then look again." = "%@ の区切りの左にアイコンが見つかりません。先に隠しているアイコンを表示させてから、もう一度探してください。";
+"No problems found." = "問題は見つかりませんでした。";
 "No shortcut" = "ショートカットなし";
 "No tucked icons" = "しまったアイコンはありません";
 "No tucked icons yet. Open Tuck once to list them." = "まだしまったアイコンはありません。一度 Tuck を開くと一覧表示されます。";
@@ -243,6 +250,7 @@
 "Suggest tucking icons I never click" = "クリックしないアイコンをしまうよう提案";
 "Suggest untucking icons I open often" = "よく開くアイコンを出すよう提案";
 "Suggestion: you often open %@" = "提案：%@ をよく開いています";
+"Switch to Tuck…" = "Tuck に切り替える…";
 "Switch with a Focus…" = "集中モードで切り替える…";
 "Switching from %@" = "%@ からの乗り換え";
 "System item" = "システム項目";
@@ -271,9 +279,11 @@
 "Tuck" = "Tuck";
 "Tuck %@ is available" = "Tuck %@ が利用できます";
 "Tuck %@ is installed. Quit Tuck and open it again to start using it." = "Tuck %@ をインストールしました。Tuck を終了してもう一度開くと使えます。";
+"Tuck %@ is out. Problems may already be fixed there." = "Tuck %@ が公開されています。問題はすでに修正されているかもしれません。";
 "Tuck Away" = "しまう";
 "Tuck Settings" = "Tuck の設定";
 "Tuck always-hidden divider" = "Tuck の常に隠す区切り線";
+"Tuck and Tuck Dev are both running. Quit one, or open it first, before the other." = "Tuck と Tuck Dev が両方起動しています。どちらかを終了するか、もう一方より先に開いてください。";
 "Tuck applies the first rule that matches when you connect a display, open or quit an app, a time comes round, or you plug in or unplug, and waits while you hold the mouse button. Moving icons takes a moment and borrows the pointer." = "ディスプレイの接続、アプリの起動や終了、指定時刻、電源の接続や取り外しのたびに、最初に一致するルールを適用します。マウスボタンを押している間は待ちます。アイコンの移動には少し時間がかかり、ポインタを一時的に使います。";
 "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. An update installs only if it's signed with Tuck's update key." = "Tuck が GitHub に最新リリースを問い合わせるのは、「今すぐ確認」をクリックしたときか、自動確認をオンにした場合（1日1回）だけです。アップデートは Tuck のアップデート鍵で署名されている場合のみインストールされます。";
 "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. Homebrew installed this copy: update it with %@." = "Tuck が GitHub に最新リリースを問い合わせるのは、「今すぐ確認」をクリックしたときか、自動確認をオンにした場合（1日1回）だけです。このコピーは Homebrew でインストールされました。%@ でアップデートしてください。";
@@ -282,6 +292,7 @@
 "Tuck away on app switch" = "アプリ切り替えでしまう";
 "Tuck divider" = "Tuck の区切り線";
 "Tuck divider: ⌘-drag icons to its left to tuck them" = "Tuck の区切り線：アイコンを左に ⌘-ドラッグするとしまえます";
+"Tuck doesn't have Accessibility permission, so it can't see or hide other apps' icons." = "Tuck にアクセシビリティの許可がないため、ほかのアプリのアイコンを確認したり隠したりできません。";
 "Tuck guide" = "Tuck ガイド";
 "Tuck hidden divider: icons left of it stay hidden until you ⌥-click the arrow" = "Tuck の隠し区切り線：左のアイコンは矢印を ⌥-クリックするまで隠れたままです";
 "Tuck icons away" = "アイコンをしまう";
@@ -289,8 +300,10 @@
 "Tuck needs Count and list tucked icons, with Accessibility, to see and move icons." = "アイコンを確認して移動するには、「しまったアイコンを数えて一覧表示」とアクセシビリティが必要です。";
 "Tuck never closes under the pointer or while a menu is open." = "ポインタの下やメニューが開いている間は、Tuck は閉じません。";
 "Tuck the icons left of the divider away" = "区切り線の左のアイコンをしまう";
+"Tuck waits while the pointer is on the menu bar or a menu is open, then two seconds more, so icons don't vanish the instant you leave." = "ポインタがメニューバーにある間やメニューが開いている間は待ち、さらに2秒待ちます。離れた瞬間にアイコンが消えないようにするためです。";
 "Tuck's divider is right of its arrow, so nothing can be tucked away." = "Tuck の区切り線が矢印の右にあるため、何もしまえません。";
 "Tuck's menu names them, with a button to tuck them away." = "Tuck のメニューに名前と、しまうボタンが表示されます。";
+"Tuck's shortcut is taken by macOS or another of Tuck's shortcuts, so it won't work." = "Tuck のショートカットが macOS か Tuck のほかのショートカットで使われているため、機能しません。";
 "Tuck: hold Command and drag menu bar icons to the left of Tuck's divider to tuck them away." = "Tuck：Command キーを押しながらメニューバーのアイコンを Tuck の区切り線の左にドラッグするとしまえます。";
 "Tucked" = "しまったアイコン";
 "Tucked Icons" = "しまったアイコン";
@@ -307,11 +320,13 @@
 "Untuck" = "出す";
 "Untuck %@" = "%@ を出す";
 "Up to date, checked %@" = "最新です（%@ に確認）";
+"Update" = "アップデート";
 "Update to Tuck %@" = "Tuck %@ にアップデート";
 "Updates" = "アップデート";
 "Use a Preset" = "プリセットを使う";
 "Using the custom shortcut set with defaults write (customHotKey)." = "defaults write で設定したカスタムショートカット（customHotKey）を使用中です。";
 "Version %@" = "バージョン %@";
+"Wait a moment after you move away" = "離れたあと少し待つ";
 "Warn about icons hidden behind the notch" = "ノッチに隠れたアイコンを知らせる";
 "What you get" = "できること";
 "When" = "条件";
@@ -330,6 +345,7 @@
 "macOS takes tucked icons off the menu bar" = "macOS がしまったアイコンをメニューバーから外しています";
 "macOS takes tucked icons off the menu bar, and %@ too while tucked away" = "macOS がしまったアイコンをメニューバーから外し、しまっている間は %@ も外します";
 "macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away" = "macOS がしまったアイコンをメニューバーから外し、しまっている間は残せないアプリも外します";
+"macOS turned down hiding tucked icons the macOS 27 way, so Tuck uses its divider for now." = "macOS 27 の方法でしまったアイコンを隠すことを macOS が拒否したため、Tuck は当面、区切りを使います。";
 "macOS turned this down just now, so Tuck uses its divider." = "macOS がこれを拒否したため、Tuck は区切りを使います。";
 "macOS uses this shortcut itself" = "macOS がこのショートカットを使っています";
 "macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another." = "macOS がこのショートカットを使っているため（システム設定のキーボードショートカット）、Tuck には届きません。別のものを選んでください。";

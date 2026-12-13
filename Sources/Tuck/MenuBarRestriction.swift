@@ -216,7 +216,7 @@ enum Concealment {
     var remaining = system(after, -.greatestFiniteMagnitude)
     var lost: CGFloat = 0
     for item in system(before, x) {
-      if let i = remaining.firstIndex(where: { $0.label == item.label && abs($0.frame.width - item.frame.width) < 2 }) {
+      if let i = remaining.firstIndex(where: { BarItem.steadyLabel($0.label) == BarItem.steadyLabel(item.label) && abs($0.frame.width - item.frame.width) < 2 }) {
         remaining.remove(at: i)
       } else {
         lost += item.frame.width + gap

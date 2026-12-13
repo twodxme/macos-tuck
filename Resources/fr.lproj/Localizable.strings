@@ -2,10 +2,12 @@
 
 "%@ and %d more" = "%@ et %d autres";
 "%@ can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this." = "%@ ne peut pas rester dans la barre des menus pendant que macOS masque les autres : Tuck utilise donc son séparateur. Une mise à jour règle généralement le problème.";
+"%@ can't stay on the menu bar while macOS hides the rest, so the « button can show." = "%@ ne peut pas rester dans la barre des menus pendant que macOS masque le reste : le bouton « peut donc apparaître.";
 "%@ didn't quit. Quit it yourself, then try again." = "%@ ne s’est pas fermé. Quittez-le vous-même, puis réessayez.";
 "%@ hides %d icons: %@." = "%@ masque %d icônes : %@.";
 "%@ is hidden behind the notch." = "%@ est caché derrière l’encoche.";
 "%@ is running too. Show its hidden icons, then Tuck can tuck the same ones away and quit %@ for you." = "%@ est aussi ouvert. Affichez ses icônes masquées : Tuck rangera les mêmes et quittera %@ pour vous.";
+"%@ is running too. Two menu bar hiders move each other's icons around." = "%@ est aussi ouvert. Deux outils de masquage de la barre des menus déplacent les icônes l’un de l’autre.";
 "%@, new" = "%@, nouvelle";
 "%@: %@" = "%@ : %@";
 "%d icons are hidden behind the notch: %@." = "%d icônes sont cachées derrière l’encoche : %@.";
@@ -32,6 +34,7 @@
 "Always hidden" = "Toujours masquées";
 "Always shown" = "Toujours affichées";
 "Always-hidden section" = "Section toujours masquée";
+"An app" = "Une app";
 "An app is open" = "Une app est ouverte";
 "An app right of the arrow can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this." = "Une app à droite de la flèche ne peut pas rester dans la barre des menus pendant que macOS masque les autres : Tuck utilise donc son séparateur. Mettre l’app à jour règle généralement le problème.";
 "An emoji doesn't turn around like the arrow, so fading it shows whether Tuck is open." = "Un émoji ne se retourne pas comme la flèche : estompé, il montre si Tuck est ouvert.";
@@ -51,9 +54,11 @@
 "Backup" = "Sauvegarde";
 "Between" = "Entre";
 "Bring Icons Back" = "Rétablir les icônes";
+"Change Shortcut…" = "Modifier le raccourci…";
 "Change by itself" = "Changer tout seul";
 "Changes spacing for every app's icon, so more fit beside the notch. Apps pick it up when they relaunch; log out to apply it everywhere." = "Modifie l’espacement des icônes de toutes les apps pour en loger plus à côté de l’encoche. Les apps l’appliquent en se relançant ; fermez la session pour l’appliquer partout.";
 "Check Now" = "Vérifier maintenant";
+"Check for Problems" = "Rechercher des problèmes";
 "Check for updates automatically" = "Rechercher les mises à jour automatiquement";
 "Checking…" = "Vérification…";
 "Chevron" = "Chevron";
@@ -107,6 +112,7 @@
 "GitHub is busy right now. Try again later." = "GitHub est occupé pour le moment. Réessayez plus tard.";
 "Got it" = "Compris";
 "Hide Always-Hidden Icons" = "Masquer les icônes toujours masquées";
+"Hide Those Too" = "Les masquer aussi";
 "Hide every app's icon, for presenting or sharing your screen. macOS's own stay." = "Masque les icônes de toutes les apps, pour présenter ou partager votre écran. Celles de macOS restent.";
 "Hide macOS's own icons left of the divider too" = "Masquer aussi les icônes de macOS à gauche du séparateur";
 "Hide those icons too while tucked away" = "Masquer aussi ces icônes quand tout est rangé";
@@ -150,6 +156,7 @@
 "Nickname" = "Surnom";
 "Nickname for %@" = "Surnom pour %@";
 "No icons found left of %@'s divider. Show its hidden icons first, then look again." = "Aucune icône à gauche du séparateur de %@. Affichez d’abord ses icônes masquées, puis cherchez à nouveau.";
+"No problems found." = "Aucun problème trouvé.";
 "No shortcut" = "Aucun raccourci";
 "No tucked icons" = "Aucune icône rangée";
 "No tucked icons yet. Open Tuck once to list them." = "Aucune icône rangée pour l’instant. Ouvrez Tuck une fois pour les lister.";
@@ -243,6 +250,7 @@
 "Suggest tucking icons I never click" = "Suggérer de ranger les icônes que je ne clique jamais";
 "Suggest untucking icons I open often" = "Suggérer de ressortir les icônes souvent ouvertes";
 "Suggestion: you often open %@" = "Suggestion : vous ouvrez souvent %@";
+"Switch to Tuck…" = "Passer à Tuck…";
 "Switch with a Focus…" = "Changer avec un mode de concentration…";
 "Switching from %@" = "Passer de %@ à Tuck";
 "System item" = "Élément système";
@@ -271,9 +279,11 @@
 "Tuck" = "Tuck";
 "Tuck %@ is available" = "Tuck %@ est disponible";
 "Tuck %@ is installed. Quit Tuck and open it again to start using it." = "Tuck %@ est installé. Quittez Tuck et rouvrez-le pour l’utiliser.";
+"Tuck %@ is out. Problems may already be fixed there." = "Tuck %@ est disponible. Les problèmes y sont peut-être déjà corrigés.";
 "Tuck Away" = "Ranger";
 "Tuck Settings" = "Réglages de Tuck";
 "Tuck always-hidden divider" = "Séparateur « toujours masquées » de Tuck";
+"Tuck and Tuck Dev are both running. Quit one, or open it first, before the other." = "Tuck et Tuck Dev sont tous deux ouverts. Quittez-en un, ou ouvrez-le avant l’autre.";
 "Tuck applies the first rule that matches when you connect a display, open or quit an app, a time comes round, or you plug in or unplug, and waits while you hold the mouse button. Moving icons takes a moment and borrows the pointer." = "Tuck applique la première règle qui correspond quand vous branchez un écran, ouvrez ou quittez une app, qu’une heure arrive, ou que vous branchez ou débranchez le Mac, et attend tant que vous tenez le bouton de la souris. Déplacer les icônes prend un instant et emprunte le pointeur.";
 "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. An update installs only if it's signed with Tuck's update key." = "Tuck ne demande la dernière version à GitHub que si vous cliquez sur « Vérifier maintenant » ou activez la vérification automatique (une fois par jour). Une mise à jour ne s’installe que si elle est signée avec la clé de mise à jour de Tuck.";
 "Tuck asks GitHub for the latest release only when you click Check Now or turn on automatic checks, once a day. Homebrew installed this copy: update it with %@." = "Tuck ne demande la dernière version à GitHub que si vous cliquez sur « Vérifier maintenant » ou activez la vérification automatique (une fois par jour). Homebrew a installé cette copie : mettez-la à jour avec %@.";
@@ -282,6 +292,7 @@
 "Tuck away on app switch" = "Ranger au changement d’app";
 "Tuck divider" = "Séparateur de Tuck";
 "Tuck divider: ⌘-drag icons to its left to tuck them" = "Séparateur de Tuck : faites glisser des icônes à sa gauche avec ⌘ pour les ranger";
+"Tuck doesn't have Accessibility permission, so it can't see or hide other apps' icons." = "Tuck n’a pas l’autorisation d’accessibilité : il ne peut donc ni voir ni masquer les icônes des autres apps.";
 "Tuck guide" = "Guide de Tuck";
 "Tuck hidden divider: icons left of it stay hidden until you ⌥-click the arrow" = "Séparateur masqué de Tuck : les icônes à sa gauche restent masquées jusqu’à un ⌥-clic sur la flèche";
 "Tuck icons away" = "Ranger les icônes";
@@ -289,8 +300,10 @@
 "Tuck needs Count and list tucked icons, with Accessibility, to see and move icons." = "Tuck a besoin de « Compter et lister les icônes rangées », avec l’accessibilité, pour voir et déplacer les icônes.";
 "Tuck never closes under the pointer or while a menu is open." = "Tuck ne se ferme jamais sous le pointeur ni quand un menu est ouvert.";
 "Tuck the icons left of the divider away" = "Ranger les icônes à gauche du séparateur";
+"Tuck waits while the pointer is on the menu bar or a menu is open, then two seconds more, so icons don't vanish the instant you leave." = "Tuck attend tant que le pointeur est dans la barre des menus ou qu’un menu est ouvert, puis deux secondes de plus, pour que les icônes ne disparaissent pas dès que vous partez.";
 "Tuck's divider is right of its arrow, so nothing can be tucked away." = "Le séparateur de Tuck est à droite de sa flèche : rien ne peut être rangé.";
 "Tuck's menu names them, with a button to tuck them away." = "Le menu de Tuck les nomme, avec un bouton pour les ranger.";
+"Tuck's shortcut is taken by macOS or another of Tuck's shortcuts, so it won't work." = "Le raccourci de Tuck est déjà pris par macOS ou un autre raccourci de Tuck : il ne fonctionnera pas.";
 "Tuck: hold Command and drag menu bar icons to the left of Tuck's divider to tuck them away." = "Tuck : maintenez la touche Commande enfoncée et faites glisser des icônes de la barre des menus à gauche du séparateur de Tuck pour les ranger.";
 "Tucked" = "Rangées";
 "Tucked Icons" = "Icônes rangées";
@@ -307,11 +320,13 @@
 "Untuck" = "Ressortir";
 "Untuck %@" = "Ressortir %@";
 "Up to date, checked %@" = "À jour, vérifié à %@";
+"Update" = "Mettre à jour";
 "Update to Tuck %@" = "Mettre à jour vers Tuck %@";
 "Updates" = "Mises à jour";
 "Use a Preset" = "Utiliser un préréglage";
 "Using the custom shortcut set with defaults write (customHotKey)." = "Utilise le raccourci personnalisé défini avec defaults write (customHotKey).";
 "Version %@" = "Version %@";
+"Wait a moment after you move away" = "Attendre un instant après votre départ";
 "Warn about icons hidden behind the notch" = "Signaler les icônes cachées par l’encoche";
 "What you get" = "Ce que vous obtenez";
 "When" = "Quand";
@@ -330,6 +345,7 @@
 "macOS takes tucked icons off the menu bar" = "macOS retire les icônes rangées de la barre des menus";
 "macOS takes tucked icons off the menu bar, and %@ too while tucked away" = "macOS retire les icônes rangées de la barre des menus, et %@ aussi quand tout est rangé";
 "macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away" = "macOS retire les icônes rangées de la barre des menus, et une app qu’il ne peut pas garder quand tout est rangé";
+"macOS turned down hiding tucked icons the macOS 27 way, so Tuck uses its divider for now." = "macOS a refusé de masquer les icônes rangées à la manière de macOS 27 : Tuck utilise donc son séparateur pour l’instant.";
 "macOS turned this down just now, so Tuck uses its divider." = "macOS vient de le refuser : Tuck utilise donc son séparateur.";
 "macOS uses this shortcut itself" = "macOS utilise lui-même ce raccourci";
 "macOS uses this shortcut itself (Keyboard Shortcuts in System Settings), so it won't reach Tuck. Pick another." = "macOS utilise lui-même ce raccourci (Raccourcis clavier dans Réglages Système) : il n’atteindra pas Tuck. Choisissez-en un autre.";

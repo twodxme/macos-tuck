@@ -86,6 +86,9 @@ struct TuckSettings: Equatable {
   var openOn: OpenOn = .click
   var autoHide = true
   var autoHideSeconds = 10
+  /// Auto-hide waits a moment after the pointer leaves the menu bar or a
+  /// menu closes, rather than tucking away at once.
+  var autoHideGrace = true
   var startOpen = false
   var iconStyle: IconStyle = .chevron
   /// An emoji (or any one character) drawn in place of the arrow, open and
@@ -203,7 +206,7 @@ struct TuckSettings: Equatable {
     static let tidyLayout = "tidyLayout", hideTuckedSystemItems = "hideTuckedSystemItems"
     static let showFrontAppIcons = "showFrontAppIcons", showForMinutes = "showForMinutes"
     static let explainCallPause = "explainCallPause", cleanBarWhenMirroring = "cleanBarWhenMirroring"
-    static let iconNicknames = "iconNicknames"
+    static let iconNicknames = "iconNicknames", autoHideGrace = "autoHideGrace"
     static let iconShortcuts = "iconShortcuts", suggestUntuck = "suggestUntuck", warnAboutNotch = "warnAboutNotch"
     static let autoCheckUpdates = "autoCheckUpdates", autoInstallUpdates = "autoInstallUpdates"
     static let collapsedLength = "collapsedLength", customHotKey = "customHotKey"
@@ -212,7 +215,7 @@ struct TuckSettings: Equatable {
                       collapseOnAppSwitch, openWhileDragging, alwaysHidden, trackTucked, showCount,
                       quickOpenHotKey, spacing, keepOpenWithoutNotch, fillWithoutNotch, hideWithMacOS, hideUnkeepable, revealNewIcons, iconShortcuts,
                       layoutShortcuts, suggestTucking, layoutsInMenu, layoutRules, layoutOtherwise,
-                      tidyLayout, hideTuckedSystemItems, showFrontAppIcons, showForMinutes, explainCallPause, cleanBarWhenMirroring, iconNicknames,
+                      tidyLayout, hideTuckedSystemItems, showFrontAppIcons, showForMinutes, explainCallPause, cleanBarWhenMirroring, iconNicknames, autoHideGrace,
                       suggestUntuck, warnAboutNotch, autoCheckUpdates, autoInstallUpdates,
                       collapsedLength, customHotKey]
   }
@@ -226,6 +229,7 @@ struct TuckSettings: Equatable {
     func bool(_ key: String, _ fallback: Bool) -> Bool { d.object(forKey: key) == nil ? fallback : d.bool(forKey: key) }
     s.openOn = OpenOn(rawValue: d.string(forKey: Key.openOn) ?? "") ?? s.openOn
     s.autoHide = bool(Key.autoHide, s.autoHide)
+    s.autoHideGrace = bool(Key.autoHideGrace, s.autoHideGrace)
     if d.object(forKey: Key.autoHideSeconds) != nil {
       s.autoHideSeconds = clampSeconds(d.integer(forKey: Key.autoHideSeconds))
     }
@@ -264,9 +268,9 @@ struct TuckSettings: Equatable {
     }
     s.autoCheckUpdates = bool(Key.autoCheckUpdates, s.autoCheckUpdates)
     s.autoInstallUpdates = bool(Key.autoInstallUpdates, s.autoInstallUpdates)
-    s.iconShortcuts = validIconShortcuts(d.dictionary(forKey: Key.iconShortcuts) ?? [:])
+    s.iconShortcuts = validIconShortcuts(BarItem.steadyKeys(d.dictionary(forKey: Key.iconShortcuts) ?? [:]))
     s.layoutShortcuts = validIconShortcuts(d.dictionary(forKey: Key.layoutShortcuts) ?? [:])
-    s.iconNicknames = validNicknames(d.dictionary(forKey: Key.iconNicknames) ?? [:])
+    s.iconNicknames = validNicknames(BarItem.steadyKeys(d.dictionary(forKey: Key.iconNicknames) ?? [:]))
     let override = d.double(forKey: Key.collapsedLength)
     s.collapsedLengthOverride = (100...5000).contains(override) ? override : 0
     s.customHotKey = d.string(forKey: Key.customHotKey).flatMap(HotKeyCombo.init(parsing:))
@@ -348,6 +352,7 @@ struct TuckSettings: Equatable {
     put(iconShortcuts, base.iconShortcuts, Key.iconShortcuts, iconShortcuts)
     put(layoutShortcuts, base.layoutShortcuts, Key.layoutShortcuts, layoutShortcuts)
     put(iconNicknames, base.iconNicknames, Key.iconNicknames, iconNicknames)
+    put(autoHideGrace, base.autoHideGrace, Key.autoHideGrace, autoHideGrace)
     // collapsedLengthOverride and customHotKey are never written: they stay
     // hand-set expert keys.
   }

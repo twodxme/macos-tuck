@@ -139,11 +139,11 @@ struct ClickLog: Equatable {
     var log = ClickLog()
     guard let raw = d.dictionary(forKey: key) else { return log }
     func dates(_ name: String) -> [String: Date] {
-      ((raw[name] as? [String: Double]) ?? [:]).mapValues(Date.init(timeIntervalSince1970:))
+      BarItem.steadyKeys(((raw[name] as? [String: Double]) ?? [:]).mapValues(Date.init(timeIntervalSince1970:)))
     }
     log.lastClick = dates("lastClick")
     log.firstSeen = dates("firstSeen")
-    log.dismissed = Set((raw["dismissed"] as? [String]) ?? [])
+    log.dismissed = Set(((raw["dismissed"] as? [String]) ?? []).map(BarItem.steadyKey))
     return log
   }
 

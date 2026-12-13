@@ -50,6 +50,10 @@ struct HidingPane: View {
                 .foregroundStyle(.secondary)
             }
           }
+          Toggle(isOn: $model.s.autoHideGrace) {
+            Subtitled(L("Wait a moment after you move away"),
+                      L("Tuck waits while the pointer is on the menu bar or a menu is open, then two seconds more, so icons don't vanish the instant you leave."))
+          }
         }
         Toggle(L("Tuck away on app switch"), isOn: $model.s.collapseOnAppSwitch)
           .disabled(hover)
