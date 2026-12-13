@@ -17,6 +17,10 @@ final class PanelModel {
   /// A camera or microphone is on, so the restriction is paused and the «
   /// can be back: say so, so it doesn't look broken.
   var pausedForCall = false
+  /// After an update: the new version and its highlights, until seen.
+  var whatsNew: (version: String, items: [String])?
+  var seeWhatsNew: () -> Void = {}
+  var dismissWhatsNew: () -> Void = {}
   /// Saved layouts, for one-click buttons (empty: no card).
   var layouts: [String] = []
   /// Shown icons nobody has clicked in a month (the tidy-up tip).

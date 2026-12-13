@@ -86,6 +86,7 @@
 "Custom" = "Personnalisé";
 "Delete" = "Supprimer";
 "Delete %@" = "Supprimer %@";
+"Dismiss" = "Masquer";
 "Displays" = "Écrans";
 "Displays without a notch" = "Écrans sans encoche";
 "Don't suggest these again" = "Ne plus suggérer celles-ci";
@@ -152,6 +153,7 @@
 "Needs Accessibility permission" = "Nécessite l’autorisation d’accessibilité";
 "Needs macOS 27: Tuck uses its divider" = "Nécessite macOS 27 : Tuck utilise son séparateur";
 "New" = "Nouvelle";
+"New in Tuck %@" = "Nouveau dans Tuck %@";
 "New layout" = "Nouvelle disposition";
 "Nickname" = "Surnom";
 "Nickname for %@" = "Surnom pour %@";
@@ -178,6 +180,7 @@
 "Open Tucked Icons" = "Ouvrir Icônes rangées";
 "Open and click counts" = "Décomptes d’ouvertures et de clics";
 "Open on" = "Ouvrir au";
+"Open the release notes in your browser" = "Ouvrir les notes de version dans le navigateur";
 "Open these links from Terminal, Shortcuts or a script, like this:" = "Ouvrez ces liens depuis Terminal, Raccourcis ou un script, comme ceci :";
 "Open while ⌘-dragging menu bar icons" = "Ouvrir en faisant glisser des icônes avec ⌘";
 "Opening" = "Ouverture";
@@ -214,6 +217,7 @@
 "Saved." = "Enregistré.";
 "Saves which icons are tucked right now under this name" = "Enregistre sous ce nom les icônes rangées en ce moment";
 "Scripting" = "Scripts";
+"See What's New" = "Voir les nouveautés";
 "See them all in Settings" = "Tout voir dans les Réglages";
 "Settings file" = "Fichier de réglages";
 "Settings…" = "Réglages…";
@@ -241,6 +245,7 @@
 "Show tooltip on the arrow" = "Afficher l’info-bulle sur la flèche";
 "Show tucked icons" = "Afficher les icônes rangées";
 "Show tucked icons at launch" = "Afficher les icônes rangées au démarrage";
+"Show what's new after an update" = "Afficher les nouveautés après une mise à jour";
 "Showing" = "Affichées";
 "Sizing the divider to the front app's menu" = "Le séparateur s’ajuste au menu de l’app au premier plan";
 "Spacing" = "Espacement";

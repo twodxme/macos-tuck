@@ -473,6 +473,7 @@ final class StatusController: NSObject {
       unrelated.tidyLayout = settings.tidyLayout
       unrelated.showForMinutes = settings.showForMinutes
       unrelated.autoHideGrace = settings.autoHideGrace
+      unrelated.showWhatsNew = settings.showWhatsNew
       unrelated.explainCallPause = settings.explainCallPause
       unrelated.cleanBarWhenMirroring = settings.cleanBarWhenMirroring
       if unrelated != settings { setMode(mode) }

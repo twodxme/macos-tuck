@@ -220,3 +220,41 @@ import Testing
     #expect(HealthCheck.findings(.init(trusted: false, needsTrust: false)).isEmpty)
   }
 }
+
+@Suite struct WhatsNewTests {
+  let log = """
+  # Changelog
+
+  ## 1.4.21
+
+  - **Nicknames for icons.** Click a name.
+  - **Check for Problems.** A button.
+  - Under the hood: tests.
+
+  ## 1.4.20
+
+  - **Older thing.** Not this one.
+  """
+
+  @Test func highlightsAreTheBoldLeadsOfThatVersion() {
+    #expect(WhatsNew.highlights(changelog: log, version: "1.4.21") == ["Nicknames for icons", "Check for Problems"])
+    #expect(WhatsNew.highlights(changelog: log, version: "1.4.20") == ["Older thing"])
+    #expect(WhatsNew.highlights(changelog: log, version: "1.4.21", limit: 1) == ["Nicknames for icons"])
+    #expect(WhatsNew.highlights(changelog: log, version: "9.9.9").isEmpty)
+  }
+
+  @Test func shownOnlyAfterAnUpdate() {
+    #expect(!WhatsNew.shouldShow(lastSeen: nil, current: "1.4.21"))      // fresh install
+    #expect(WhatsNew.shouldShow(lastSeen: "1.4.20", current: "1.4.21"))
+    #expect(WhatsNew.shouldShow(lastSeen: "1.4.9", current: "1.4.10"))   // numbers, not text
+    #expect(!WhatsNew.shouldShow(lastSeen: "1.4.21", current: "1.4.21"))
+    #expect(!WhatsNew.shouldShow(lastSeen: "1.5.0", current: "1.4.21"))   // went back
+  }
+
+  @Test func theRealChangelogHasHighlightsForEachRelease() throws {
+    let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("CHANGELOG.md")
+    let text = try String(contentsOf: url, encoding: .utf8)
+    #expect(!WhatsNew.highlights(changelog: text, version: "1.4.20").isEmpty)
+  }
+}

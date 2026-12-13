@@ -4,6 +4,10 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- **What's new after an update.** Once Tuck has updated, its menu shows the new version's highlights once, with **See What's New** for the full notes. Settings → General.
+
 ## 1.4.20
 
 - **Nicknames for icons.** Click a tucked icon's name in Settings → Tucked Icons and type a better one; Tuck's menu, Quick Open and tips use it. Clear it to go back.

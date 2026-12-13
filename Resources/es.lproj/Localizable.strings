@@ -86,6 +86,7 @@
 "Custom" = "Personalizado";
 "Delete" = "Eliminar";
 "Delete %@" = "Eliminar %@";
+"Dismiss" = "Descartar";
 "Displays" = "Pantallas";
 "Displays without a notch" = "Pantallas sin notch";
 "Don't suggest these again" = "No volver a sugerir estos";
@@ -152,6 +153,7 @@
 "Needs Accessibility permission" = "Necesita permiso de accesibilidad";
 "Needs macOS 27: Tuck uses its divider" = "Necesita macOS 27: Tuck usa su separador";
 "New" = "Nuevo";
+"New in Tuck %@" = "Novedades de Tuck %@";
 "New layout" = "Nueva disposición";
 "Nickname" = "Apodo";
 "Nickname for %@" = "Apodo para %@";
@@ -178,6 +180,7 @@
 "Open Tucked Icons" = "Abrir Iconos recogidos";
 "Open and click counts" = "Recuentos de aperturas y clics";
 "Open on" = "Abrir con";
+"Open the release notes in your browser" = "Abrir las notas de la versión en el navegador";
 "Open these links from Terminal, Shortcuts or a script, like this:" = "Abre estos enlaces desde Terminal, Atajos o un script, así:";
 "Open while ⌘-dragging menu bar icons" = "Abrir al arrastrar iconos con ⌘";
 "Opening" = "Apertura";
@@ -214,6 +217,7 @@
 "Saved." = "Guardado.";
 "Saves which icons are tucked right now under this name" = "Guarda con este nombre qué iconos están recogidos ahora";
 "Scripting" = "Scripts";
+"See What's New" = "Ver novedades";
 "See them all in Settings" = "Verlos todos en Ajustes";
 "Settings file" = "Archivo de ajustes";
 "Settings…" = "Ajustes…";
@@ -241,6 +245,7 @@
 "Show tooltip on the arrow" = "Mostrar sugerencia en la flecha";
 "Show tucked icons" = "Mostrar iconos recogidos";
 "Show tucked icons at launch" = "Mostrar los iconos recogidos al iniciar";
+"Show what's new after an update" = "Mostrar las novedades tras una actualización";
 "Showing" = "Visibles";
 "Sizing the divider to the front app's menu" = "El separador se ajusta al menú de la app activa";
 "Spacing" = "Espaciado";

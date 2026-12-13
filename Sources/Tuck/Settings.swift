@@ -89,6 +89,8 @@ struct TuckSettings: Equatable {
   /// Auto-hide waits a moment after the pointer leaves the menu bar or a
   /// menu closes, rather than tucking away at once.
   var autoHideGrace = true
+  /// After an update, show what's new in Tuck's menu once.
+  var showWhatsNew = true
   var startOpen = false
   var iconStyle: IconStyle = .chevron
   /// An emoji (or any one character) drawn in place of the arrow, open and
@@ -206,7 +208,7 @@ struct TuckSettings: Equatable {
     static let tidyLayout = "tidyLayout", hideTuckedSystemItems = "hideTuckedSystemItems"
     static let showFrontAppIcons = "showFrontAppIcons", showForMinutes = "showForMinutes"
     static let explainCallPause = "explainCallPause", cleanBarWhenMirroring = "cleanBarWhenMirroring"
-    static let iconNicknames = "iconNicknames", autoHideGrace = "autoHideGrace"
+    static let iconNicknames = "iconNicknames", autoHideGrace = "autoHideGrace", showWhatsNew = "showWhatsNew"
     static let iconShortcuts = "iconShortcuts", suggestUntuck = "suggestUntuck", warnAboutNotch = "warnAboutNotch"
     static let autoCheckUpdates = "autoCheckUpdates", autoInstallUpdates = "autoInstallUpdates"
     static let collapsedLength = "collapsedLength", customHotKey = "customHotKey"
@@ -215,7 +217,7 @@ struct TuckSettings: Equatable {
                       collapseOnAppSwitch, openWhileDragging, alwaysHidden, trackTucked, showCount,
                       quickOpenHotKey, spacing, keepOpenWithoutNotch, fillWithoutNotch, hideWithMacOS, hideUnkeepable, revealNewIcons, iconShortcuts,
                       layoutShortcuts, suggestTucking, layoutsInMenu, layoutRules, layoutOtherwise,
-                      tidyLayout, hideTuckedSystemItems, showFrontAppIcons, showForMinutes, explainCallPause, cleanBarWhenMirroring, iconNicknames, autoHideGrace,
+                      tidyLayout, hideTuckedSystemItems, showFrontAppIcons, showForMinutes, explainCallPause, cleanBarWhenMirroring, iconNicknames, autoHideGrace, showWhatsNew,
                       suggestUntuck, warnAboutNotch, autoCheckUpdates, autoInstallUpdates,
                       collapsedLength, customHotKey]
   }
@@ -230,6 +232,7 @@ struct TuckSettings: Equatable {
     s.openOn = OpenOn(rawValue: d.string(forKey: Key.openOn) ?? "") ?? s.openOn
     s.autoHide = bool(Key.autoHide, s.autoHide)
     s.autoHideGrace = bool(Key.autoHideGrace, s.autoHideGrace)
+    s.showWhatsNew = bool(Key.showWhatsNew, s.showWhatsNew)
     if d.object(forKey: Key.autoHideSeconds) != nil {
       s.autoHideSeconds = clampSeconds(d.integer(forKey: Key.autoHideSeconds))
     }
@@ -353,6 +356,7 @@ struct TuckSettings: Equatable {
     put(layoutShortcuts, base.layoutShortcuts, Key.layoutShortcuts, layoutShortcuts)
     put(iconNicknames, base.iconNicknames, Key.iconNicknames, iconNicknames)
     put(autoHideGrace, base.autoHideGrace, Key.autoHideGrace, autoHideGrace)
+    put(showWhatsNew, base.showWhatsNew, Key.showWhatsNew, showWhatsNew)
     // collapsedLengthOverride and customHotKey are never written: they stay
     // hand-set expert keys.
   }

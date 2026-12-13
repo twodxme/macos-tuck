@@ -86,6 +86,7 @@
 "Custom" = "カスタム";
 "Delete" = "削除";
 "Delete %@" = "%@ を削除";
+"Dismiss" = "閉じる";
 "Displays" = "ディスプレイ";
 "Displays without a notch" = "ノッチのないディスプレイ";
 "Don't suggest these again" = "これらを今後提案しない";
@@ -152,6 +153,7 @@
 "Needs Accessibility permission" = "アクセシビリティの許可が必要です";
 "Needs macOS 27: Tuck uses its divider" = "macOS 27 が必要です：Tuck は区切り線を使います";
 "New" = "新規";
+"New in Tuck %@" = "Tuck %@ の新機能";
 "New layout" = "新しいレイアウト";
 "Nickname" = "ニックネーム";
 "Nickname for %@" = "%@ のニックネーム";
@@ -178,6 +180,7 @@
 "Open Tucked Icons" = "しまったアイコンを開く";
 "Open and click counts" = "開いた回数とクリック回数";
 "Open on" = "開き方";
+"Open the release notes in your browser" = "リリースノートをブラウザで開く";
 "Open these links from Terminal, Shortcuts or a script, like this:" = "これらのリンクはターミナル、ショートカット、スクリプトから次のように開けます：";
 "Open while ⌘-dragging menu bar icons" = "⌘-ドラッグ中に開く";
 "Opening" = "開く";
@@ -214,6 +217,7 @@
 "Saved." = "保存しました。";
 "Saves which icons are tucked right now under this name" = "今しまっているアイコンをこの名前で保存します";
 "Scripting" = "スクリプト";
+"See What's New" = "新機能を見る";
 "See them all in Settings" = "設定ですべて表示";
 "Settings file" = "設定ファイル";
 "Settings…" = "設定…";
@@ -241,6 +245,7 @@
 "Show tooltip on the arrow" = "矢印にヒントを表示";
 "Show tucked icons" = "しまったアイコンを表示";
 "Show tucked icons at launch" = "起動時にしまったアイコンを表示";
+"Show what's new after an update" = "アップデート後に新機能を表示";
 "Showing" = "表示中";
 "Sizing the divider to the front app's menu" = "区切り線を最前面のアプリのメニューに合わせています";
 "Spacing" = "間隔";

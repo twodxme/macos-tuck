@@ -296,4 +296,20 @@ import Testing
     #expect(ambiguous(noted).isEmpty)
     try snapshot(noted, "call-note")
   }
+
+  @Test func whatsNewCardShowsAndDismisses() throws {
+    var dismissed = false
+    let plain = card { _, _ in }.fittingSize.height
+    let news = card { m, _ in
+      m.whatsNew = ("1.4.21", ["Nicknames for icons", "Check for Problems"])
+      m.dismissWhatsNew = { dismissed = true }
+    }
+    #expect(news.fittingSize.height > plain)
+    #expect(news.fittingSize.width == MenuPanel.width)
+    #expect(ambiguous(news).isEmpty)
+    try snapshot(news, "whats-new")
+    #expect(texts(news).contains("• Nicknames for icons"))
+    press("Dismiss", in: news)
+    #expect(dismissed)
+  }
 }

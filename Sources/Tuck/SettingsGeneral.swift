@@ -155,6 +155,7 @@ private struct UpdatesSection: View {
         }
       }
       Toggle(L("Check for updates automatically"), isOn: $model.s.autoCheckUpdates)
+      Toggle(L("Show what's new after an update"), isOn: $model.s.showWhatsNew)
       Toggle(isOn: $model.s.autoInstallUpdates) {
         // Why it's off, when it is, written where it can be read.
         Subtitled(L("Install updates automatically"),

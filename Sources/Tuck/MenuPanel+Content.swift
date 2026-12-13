@@ -9,6 +9,7 @@ extension MenuPanel {
 
   func content() -> [NSView] {
     var cards = [header()]
+    if model.whatsNew != nil { cards.append(whatsNewCard()) }
     if settings.s.trackTucked { cards.append(tuckedCard()) }
     if !model.layouts.isEmpty { cards.append(layoutsCard()) }
     cards.append(optionsCard())
@@ -218,6 +219,30 @@ extension MenuPanel {
     let row = NSStackView(views: views)
     row.spacing = 4
     return [note, row]
+  }
+
+  /// After an update, once: what's new, with the full notes a click away.
+  private func whatsNewCard() -> NSView {
+    guard let news = model.whatsNew else { return CardView(rows: []) }
+    let dismiss = HoverButton(style: .plain, height: 22, inset: 0, views: [symbol("xmark", size: 9, weight: .semibold, width: nil)],
+                              centered: true, help: L("Dismiss")) { [model] in model.dismissWhatsNew() }
+    dismiss.setAccessibilityLabel(L("Dismiss"))
+    pin(dismiss, width: 22)
+    let title = NSStackView(views: [sectionTitle(L("New in Tuck %@", news.version)), dismiss])
+    title.spacing = 4
+    var rows: [NSView] = [title]
+    for item in news.items {
+      let line = label("• " + item, size: 11, color: .secondaryLabelColor)
+      line.lineBreakMode = .byWordWrapping
+      line.maximumNumberOfLines = 2
+      rows.append(line)
+    }
+    rows.append(HoverButton(
+      style: .plain, height: 24, inset: 10,
+      views: [symbol("sparkles", size: 12, weight: .regular, width: 16), label(L("See What's New"), size: 12)],
+      help: L("Open the release notes in your browser")
+    ) { [weak self, model] in self?.close(); model.seeWhatsNew() })
+    return CardView(rows: rows)
   }
 
   /// Saved layouts, one click each.

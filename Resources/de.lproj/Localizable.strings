@@ -86,6 +86,7 @@
 "Custom" = "Eigener";
 "Delete" = "Löschen";
 "Delete %@" = "%@ löschen";
+"Dismiss" = "Ausblenden";
 "Displays" = "Bildschirme";
 "Displays without a notch" = "Displays ohne Notch";
 "Don't suggest these again" = "Diese nicht mehr vorschlagen";
@@ -152,6 +153,7 @@
 "Needs Accessibility permission" = "Benötigt Berechtigung für Bedienungshilfen";
 "Needs macOS 27: Tuck uses its divider" = "Benötigt macOS 27: Tuck verwendet seine Trennlinie";
 "New" = "Neu";
+"New in Tuck %@" = "Neu in Tuck %@";
 "New layout" = "Neue Anordnung";
 "Nickname" = "Spitzname";
 "Nickname for %@" = "Spitzname für %@";
@@ -178,6 +180,7 @@
 "Open Tucked Icons" = "Verstaute Symbole öffnen";
 "Open and click counts" = "Öffnungs- und Klickzählungen";
 "Open on" = "Öffnen durch";
+"Open the release notes in your browser" = "Versionshinweise im Browser öffnen";
 "Open these links from Terminal, Shortcuts or a script, like this:" = "Öffnen Sie diese Links aus dem Terminal, aus Kurzbefehlen oder einem Skript, etwa so:";
 "Open while ⌘-dragging menu bar icons" = "Beim ⌘-Ziehen von Menüleistensymbolen öffnen";
 "Opening" = "Öffnen";
@@ -214,6 +217,7 @@
 "Saved." = "Gesichert.";
 "Saves which icons are tucked right now under this name" = "Sichert unter diesem Namen, welche Symbole gerade verstaut sind";
 "Scripting" = "Skripte";
+"See What's New" = "Neuerungen ansehen";
 "See them all in Settings" = "Alle in den Einstellungen ansehen";
 "Settings file" = "Einstellungsdatei";
 "Settings…" = "Einstellungen …";
@@ -241,6 +245,7 @@
 "Show tooltip on the arrow" = "Hinweis am Pfeil anzeigen";
 "Show tucked icons" = "Verstaute Symbole einblenden";
 "Show tucked icons at launch" = "Verstaute Symbole beim Start einblenden";
+"Show what's new after an update" = "Nach einem Update zeigen, was neu ist";
 "Showing" = "Sichtbar";
 "Sizing the divider to the front app's menu" = "Trennlinie wird an das Menü der aktiven App angepasst";
 "Spacing" = "Abstand";

@@ -126,6 +126,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       self.updater.install(r)
     }
     updater.onChange = { [weak self] in self?.syncPanel() }
+    checkWhatsNew(settings)
+    panelModel.seeWhatsNew = { [weak self] in
+      guard let self, let v = self.panelModel.whatsNew?.version else { return }
+      NSWorkspace.shared.open(WhatsNew.releaseURL(v))
+      self.whatsNewSeen()
+    }
+    panelModel.dismissWhatsNew = { [weak self] in self?.whatsNewSeen() }
     panelModel.openSettings = { [weak self] in self?.settingsWindow.show() }
     panelModel.showHelp = { [weak self] in self?.settingsWindow.show(pane: .hiding) }
     panelModel.openTuckedSettings = { [weak self] in self?.settingsWindow.show(pane: .tucked) }
@@ -165,6 +172,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     return false
   }
 
+  /// After an update, the new version's highlights in the menu, once.
+  private func checkWhatsNew(_ s: TuckSettings) {
+    let d = UserDefaults.standard
+    let current = appVersion
+    defer { if panelModel.whatsNew == nil { d.set(current, forKey: WhatsNew.seenKey) } }
+    // Updating from before Tuck noted versions: someone who finished the
+    // first-run guide isn't new, so they see the news too.
+    let lastSeen = d.string(forKey: WhatsNew.seenKey) ?? (Guide.isDone ? "0" : nil)
+    guard s.showWhatsNew, WhatsNew.shouldShow(lastSeen: lastSeen, current: current),
+          let log = WhatsNew.bundledChangelog() else { return }
+    let items = WhatsNew.highlights(changelog: log, version: current)
+    if !items.isEmpty { panelModel.whatsNew = (current, items) }
+  }
+
+  private func whatsNewSeen() {
+    UserDefaults.standard.set(appVersion, forKey: WhatsNew.seenKey)
+    panelModel.whatsNew = nil
+    syncPanel()
+  }
+
   private func syncPanel() {
     panelModel.expanded = status.expanded
     panelModel.showingAll = status.mode == .all
@@ -176,6 +203,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     panelModel.newIconKeys = status.newIconKeys
     let s = status.settings
     panelModel.hiddenByNotch = s.warnAboutNotch ? status.hiddenByNotch : []
+    // Turned off while the news shows: it goes, as seen.
+    if !s.showWhatsNew, panelModel.whatsNew != nil {
+      panelModel.whatsNew = nil
+      UserDefaults.standard.set(appVersion, forKey: WhatsNew.seenKey)
+    }
     panelModel.pausedForCall = MenuPanel.showsCallNote(status.restrictionStatus, expanded: status.expanded,
                                                        wanted: s.explainCallPause)
     panelModel.cleanBar = status.cleanBar

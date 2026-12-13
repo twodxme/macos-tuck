@@ -73,6 +73,7 @@
   .intro { color: var(--sub); margin: 0 0 28px; max-width: 40em; }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .grid.pairs { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
   .tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
   .tile h3 { font-size: 17px; margin: 0 0 6px; }
   .tile p { margin: 0; color: var(--sub); font-size: 15px; }
@@ -113,10 +114,10 @@
   <h1>Tuck</h1>
   <p class="lede">Tuck the menu bar icons you rarely need behind a divider. Click the arrow, press a shortcut, or let it fold itself away again.</p>
   <div class="actions">
-    <a class="button" href="https://github.com/twodxme/macos-tuck/releases/latest">Download for Mac</a>
+    <a class="button" href="https://github.com/twodxme/macos-tuck/releases/latest/download/Tuck.zip">Download for Mac</a>
     <a class="button secondary" href="#install">Install with Homebrew</a>
   </div>
-  <p class="fine">Free and open source · macOS 13 or later · about 2 MB</p>
+  <p class="fine">Free and open source · macOS 13 or later, ready for macOS 27 · about 2 MB</p>
 
   <div class="bar" role="group" aria-label="Tuck in the menu bar">
     <figure>
@@ -151,12 +152,36 @@
   </section>
 
   <section>
+    <h2>Keeps the bar tidy for you</h2>
+    <p class="intro">Turn on <b>Count and list tucked icons</b> (it needs Accessibility, and asks only then), and Tuck can move icons for you, not just hide them.</p>
+    <div class="grid">
+      <div class="tile"><h3>Layouts</h3><p>Save which icons are tucked as Work or Home, and switch with a click, a shortcut, or from Tuck's menu.</p></div>
+      <div class="tile"><h3>Changes by itself</h3><p>Rules switch layouts when you connect a display, open an app, unplug, or at a time of day. A Focus can too, through Shortcuts.</p></div>
+      <div class="tile"><h3>Clean Bar</h3><p>Every app's icon off the bar for a presentation, and on by itself when you mirror your screen. Off again when you stop.</p></div>
+      <div class="tile"><h3>Suggests, never nags</h3><p>Offers to untuck an icon you keep opening, and to tuck away ones you haven't clicked in a month. Say no once and it stops.</p></div>
+      <div class="tile"><h3>Show for a while</h3><p>Bring one icon out for ten minutes to watch a download, and it tucks itself away again.</p></div>
+      <div class="tile"><h3>Nicknames</h3><p>Rename icons with unclear names, so the list says what they are. Icons with live readings, like a CPU meter, are still recognized.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Made for macOS 27</h2>
+    <p class="intro">macOS 27 puts icons that don't fit behind a « button. Tuck asks macOS itself to take tucked icons off the bar, so there's nothing left over to spill out, and gives them back the moment you open it.</p>
+    <div class="grid pairs">
+      <div class="tile"><h3>No « button</h3><p>Tucked icons are hidden by macOS, not pushed off the edge. Quitting Tuck brings every icon back.</p></div>
+      <div class="tile"><h3>Calls stay honest</h3><p>While a camera or microphone is on, Tuck steps back so macOS's privacy indicator stays in view, and its menu says why.</p></div>
+      <div class="tile"><h3>Check for Problems</h3><p>One button in Settings finds the usual causes when something looks wrong, and offers a fix for each.</p></div>
+      <div class="tile"><h3>Moving over is easy</h3><p>Coming from Hidden Bar, Ice or Dozer? Tuck carries your tucked icons across. Settings back up to one file.</p></div>
+    </div>
+  </section>
+
+  <section>
     <h2>A menu that slides out of the bar</h2>
     <p class="intro">Right-click the arrow for Tuck's menu: show or tuck away, flip the everyday options, or open a tucked icon. Settings sketches how the menu bar is split, so the divider trick explains itself.</p>
     <div class="shots">
       <img src="settings.png" alt="Tuck's Settings, Hiding section: a sketch of the menu bar sections and the tuck-away options" width="772" height="612" loading="lazy">
       <div>
-        <img src="menu.png" alt="Tuck's menu: a dark panel with a Show Tucked Icons button, options switches, and Settings, help and Quit" width="316" height="254" loading="lazy">
+        <img src="menu.png" alt="Tuck's menu: a dark panel with a Show Tucked Icons button, a Clean Bar button, options switches, and Settings, help, Troubleshooting and Quit" loading="lazy">
         <img src="quick-open.png" alt="Quick open: a menu under the arrow lists the tucked icons by name" width="330" height="178" loading="lazy" style="margin-top:14px">
       </div>
     </div>
@@ -174,7 +199,7 @@
         <li><b>No permissions by default.</b> Accessibility only if you turn on icon tracking.</li>
         <li><b>Asleep almost all the time:</b> 0% CPU and no wakeups while tucked away.</li>
         <li><b>Built in public.</b> Every release is built by GitHub Actions with a signed provenance attestation, and updates are signed with Tuck's own key.</li>
-        <li><b>Small enough to read:</b> about 4,300 lines of Swift, no dependencies, MIT licensed.</li>
+        <li><b>Small enough to read:</b> about 6,500 lines of Swift, no dependencies, MIT licensed.</li>
       </ul>
     </div>
   </section>
@@ -186,8 +211,9 @@
         <p class="intro" style="margin-bottom:0">With <a href="https://brew.sh">Homebrew</a>:</p>
         <pre>brew tap twodxme/tap
 brew trust twodxme/tap
-brew install --cask tuck</pre>
-        <p class="fine" style="text-align:left">Or <a href="https://github.com/twodxme/macos-tuck/releases/latest">download Tuck.zip</a>, unzip it, and move Tuck to Applications. Check a download came from Tuck's build:</p>
+brew install --cask twodxme/tap/tuck</pre>
+        <p class="fine" style="text-align:left">The full name matters: Homebrew has a different app called Tuck.</p>
+        <p class="fine" style="text-align:left">Or <a href="https://github.com/twodxme/macos-tuck/releases/latest/download/Tuck.zip">download Tuck.zip</a>, unzip it, and move Tuck to Applications. Check a download came from Tuck's build:</p>
         <pre>gh attestation verify Tuck.zip -R twodxme/macos-tuck</pre>
       </div>
       <div>
@@ -204,7 +230,7 @@ brew install --cask tuck</pre>
 </main>
 
 <footer class="wrap">
-  <p>Tuck is free and open source under the MIT License. <a href="https://github.com/twodxme/macos-tuck">Source on GitHub</a> · <a href="https://github.com/twodxme/macos-tuck/issues">Report an issue</a> · <a href="https://github.com/twodxme/macos-tuck/blob/main/CHANGELOG.md">What's new</a></p>
+  <p>Tuck is free and open source under the MIT License. <a href="https://github.com/twodxme/macos-tuck">Source on GitHub</a> · <a href="https://github.com/twodxme/macos-tuck#troubleshooting">Troubleshooting</a> · <a href="https://github.com/twodxme/macos-tuck/issues">Report an issue</a> · <a href="https://github.com/twodxme/macos-tuck/releases/latest">What's new</a></p>
   <p>The macOS sibling of <a href="https://github.com/twodxme/omarchy-tuck">Tuck for Omarchy</a>.</p>
 </footer>
 </body>

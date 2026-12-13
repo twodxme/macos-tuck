@@ -39,6 +39,7 @@ cp Resources/Info.plist "$app/Contents/Info.plist"
 cp Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 # Translations (scripts/strings.py writes them from scripts/translations.py).
 cp -R Resources/*.lproj "$app/Contents/Resources/"
+cp CHANGELOG.md "$app/Contents/Resources/CHANGELOG.md"   # for "What's new" after an update
 # CI passes the tag's version (VERSION=1.2.0) so the app matches its release,
 # and a build number that only grows (BUILD_NUMBER=123, the commit count).
 if [[ -n "${VERSION:-}" ]]; then

@@ -86,6 +86,7 @@
 "Custom" = "自定";
 "Delete" = "删除";
 "Delete %@" = "删除 %@";
+"Dismiss" = "关闭";
 "Displays" = "显示器";
 "Displays without a notch" = "无刘海的显示器";
 "Don't suggest these again" = "不再建议这些";
@@ -152,6 +153,7 @@
 "Needs Accessibility permission" = "需要辅助功能权限";
 "Needs macOS 27: Tuck uses its divider" = "需要 macOS 27：Tuck 使用其分隔线";
 "New" = "新";
+"New in Tuck %@" = "Tuck %@ 新功能";
 "New layout" = "新布局";
 "Nickname" = "昵称";
 "Nickname for %@" = "%@ 的昵称";
@@ -178,6 +180,7 @@
 "Open Tucked Icons" = "打开收起的图标";
 "Open and click counts" = "打开和点按记录";
 "Open on" = "打开方式";
+"Open the release notes in your browser" = "在浏览器中打开发行说明";
 "Open these links from Terminal, Shortcuts or a script, like this:" = "可以从“终端”、“快捷指令”或脚本中这样打开这些链接：";
 "Open while ⌘-dragging menu bar icons" = "⌘-拖移菜单栏图标时打开";
 "Opening" = "打开";
@@ -214,6 +217,7 @@
 "Saved." = "已保存。";
 "Saves which icons are tucked right now under this name" = "以此名称存储当前收起的图标";
 "Scripting" = "脚本";
+"See What's New" = "查看新功能";
 "See them all in Settings" = "在设置中查看全部";
 "Settings file" = "设置文件";
 "Settings…" = "设置…";
@@ -241,6 +245,7 @@
 "Show tooltip on the arrow" = "在箭头上显示提示";
 "Show tucked icons" = "显示收起的图标";
 "Show tucked icons at launch" = "启动时显示收起的图标";
+"Show what's new after an update" = "更新后显示新功能";
 "Showing" = "显示中";
 "Sizing the divider to the front app's menu" = "正在按最前面应用的菜单调整分隔线";
 "Spacing" = "间距";
