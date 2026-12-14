@@ -66,8 +66,6 @@ extension StatusController {
       TuckedScanner.commandDrag(from: from, to: to) { [weak self] in
         // Next move as soon as the bar has stopped moving, not after a
         // fixed wait: the icon crossing shifts the divider, then settles.
-        // Next move as soon as the bar has stopped moving, not after a
-        // fixed wait: the icon crossing shifts the divider, then settles.
         self?.whenSettled(atLeast: 0.2) { self?.applyLayout(want, move: move + 1) }
       }
     }

@@ -307,7 +307,7 @@ import Testing
     #expect(BarItem(app: "Tailscale", label: "", frame: r, pid: 1).displayName == "Tailscale")
     #expect(BarItem(app: "Google Drive", label: "Google Drive", frame: r, pid: 1).displayName == "Google Drive")
     #expect(BarItem(app: "iStat Menus Menubar", label: "CPU 19%", frame: r, pid: 1).displayName == "iStat Menus Menubar: CPU 19%")
-    #expect(BarItem(app: "MenuBarAgent", label: "", frame: r, pid: 1).displayName == "System item")
+    #expect(BarItem(app: "MenuBarAgent", label: "", frame: r, pid: 1).displayName == "macOS icon")
     #expect(BarItem(app: "MenuBarAgent", label: "Wi-Fi", frame: r, pid: 1).displayName == "Wi-Fi")
   }
 

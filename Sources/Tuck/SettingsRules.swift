@@ -17,7 +17,7 @@ struct RulesSection: View {
         ForEach(model.layouts.names, id: \.self) { Text($0).tag($0) }
       } label: {
         Subtitled(L("Tidy up once a week"),
-                  L("Applies this layout again every seven days, when no rule matches, so icons dragged across since go back."))
+                  L("Applies this layout again every seven days when no rule matches, putting back icons moved since."))
       }
       HStack {
         Picker(L("When nothing matches"), selection: $model.s.layoutOtherwise) {
@@ -31,7 +31,7 @@ struct RulesSection: View {
         }
         .controlSize(.small)
         Spacer()
-        Button(L("Switch with a Focus…")) { Help.open(.focus) }
+        Button(L("How to Switch with a Focus")) { Help.open(.focus) }
           .controlSize(.small)
           .help(L("How to make a Focus switch layouts, with the Shortcuts app"))
       }

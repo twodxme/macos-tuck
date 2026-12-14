@@ -59,14 +59,17 @@ func requirementNamesCertificate(_ requirement: String) -> Bool {
 
 /// The version a github.com/…/releases/latest redirect lands on
 /// (".../releases/tag/v1.3.0" → "1.3.0"). Nil if it lands anywhere else,
-/// such as the release list when there's no release.
+/// such as the release list when there's no release, or on a tag that
+/// isn't a plain version.
 func versionFromReleasePage(_ url: URL) -> String? {
   guard url.host == "github.com" else { return nil }
   let parts = url.pathComponents
   guard let i = parts.lastIndex(of: "tag"), i + 1 < parts.count else { return nil }
   let tag = parts[i + 1]
   let version = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
-  return version.isEmpty ? nil : version
+  // Digits and dots only: it goes into download URLs.
+  let numeric = !version.isEmpty && version.allSatisfy { $0.isASCII && ($0.isNumber || $0 == ".") }
+  return numeric ? version : nil
 }
 
 /// Where a release's page and files live, from its version alone.

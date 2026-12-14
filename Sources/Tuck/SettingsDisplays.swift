@@ -16,18 +16,18 @@ struct DisplaysPane: View {
   @ViewBuilder private var restrictionStatusRow: some View {
     let (color, text): (Color, String?) = switch model.restriction {
     case .off, .needsAccess: (.secondary, nil)
-    case .unavailable: (.secondary, L("Needs macOS 27: Tuck uses its divider"))
-    case .paused: (.secondary, L("Paused while a camera or microphone is on, so its indicator stays"))
+    case .unavailable: (.secondary, L("Needs macOS 27: Tuck uses its divider."))
+    case .paused: (.secondary, L("Paused while a camera or microphone is on, so its indicator stays."))
     case .learning: (.secondary, L("Learning which icons are shown…"))
     case .refused: (.orange, L("macOS turned this down just now, so Tuck uses its divider."))
-    case .ready, .hiding: (.green, L("macOS takes tucked icons off the menu bar"))
+    case .ready, .hiding: (.green, L("macOS takes tucked icons off the menu bar."))
     case .blocked(let names): (.orange, names.isEmpty
       ? L("An app right of the arrow can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this.")
       : L("%@ can't stay on the menu bar while macOS hides the others, so Tuck uses its divider. Updating it usually fixes this.",
           ListFormatter.localizedString(byJoining: names)))
     case .hidingAnyway(let names): (.green, names.isEmpty
-      ? L("macOS takes tucked icons off the menu bar, and an app it can't keep too while tucked away")
-      : L("macOS takes tucked icons off the menu bar, and %@ too while tucked away",
+      ? L("macOS takes tucked icons off the menu bar. While tucked away, Tuck also hides an app macOS can't keep.")
+      : L("macOS takes tucked icons off the menu bar. While tucked away, Tuck also hides %@.",
           ListFormatter.localizedString(byJoining: names)))
     }
     if let text {
@@ -79,7 +79,7 @@ struct DisplaysPane: View {
       Section {
         Toggle(isOn: $model.s.hideWithMacOS) {
           Subtitled(L("Take tucked icons off the menu bar"),
-                    L("On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility, to see which icons are shown."))
+                    L("On macOS 27, macOS itself hides tucked icons, so it shows no « button for them at the left of the menu bar. Needs Accessibility to see which icons are shown."))
         }
         if model.s.hideWithMacOS {
           restrictionStatusRow
@@ -132,7 +132,7 @@ struct DisplaysPane: View {
       : nil
     Toggle(isOn: $model.s.fillWithoutNotch) {
       Subtitled(L("Fill the menu bar on displays without a notch"),
-                idle ?? L("Keeps tucked icons from showing at the far left of a wide display. Needs Accessibility, to measure the app menu."))
+                idle ?? L("Keeps tucked icons from showing at the far left of a wide display. Needs Accessibility to measure the app menu."))
     }
     if model.s.fillWithoutNotch, idle == nil, model.trusted {
       HStack(spacing: 8) {

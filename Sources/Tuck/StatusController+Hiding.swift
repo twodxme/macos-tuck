@@ -41,7 +41,8 @@ extension StatusController {
     }
   }
 
-  /// Checked only when a timer fires or an app switches, never polled.
+  /// Checked when a timer fires or an app switches, and by hover mode's
+  /// check while open; not on a schedule of its own.
   private func menuOpen() -> Bool {
     guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]],
           let top = NSScreen.screens.first?.frame.maxY else { return false }
@@ -125,6 +126,7 @@ extension StatusController {
   func installHoverTracking() {
     stopHoverWatch()
     hoverOpenTimer?.invalidate()
+    hoverOpenTimer = nil
     if let area = trackingArea { arrow.button?.removeTrackingArea(area) }
     trackingArea = nil
     guard settings.openOn == .hover, let button = arrow.button else { return }

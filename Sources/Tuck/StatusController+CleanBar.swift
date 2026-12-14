@@ -87,9 +87,15 @@ extension StatusController {
       return
     }
     untuck(item)
-    let key = item.key
-    DispatchQueue.main.asyncAfter(deadline: .now() + until.timeIntervalSinceNow) { [weak self] in
-      self?.tuck([key])
+    tuckAgain(item.key, after: until.timeIntervalSinceNow)
+  }
+
+  /// Tucks an icon shown for a while away again; if icons are moving just
+  /// then (a layout), tries again shortly rather than leaving it out.
+  private func tuckAgain(_ key: String, after delay: TimeInterval) {
+    DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+      guard let self else { return }
+      if self.movingIcons { self.tuckAgain(key, after: 2) } else { self.tuck([key]) }
     }
   }
 

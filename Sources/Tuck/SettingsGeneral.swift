@@ -103,7 +103,7 @@ private struct SwitchingSection: View {
       }
       if case .needsTracking = model.switchState {
         HStack {
-          Text(L("Tuck needs Count and list tucked icons, with Accessibility, to see and move icons."))
+          Text(L("Tuck needs “Count and list tucked icons” and Accessibility to see and move icons."))
             .font(.caption).foregroundStyle(.orange)
           Spacer()
           Button(L("Turn On")) { model.s.trackTucked = true }.controlSize(.small)
@@ -113,7 +113,8 @@ private struct SwitchingSection: View {
     case .looking:
       ProgressView().controlSize(.small)
     case .found(_, let items):
-      Text(L("%@ hides %d icons: %@.", name, items.count, MenuPanel.names(items)))
+      Text(items.count == 1 ? L("%@ hides 1 icon: %@.", name, MenuPanel.names(items))
+                           : L("%@ hides %d icons: %@.", name, items.count, MenuPanel.names(items)))
         .fixedSize(horizontal: false, vertical: true)
       HStack {
         Button(L("Quit %@ and Tuck Them", name)) { model.switchFromOtherHider(items) }
@@ -122,7 +123,8 @@ private struct SwitchingSection: View {
     case .switching:
       ProgressView().controlSize(.small)
     case .done(_, let n):
-      Text(L("Done: %@ quit and Tuck tucked %d icons away. Remove %@ from your login items so it doesn't start again.", name, n, name))
+      Text(n == 1 ? L("Done: %@ quit and Tuck tucked 1 icon away. Remove %@ from your login items so it doesn't start again.", name, name)
+                  : L("Done: %@ quit and Tuck tucked %d icons away. Remove %@ from your login items so it doesn't start again.", name, n, name))
         .fixedSize(horizontal: false, vertical: true)
     case .failed:
       Text(L("%@ didn't quit. Quit it yourself, then try again.", name))

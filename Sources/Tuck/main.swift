@@ -182,8 +182,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let lastSeen = d.string(forKey: WhatsNew.seenKey) ?? (Guide.isDone ? "0" : nil)
     guard s.showWhatsNew, WhatsNew.shouldShow(lastSeen: lastSeen, current: current),
           let log = WhatsNew.bundledChangelog() else { return }
-    let items = WhatsNew.highlights(changelog: log, version: current)
-    if !items.isEmpty { panelModel.whatsNew = (current, items) }
+    if let items = WhatsNew.card(changelog: log, version: current, english: WhatsNew.english) {
+      panelModel.whatsNew = (current, items)
+    }
   }
 
   private func whatsNewSeen() {

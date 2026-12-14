@@ -74,7 +74,7 @@ struct TuckedPane: View {
             Spacer()
             Button(L("Forget")) { model.forgetUsage() }
               .controlSize(.small)
-              .accessibilityLabel(L("Forget open counts"))
+              .accessibilityLabel(L("Forget open and click counts"))
               .help(L("Clear the open and click counts, and the suggestions you turned down"))
           }
           Stepper(value: $model.s.showForMinutes, in: TuckSettings.minutesRange, step: 5) {
@@ -191,7 +191,7 @@ struct LayoutsPane: View {
         }
       } else {
         Section {
-          Text(L("A layout saves which icons are tucked under a name, like Work or Home, to switch back to by hand, with a shortcut, or by itself. Layouts need Count and list tucked icons, with Accessibility, to see and move icons."))
+          Text(L("A layout saves which icons are tucked under a name, like Work or Home, to switch back to by hand, with a shortcut, or by itself. Layouts need “Count and list tucked icons” and Accessibility to see and move icons."))
             .fixedSize(horizontal: false, vertical: true)
           HStack {
             Spacer()

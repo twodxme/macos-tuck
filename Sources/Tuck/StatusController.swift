@@ -458,7 +458,7 @@ final class StatusController: NSObject {
       if settings.trackTucked { TuckedScanner.requestTrust(); scheduleScan() } else { setTucked([]); hiddenByNotch = [] }
     }
     // Re-apply lengths, listeners and labels, but not for settings that
-    // don't touch them (shortcuts, spacing, start open).
+    // don't touch them (shortcuts, nicknames, menu tips, updates, layouts).
     if var unrelated = old {
       unrelated.hotKey = settings.hotKey
       unrelated.quickOpenHotKey = settings.quickOpenHotKey
@@ -476,6 +476,12 @@ final class StatusController: NSObject {
       unrelated.showWhatsNew = settings.showWhatsNew
       unrelated.explainCallPause = settings.explainCallPause
       unrelated.cleanBarWhenMirroring = settings.cleanBarWhenMirroring
+      unrelated.layoutShortcuts = settings.layoutShortcuts
+      unrelated.iconNicknames = settings.iconNicknames
+      unrelated.autoCheckUpdates = settings.autoCheckUpdates
+      unrelated.autoInstallUpdates = settings.autoInstallUpdates
+      unrelated.suggestUntuck = settings.suggestUntuck
+      unrelated.warnAboutNotch = settings.warnAboutNotch
       if unrelated != settings { setMode(mode) }
     }
     // Just asked to stay open on this display: open now.
@@ -498,7 +504,7 @@ final class StatusController: NSObject {
       if mode == .all { mode = .open }
     }
     if let h = hiddenDivider {
-      h.button?.toolTip = L("Tuck hidden divider: icons left of it stay hidden until you ⌥-click the arrow")
+      h.button?.toolTip = L("Tuck always-hidden divider: icons left of it stay hidden until you ⌥-click the arrow")
       h.button?.setAccessibilityLabel(L("Tuck always-hidden divider"))
     }
   }

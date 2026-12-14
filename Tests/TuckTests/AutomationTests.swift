@@ -241,6 +241,9 @@ import Testing
     #expect(WhatsNew.highlights(changelog: log, version: "1.4.20") == ["Older thing"])
     #expect(WhatsNew.highlights(changelog: log, version: "1.4.21", limit: 1) == ["Nicknames for icons"])
     #expect(WhatsNew.highlights(changelog: log, version: "9.9.9").isEmpty)
+    #expect(WhatsNew.card(changelog: log, version: "1.4.21", english: true) == ["Nicknames for icons", "Check for Problems"])
+    #expect(WhatsNew.card(changelog: log, version: "1.4.21", english: false) == [])   // title and link only
+    #expect(WhatsNew.card(changelog: log, version: "9.9.9", english: true) == nil)
   }
 
   @Test func shownOnlyAfterAnUpdate() {

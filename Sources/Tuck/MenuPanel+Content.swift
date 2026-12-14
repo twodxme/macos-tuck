@@ -142,11 +142,13 @@ extension MenuPanel {
         if model.showForMinutes > 0 {
           let minutes = model.showForMinutes
           let later = HoverButton(style: .plain, height: 24, inset: 0, views: [symbol("timer", size: 11, weight: .regular, width: nil)],
-                                  centered: true, help: L("Show it for %d minutes, then tuck it away again", minutes)) { [weak self] in
+                                  centered: true, help: minutes == 1 ? L("Show it for 1 minute, then tuck it away again")
+                                                       : L("Show it for %d minutes, then tuck it away again", minutes)) { [weak self] in
             self?.close()
             self?.model.showForAWhile(item)
           }
-          later.setAccessibilityLabel(L("Show %@ for %d minutes", item.displayName, minutes))
+          later.setAccessibilityLabel(minutes == 1 ? L("Show %@ for 1 minute", item.displayName)
+                                                  : L("Show %@ for %d minutes", item.displayName, minutes))
           pin(later, width: 24)
           let line = NSStackView(views: [row, later])
           line.spacing = 2
@@ -171,7 +173,8 @@ extension MenuPanel {
       rows.append(contentsOf: tip(
         items.count == 1 ? L("%@ is hidden behind the notch.", items[0].displayName)
                          : L("%d icons are hidden behind the notch: %@.", items.count, Self.names(items)),
-        help: L("Move them left of the divider, out of the way"),
+        help: items.count == 1 ? L("Move it left of the divider, out of the way")
+                               : L("Move them left of the divider, out of the way"),
         act: { [weak self] in self?.close(); self?.model.tuckAway(items) }))
     }
     if !model.unused.isEmpty {
@@ -179,7 +182,8 @@ extension MenuPanel {
       rows.append(contentsOf: tip(
         items.count == 1 ? L("You haven't clicked %@ in a month.", items[0].displayName)
                          : L("You haven't clicked %d icons in a month: %@.", items.count, Self.names(items)),
-        help: L("Move them left of the divider, out of the way"),
+        help: items.count == 1 ? L("Move it left of the divider, out of the way")
+                               : L("Move them left of the divider, out of the way"),
         act: { [weak self] in self?.close(); self?.model.tuckAway(items) },
         dismiss: { [weak self] in self?.model.dismissUnused(items) }))
     }

@@ -140,7 +140,7 @@ struct BarItem: Equatable, Sendable {
     let l = label.trimmingCharacters(in: .whitespacesAndNewlines)
     let short = l.count > 40 ? String(l.prefix(39)) + "…" : l
     let isSystem = ["MenuBarAgent", "SystemUIServer", "ControlCenter", "Control Center"].contains(app)
-    let appName = isSystem ? L("System item") : app
+    let appName = isSystem ? L("macOS icon") : app
     if short.isEmpty || short == app { return appName }
     return isSystem ? short : L("%@: %@", appName, short)
   }

@@ -44,7 +44,7 @@ final class Guide {
     body.font = .systemFont(ofSize: 12)
     body.textColor = .secondaryLabelColor
     body.preferredMaxLayoutWidth = 236
-    let button = FirstClickButton(title: L("Got it"), target: nil, action: nil)
+    let button = FirstClickButton(title: L("Got It"), target: nil, action: nil)
     button.bezelStyle = .rounded
     button.keyEquivalent = "\r"
     let close = ClosureTarget { [weak self] in self?.close(finished: true) }

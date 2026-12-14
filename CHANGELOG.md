@@ -4,6 +4,12 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- **Polish.** Clearer wording throughout Settings and Tuck's menu: no more "1 minutes" or "1 icons", setting names in quotes where they're mentioned, and the same names for the same things.
+- **What's new in your language.** In languages other than English, the menu's What's New card shows the title and the link, not English bullets.
+- Under the hood: an icon shown for a while is tucked away again even if a layout was moving icons at that moment; Tuck stops watching the arrow once the menu bar fill ends; changing a nickname, update or menu-tip setting no longer re-applies the whole menu bar; the update check accepts only plain version numbers.
+
 ## 1.4.21
 
 - **Layouts move icons a little faster.** After each move Tuck goes on as soon as the menu bar has settled, instead of always waiting half a second.

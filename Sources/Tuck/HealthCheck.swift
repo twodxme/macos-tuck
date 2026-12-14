@@ -50,10 +50,10 @@ enum HealthCheck {
     switch s.restriction {
     case .blocked(let names) where !s.hideUnkeepable:
       let who = names.isEmpty ? L("An app") : ListFormatter.localizedString(byJoining: names)
-      add("blocked", L("%@ can't stay on the menu bar while macOS hides the rest, so the « button can show.", who),
+      add("blocked", L("%@ can't stay on the menu bar while macOS hides the others, so the « button can show.", who),
           .hideUnkeepable, L("Hide Those Too"))
     case .refused:
-      add("refused", L("macOS turned down hiding tucked icons the macOS 27 way, so Tuck uses its divider for now."),
+      add("refused", L("macOS turned down “Take tucked icons off the menu bar”, so Tuck uses its divider for now."),
           .retryRestriction, L("Try Again"))
     case .paused:
       add("paused", L("A camera or microphone is on, so macOS may show its « button for now. It goes again when they're off."))
@@ -64,7 +64,7 @@ enum HealthCheck {
           .open(.general), L("Switch to Tuck…"))
     }
     if s.otherTuckRunning {
-      add("twoTucks", L("Tuck and Tuck Dev are both running. Quit one, or open it first, before the other."))
+      add("twoTucks", L("Tuck and Tuck Dev are both running. Quit one, or start it before the other."))
     }
     if s.shortcutClash {
       add("shortcut", L("Tuck's shortcut is taken by macOS or another of Tuck's shortcuts, so it won't work."),

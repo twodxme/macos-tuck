@@ -21,6 +21,7 @@ import Testing
     // No release yet: it lands on the list. Anywhere else isn't trusted.
     #expect(versionFromReleasePage(URL(string: "https://github.com/twodxme/macos-tuck/releases")!) == nil)
     #expect(versionFromReleasePage(URL(string: "https://example.com/releases/tag/v9.9")!) == nil)
+    #expect(versionFromReleasePage(URL(string: "https://github.com/twodxme/macos-tuck/releases/tag/v2.0%20beta")!) == nil)
   }
 
   @Test func releaseLinksFromAVersion() {

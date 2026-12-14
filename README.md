@@ -24,7 +24,7 @@ Tuck the menu bar icons you rarely need behind a divider. Click the arrow, press
 
 ![Tuck showing everything: one more icon appears left of a dashed divider](docs/all.png)
 
-macOS 13 or later, made for macOS 27. 0% CPU and no wakeups while tucked away, about 25 MB of memory, a 2.3 MB app. No network unless you ask for update checks, no data collected, no permissions unless you opt in.
+macOS 13 or later, made for macOS 27. 0% CPU and no wakeups while tucked away, about 25 MB of memory, a 2.5 MB download. No network unless you ask for update checks, no data collected, no permissions unless you opt in.
 
 ## Install
 
@@ -71,7 +71,7 @@ Right-click the arrow and the menu slides out of the bar: show or tuck away, eve
 
 ### Clean Bar
 
-On macOS 27, **Clean Bar** in the menu takes every app's icon off the bar, for presenting or sharing your screen. macOS's own items and Tuck's arrow stay. **Bring Icons Back** or opening Tuck ends it. It comes on by itself while you mirror your screen to a projector or TV. Not offered while a camera or microphone is on (see [How it works](#how-it-works)).
+On macOS 27, **Clean Bar** in the menu takes every app's icon off the bar, for presenting or sharing your screen. macOS's own items and Tuck's arrow stay. **Bring Icons Back** or opening Tuck ends it. It comes on by itself while you mirror your screen to a projector or TV. Needs *Take tucked icons off the menu bar* and Accessibility, and isn't offered while a camera or microphone is on (see [How it works](#how-it-works)).
 
 ### Tracking tucked icons
 
@@ -163,7 +163,7 @@ Seven sections, ⌘1 to ⌘7. Hiding sketches how the bar is split, so the divid
 | **Always-hidden section** | off | |
 | **Reset Arrow and Divider** | | Puts them back in order. |
 
-**Displays** (the macOS 27 ones need Accessibility)
+**Displays** (filling the bar and the macOS 27 rows need Accessibility; the macOS 27 rows show once *Take tucked icons off the menu bar* is on)
 
 | Setting | Default | |
 |---|---|---|
@@ -190,15 +190,15 @@ Seven sections, ⌘1 to ⌘7. Hiding sketches how the bar is split, so the divid
 | **Show for a while** | 10 min | 1–240 minutes. |
 | **Quick open shortcut** | none | |
 | **Nicknames** | none | Click a name under *Tucked now*; up to 40 characters, empty goes back. |
-| **Per-icon shortcuts** | none | ⌃⌥1 to ⌃⌥9. |
+| **Icon shortcuts** | none | ⌃⌥1 to ⌃⌥9. |
 
 **Layouts** (needs *Count and list tucked icons*)
 
 | Setting | Default | |
 |---|---|---|
-| **Layout shortcuts** | none | ⌃⌥⇧1 to ⌃⌥⇧9. |
+| **Shortcut** (each saved layout) | none | ⌃⌥⇧1 to ⌃⌥⇧9. |
 | **Show layouts in Tuck's menu** | on | |
-| **Change by itself** | none | Rules: display, app, time of day, battery. |
+| **Change by itself** | none | Rules: display, app, time of day, battery. Shown once you save a layout. |
 | **Tidy up once a week** | off | Reapplies a layout every seven days when no rule matches. |
 | **When nothing matches** | Leave as they are | Or a layout to go back to. |
 
@@ -206,7 +206,7 @@ Seven sections, ⌘1 to ⌘7. Hiding sketches how the bar is split, so the divid
 
 | Setting | Default | |
 |---|---|---|
-| **Arrow** | Chevron | Arrow, Triangle, Double chevron, Dots, or any emoji or character. |
+| **Arrow** | Chevron | Arrow, Triangle, Double, Dots, or any emoji or character. |
 | **Fade the emoji while open** | on | |
 | **Show divider while open** | on | |
 | **Show tooltip on the arrow** | on | |
@@ -228,7 +228,7 @@ defaults write com.twodxme.tuck customHotKey -string "ctrl+opt+space"   # cmd/op
 
 - **No network unless you ask.** No analytics, telemetry or crash reports. Update checks run only when you click **Check Now** or turn them on, at most daily, with nothing identifying beyond the version. Other web addresses are links you click. Check: `grep -rn "http" Sources/`.
 - **Writes only its own settings**, to `com.twodxme.tuck`. With tracking on, that includes a week of open counts and when each shown icon was last clicked; turn the suggestions off and nothing is noted. *Compact* or *Tight* icon spacing also writes two macOS-wide keys, removed when you go back to *macOS default*.
-- **Small enough to read**: about 8,000 lines of Swift, no third-party dependencies, MIT licensed.
+- **Small enough to read**: about 8,500 lines of Swift, no third-party dependencies, MIT licensed.
 - **Built in public.** Releases are built by [GitHub Actions](.github/workflows/release.yml) from the tagged commit, with a SHA-256 and a signed [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations):
 
   ```bash
@@ -313,7 +313,7 @@ scripts/make-trust-card.sh      # redraw the privacy card
 /usr/bin/log stream --level info --predicate 'subsystem == "com.twodxme.tuck"'
 ```
 
-To release, add notes under `## Unreleased` in CHANGELOG.md, then `scripts/release.sh 1.4.3` (`--dry-run` to check). It tests, sets the version, tags and pushes; GitHub Actions builds, signs and publishes `Tuck.zip`; the script then bumps the [tap's cask](https://github.com/twodxme/homebrew-tap/blob/main/Casks/tuck.rb).
+To release, add notes under `## Unreleased` in CHANGELOG.md, then `scripts/release.sh X.Y.Z` (`--dry-run` to check). It tests, sets the version, tags and pushes; GitHub Actions builds, signs and publishes `Tuck.zip`; the script then bumps the [tap's cask](https://github.com/twodxme/homebrew-tap/blob/main/Casks/tuck.rb).
 
 | Secret | What for |
 |---|---|

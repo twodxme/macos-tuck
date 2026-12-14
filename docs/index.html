@@ -117,7 +117,7 @@
     <a class="button" href="https://github.com/twodxme/macos-tuck/releases/latest/download/Tuck.zip">Download for Mac</a>
     <a class="button secondary" href="#install">Install with Homebrew</a>
   </div>
-  <p class="fine">Free and open source · macOS 13 or later, ready for macOS 27 · about 2 MB</p>
+  <p class="fine">Free and open source · macOS 13 or later, ready for macOS 27 · about 2.5 MB</p>
 
   <div class="bar" role="group" aria-label="Tuck in the menu bar">
     <figure>
@@ -157,7 +157,7 @@
     <div class="grid">
       <div class="tile"><h3>Layouts</h3><p>Save which icons are tucked as Work or Home, and switch with a click, a shortcut, or from Tuck's menu.</p></div>
       <div class="tile"><h3>Changes by itself</h3><p>Rules switch layouts when you connect a display, open an app, unplug, or at a time of day. A Focus can too, through Shortcuts.</p></div>
-      <div class="tile"><h3>Clean Bar</h3><p>Every app's icon off the bar for a presentation, and on by itself when you mirror your screen. Off again when you stop.</p></div>
+      <div class="tile"><h3>Clean Bar</h3><p>On macOS 27, every app's icon off the bar for a presentation, and on by itself when you mirror your screen. Off again when you stop.</p></div>
       <div class="tile"><h3>Suggests, never nags</h3><p>Offers to untuck an icon you keep opening, and to tuck away ones you haven't clicked in a month. Say no once and it stops.</p></div>
       <div class="tile"><h3>Show for a while</h3><p>Bring one icon out for ten minutes to watch a download, and it tucks itself away again.</p></div>
       <div class="tile"><h3>Nicknames</h3><p>Rename icons with unclear names, so the list says what they are. Icons with live readings, like a CPU meter, are still recognized.</p></div>
@@ -199,7 +199,7 @@
         <li><b>No permissions by default.</b> Accessibility only if you turn on icon tracking.</li>
         <li><b>Asleep almost all the time:</b> 0% CPU and no wakeups while tucked away.</li>
         <li><b>Built in public.</b> Every release is built by GitHub Actions with a signed provenance attestation, and updates are signed with Tuck's own key.</li>
-        <li><b>Small enough to read:</b> about 6,500 lines of Swift, no dependencies, MIT licensed.</li>
+        <li><b>Small enough to read:</b> about 8,500 lines of Swift, no dependencies, MIT licensed.</li>
       </ul>
     </div>
   </section>
@@ -217,7 +217,7 @@ brew install --cask twodxme/tap/tuck</pre>
         <pre>gh attestation verify Tuck.zip -R twodxme/macos-tuck</pre>
       </div>
       <div>
-        <p class="intro" style="margin-bottom:0">Tuck isn't notarized yet, so macOS asks once:</p>
+        <p class="intro" style="margin-bottom:0">Tuck isn't notarized, so macOS asks once:</p>
         <ol class="steps">
           <li>Open Tuck. macOS says it can't check it; click <b>Done</b>.</li>
           <li>Go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>.</li>

@@ -42,8 +42,6 @@ enum TuckedScanner {
     }
   }
 
-  /// Every menu bar icon on screen except Tuck's own, in screen coordinates
-  /// with a top-left origin (as Accessibility reports them).
   /// The scan just started, and who waits on it. A scan asked for within
   /// a moment of another shares its result (opening Tuck asks twice: for
   /// the tucked list and for the icons shown), so every app is asked once.
@@ -55,6 +53,8 @@ enum TuckedScanner {
   @MainActor private static var scans = 0
   static let shareWindow: TimeInterval = 0.15
 
+  /// Every menu bar icon on screen except Tuck's own, in screen coordinates
+  /// with a top-left origin (as Accessibility reports them).
   @MainActor static func scan(completion: @escaping @MainActor ([Found]) -> Void) {
     if let l = latest, callers[l.id] != nil, Date().timeIntervalSince(l.started) < shareWindow {
       callers[l.id]?.append(completion)

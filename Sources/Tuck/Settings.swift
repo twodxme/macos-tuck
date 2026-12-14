@@ -44,12 +44,12 @@ extension TuckSettings {
     text.trimmingCharacters(in: .whitespacesAndNewlines).last.map(String.init) ?? ""
   }
 
-  /// Drawn in its own colors (an emoji), rather than as a template that
-  /// follows the menu bar's light or dark look (a letter, digit or symbol).
   /// How strongly the emoji is drawn: faded while open, if set to.
   static let fadedEmojiAlpha: CGFloat = 0.45
   func emojiAlpha(open: Bool) -> CGFloat { open && fadeEmojiWhenOpen ? Self.fadedEmojiAlpha : 1 }
 
+  /// Drawn in its own colors (an emoji), rather than as a template that
+  /// follows the menu bar's light or dark look (a letter, digit or symbol).
   static func isColorEmoji(_ text: String) -> Bool {
     text.unicodeScalars.contains { $0.properties.isEmojiPresentation || $0 == "\u{FE0F}" }
   }
@@ -280,7 +280,6 @@ struct TuckSettings: Equatable {
     return s
   }
 
-  /// Keeps entries whose slot is 1–9, one per slot (icons or layouts).
   /// Longest nickname kept, in characters.
   static let nicknameLimit = 40
 
@@ -297,6 +296,7 @@ struct TuckSettings: Equatable {
     }
   }
 
+  /// Keeps entries whose slot is 1–9, one per slot (icons or layouts).
   static func validIconShortcuts(_ raw: [String: Any]) -> [String: Int] {
     var out: [String: Int] = [:], taken = Set<Int>()
     for (key, value) in raw.sorted(by: { $0.key < $1.key }) {

@@ -36,6 +36,7 @@ extension StatusController {
     menuCheck?.cancel(); menuCheck = nil
     watchFrontMenu(nil)
     watchFrontApp(false)
+    watchArrow(false)
     dividerFill = nil
     guard arrowPad != 0 else { return }
     arrowPad = 0

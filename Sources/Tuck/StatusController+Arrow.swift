@@ -44,13 +44,15 @@ extension StatusController {
     let emoji = settings.arrowEmoji
     let alpha = settings.emojiAlpha(open: open)
     let name = emoji.isEmpty ? settings.iconStyle.symbol(open: open) : "emoji:\(emoji):\(alpha)"
-    if let cached = imageCache[name] { return cached }
+    // Keyed by state too: Dots uses one symbol for both, with different descriptions.
+    let key = "\(name)|\(open)"
+    if let cached = imageCache[key] { return cached }
     let description = open ? L("Tuck icons away") : L("Show tucked icons")
     let image = emoji.isEmpty
       ? NSImage(systemSymbolName: name, accessibilityDescription: description)
       : Self.emojiImage(emoji, alpha: alpha, description: description)
     if emoji.isEmpty { image?.isTemplate = true }
-    imageCache[name] = image
+    imageCache[key] = image
     return image
   }
 

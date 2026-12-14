@@ -47,6 +47,17 @@ enum WhatsNew {
     return isNewer(current, than: lastSeen)
   }
 
+  /// What the menu's card lists, or nil for no card. The changelog is in
+  /// English, so other languages get only the title and the link.
+  static func card(changelog: String, version: String, english: Bool) -> [String]? {
+    let items = highlights(changelog: changelog, version: version)
+    if items.isEmpty { return nil }
+    return english ? items : []
+  }
+
+  /// Tuck is showing its English text.
+  static var english: Bool { Bundle.main.preferredLocalizations.first?.hasPrefix("en") ?? true }
+
   static func bundledChangelog() -> String? {
     Bundle.main.url(forResource: "CHANGELOG", withExtension: "md").flatMap { try? String(contentsOf: $0, encoding: .utf8) }
   }
