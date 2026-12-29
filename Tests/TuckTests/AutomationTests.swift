@@ -183,6 +183,17 @@ import Testing
 }
 
 @Suite struct HealthCheckTests {
+  @Test func memoryWellPastUsualOffersRestart() {
+    #expect(HealthCheck.findings(.init(memoryMB: 40)).isEmpty)
+    #expect(HealthCheck.findings(.init(memoryMB: HealthCheck.memoryLimitMB)).isEmpty)
+    let f = HealthCheck.findings(.init(memoryMB: 160))
+    #expect(f.map(\.id) == ["memory"])
+    #expect(f.first?.fix == .restart)
+    #expect(f.first?.text.contains("160") == true)
+    // A real reading of this process.
+    #expect((HealthCheck.footprintMB() ?? 0) > 0)
+  }
+
   @Test func allClearFindsNothing() {
     #expect(HealthCheck.findings(.init()).isEmpty)
   }

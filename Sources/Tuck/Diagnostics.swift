@@ -34,6 +34,7 @@ enum Diagnostics {
     add("Installed at", installLocation())
     add("Signed", Updater.selfRequirement == nil ? "ad-hoc" : "certificate")
     add("Accessibility", TuckedScanner.isTrusted ? "allowed" : "not allowed")
+    add("Memory", HealthCheck.footprintMB().map { "\($0) MB" } ?? "?")
 
     lines.append("")
     lines.append("### Displays")

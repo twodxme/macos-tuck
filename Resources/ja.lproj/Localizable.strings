@@ -211,6 +211,7 @@
 "Repairing…" = "修復中…";
 "Report an Issue" = "問題を報告";
 "Reset Arrow and Divider" = "矢印と区切りをリセット";
+"Restart Tuck" = "Tuck を再起動";
 "Right-click for Tuck's menu" = "右クリックで Tuck のメニュー";
 "Same as the main shortcut, so it's off." = "メインのショートカットと同じなのでオフです。";
 "Same as ⌥-clicking the arrow" = "矢印の ⌥-クリックと同じ";
@@ -305,6 +306,7 @@
 "Tuck doesn't have Accessibility permission, so it can't see or hide other apps' icons." = "Tuck にアクセシビリティの許可がないため、ほかのアプリのアイコンを確認したり隠したりできません。";
 "Tuck guide" = "Tuck ガイド";
 "Tuck icons away" = "アイコンをしまう";
+"Tuck is using %d MB of memory, far more than its usual 25 or so. Restarting it frees the memory; if it grows again, please report it." = "Tuck が %d MB のメモリを使用しています。通常の 25 MB 前後よりずっと多い状態です。再起動するとメモリが解放されます。再び増える場合はご報告ください。";
 "Tuck needs Accessibility permission for the options below." = "以下のオプションには、Tuck にアクセシビリティの許可が必要です。";
 "Tuck needs “Count and list tucked icons” and Accessibility to see and move icons." = "アイコンを確認して移動するには、「しまったアイコンを数えて一覧表示」とアクセシビリティが必要です。";
 "Tuck never closes under the pointer or while a menu is open." = "ポインタの下やメニューが開いている間は、Tuck は閉じません。";

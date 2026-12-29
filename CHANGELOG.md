@@ -4,6 +4,10 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- **Check for Problems watches memory.** If Tuck ever uses far more memory than its usual 25 MB, Check for Problems says so and offers **Restart Tuck**. Copy Diagnostics now includes Tuck's memory use too.
+
 ## 1.4.23
 
 - **No more slow memory growth.** Watching for a camera or microphone made macOS keep a little memory every time an app started or stopped using audio, so Tuck grew from about 25 MB to over 60 MB in two weeks. It now stays flat.

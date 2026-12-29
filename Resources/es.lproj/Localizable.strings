@@ -211,6 +211,7 @@
 "Repairing…" = "Reparando…";
 "Report an Issue" = "Informar de un problema";
 "Reset Arrow and Divider" = "Restablecer flecha y separador";
+"Restart Tuck" = "Reiniciar Tuck";
 "Right-click for Tuck's menu" = "Clic derecho para el menú de Tuck";
 "Same as the main shortcut, so it's off." = "Igual que el atajo principal, así que está desactivado.";
 "Same as ⌥-clicking the arrow" = "Igual que ⌥-clic en la flecha";
@@ -305,6 +306,7 @@
 "Tuck doesn't have Accessibility permission, so it can't see or hide other apps' icons." = "Tuck no tiene permiso de Accesibilidad, así que no puede ver ni ocultar los iconos de otras apps.";
 "Tuck guide" = "Guía de Tuck";
 "Tuck icons away" = "Recoger iconos";
+"Tuck is using %d MB of memory, far more than its usual 25 or so. Restarting it frees the memory; if it grows again, please report it." = "Tuck usa %d MB de memoria, mucho más que los 25 de siempre. Reiniciarlo libera la memoria; si vuelve a crecer, avísanos.";
 "Tuck needs Accessibility permission for the options below." = "Tuck necesita el permiso de Accesibilidad para las opciones de abajo.";
 "Tuck needs “Count and list tucked icons” and Accessibility to see and move icons." = "Tuck necesita «Contar y listar los iconos recogidos», con Accesibilidad, para ver y mover iconos.";
 "Tuck never closes under the pointer or while a menu is open." = "Tuck nunca se cierra bajo el puntero ni con un menú abierto.";

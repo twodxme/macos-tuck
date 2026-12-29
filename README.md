@@ -265,7 +265,7 @@ English, German, French, Spanish, Japanese and Simplified Chinese, following you
 
 ## Troubleshooting
 
-Start with **Settings → About → Check for Problems**: it finds the usual causes below and offers a fix. Tuck's menu (the lifebuoy) and `tuck://help` open this section.
+Start with **Settings → About → Check for Problems**: it finds the usual causes below and offers a fix. It also says if Tuck is using far more memory than its usual 25 MB, with a button to restart it. Tuck's menu (the lifebuoy) and `tuck://help` open this section.
 
 ### Nothing tucks away: the divider is right of the arrow
 

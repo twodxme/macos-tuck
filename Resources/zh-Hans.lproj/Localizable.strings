@@ -211,6 +211,7 @@
 "Repairing…" = "正在修复…";
 "Report an Issue" = "报告问题";
 "Reset Arrow and Divider" = "重置箭头和分隔符";
+"Restart Tuck" = "重新启动 Tuck";
 "Right-click for Tuck's menu" = "右键点按打开 Tuck 菜单";
 "Same as the main shortcut, so it's off." = "与主快捷键相同，因此已关闭。";
 "Same as ⌥-clicking the arrow" = "与按住 ⌥ 点按箭头相同";
@@ -305,6 +306,7 @@
 "Tuck doesn't have Accessibility permission, so it can't see or hide other apps' icons." = "Tuck 没有辅助功能权限，因此无法查看或隐藏其他应用的图标。";
 "Tuck guide" = "Tuck 指南";
 "Tuck icons away" = "收起图标";
+"Tuck is using %d MB of memory, far more than its usual 25 or so. Restarting it frees the memory; if it grows again, please report it." = "Tuck 正在使用 %d MB 内存，远超平时的 25 MB 左右。重新启动即可释放内存；如果再次增长，请报告此问题。";
 "Tuck needs Accessibility permission for the options below." = "以下选项需要 Tuck 获得辅助功能权限。";
 "Tuck needs “Count and list tucked icons” and Accessibility to see and move icons." = "Tuck 需要开启“统计并列出收起的图标”和辅助功能，才能看到并移动图标。";
 "Tuck never closes under the pointer or while a menu is open." = "指针停在上面或菜单打开时，Tuck 不会关闭。";

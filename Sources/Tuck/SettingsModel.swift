@@ -125,7 +125,8 @@ final class SettingsModel: ObservableObject {
       otherHider: HiderImport.running()?.0.name,
       otherTuckRunning: !NSRunningApplication.runningApplications(withBundleIdentifier: other).isEmpty,
       shortcutClash: hotKeyStatus == .system || hotKeyStatus == .taken,
-      update: updater.available?.version))
+      update: updater.available?.version,
+      memoryMB: HealthCheck.footprintMB()))
   }
 
   func fix(_ fix: HealthCheck.Fix) {
@@ -137,6 +138,7 @@ final class SettingsModel: ObservableObject {
       Self.openSystemSettings("com.apple.preference.security?Privacy_Accessibility")
     case .retryRestriction: retryRestriction()
     case .update: if let r = updater.available { updater.install(r) }
+    case .restart: _ = relaunchTuck()
     case .open(let p): pane = p
     }
     // Look again once the fix has had a moment to take.

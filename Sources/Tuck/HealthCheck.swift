@@ -1,4 +1,5 @@
 import AppKit
+import os
 
 /// Check for Problems (Settings → About): looks over what Tuck already
 /// knows for the usual reasons it misbehaves, and says each in plain words
@@ -20,10 +21,15 @@ enum HealthCheck {
     var shortcutClash = false
     /// A newer Tuck, by version.
     var update: String?
+    /// Tuck's own memory use, in MB.
+    var memoryMB: Int?
   }
 
+  /// Well past Tuck's usual 25 MB or so: something is holding on to memory.
+  static let memoryLimitMB = 100
+
   enum Fix: Equatable {
-    case hideUnkeepable, resetLayout, openAccessibility, retryRestriction, update
+    case hideUnkeepable, resetLayout, openAccessibility, retryRestriction, update, restart
     case open(SettingsPane)
   }
 
@@ -70,9 +76,44 @@ enum HealthCheck {
       add("shortcut", L("Tuck's shortcut is taken by macOS or another of Tuck's shortcuts, so it won't work."),
           .open(.general), L("Change Shortcut…"))
     }
+    if let mb = s.memoryMB, mb > memoryLimitMB {
+      add("memory", L("Tuck is using %d MB of memory, far more than its usual 25 or so. Restarting it frees the memory; if it grows again, please report it.", mb),
+          .restart, L("Restart Tuck"))
+    }
     if let version = s.update {
       add("update", L("Tuck %@ is out. Problems may already be fixed there.", version), .update, L("Update"))
     }
     return out
   }
+
+  /// This process's memory as Activity Monitor counts it (its footprint).
+  static func footprintMB() -> Int? {
+    var info = task_vm_info_data_t()
+    var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+    let result = withUnsafeMutablePointer(to: &info) {
+      $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+        task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+      }
+    }
+    return result == KERN_SUCCESS ? Int(info.phys_footprint / 1_048_576) : nil
+  }
+}
+
+/// Opens Tuck again once this copy has quit (one Tuck at a time): after an
+/// update, or Check for Problems' Restart Tuck. False, with Tuck still
+/// running, if the helper couldn't start: quitting then would leave nothing
+/// to open it again.
+@MainActor
+func relaunchTuck() -> Bool {
+  let pid = ProcessInfo.processInfo.processIdentifier
+  let p = Process()
+  p.executableURL = URL(fileURLWithPath: "/bin/sh")
+  p.arguments = ["-c", "while kill -0 \(pid) 2>/dev/null; do sleep 0.2; done; /usr/bin/open \"$0\"",
+                 Bundle.main.bundlePath]
+  do { try p.run() } catch {
+    Logger(subsystem: AppVariant.bundleID, category: "update").error("relaunch failed: \(error.localizedDescription, privacy: .public)")
+    return false
+  }
+  NSApp.terminate(nil)
+  return true
 }

@@ -24,6 +24,13 @@ PLURALS = {
 }
 
 T = {
+"Tuck is using %d MB of memory, far more than its usual 25 or so. Restarting it frees the memory; if it grows again, please report it.": (
+  "Tuck belegt %d MB Arbeitsspeicher, weit mehr als die üblichen etwa 25. Ein Neustart gibt ihn frei; wächst er wieder, melden Sie es bitte.",
+  "Tuck utilise %d Mo de mémoire, bien plus que les 25 environ habituels. Le redémarrer libère la mémoire ; si elle augmente encore, merci de le signaler.",
+  "Tuck usa %d MB de memoria, mucho más que los 25 de siempre. Reiniciarlo libera la memoria; si vuelve a crecer, avísanos.",
+  "Tuck が %d MB のメモリを使用しています。通常の 25 MB 前後よりずっと多い状態です。再起動するとメモリが解放されます。再び増える場合はご報告ください。",
+  "Tuck 正在使用 %d MB 内存，远超平时的 25 MB 左右。重新启动即可释放内存；如果再次增长，请报告此问题。"),
+"Restart Tuck": ("Tuck neu starten", "Redémarrer Tuck", "Reiniciar Tuck", "Tuck を再起動", "重新启动 Tuck"),
 "Move it left of the divider, out of the way": (
   "Links von der Trennlinie verstauen, aus dem Weg",
   "La ranger à gauche du séparateur",

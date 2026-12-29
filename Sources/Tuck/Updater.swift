@@ -302,7 +302,7 @@ final class Updater: ObservableObject {
         try replaceRunningApp(with: app)
         // Now, not in the defer: relaunching quits Tuck before that runs.
         try? FileManager.default.removeItem(at: dir)
-        if !relaunch() {
+        if !relaunchTuck() {
           set(.note(L("Tuck %@ is installed. Quit Tuck and open it again to start using it.", release.version)))
         }
       } catch {
@@ -317,23 +317,6 @@ final class Updater: ObservableObject {
     let target = Bundle.main.bundleURL
     _ = try FileManager.default.replaceItemAt(target, withItemAt: app, backupItemName: nil, options: [])
     log.info("installed update at \(target.path, privacy: .public)")
-  }
-
-  /// Opens the new copy once this one has quit (one Tuck at a time). False,
-  /// with Tuck still running, if the helper couldn't start: quitting then
-  /// would leave nothing to open it again.
-  private func relaunch() -> Bool {
-    let pid = ProcessInfo.processInfo.processIdentifier
-    let p = Process()
-    p.executableURL = URL(fileURLWithPath: "/bin/sh")
-    p.arguments = ["-c", "while kill -0 \(pid) 2>/dev/null; do sleep 0.2; done; /usr/bin/open \"$0\"",
-                   Bundle.main.bundlePath]
-    do { try p.run() } catch {
-      log.error("relaunch failed: \(error.localizedDescription, privacy: .public)")
-      return false
-    }
-    NSApp.terminate(nil)
-    return true
   }
 
   private func set(_ s: State) {
