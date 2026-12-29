@@ -24,6 +24,13 @@ PLURALS = {
 }
 
 T = {
+"Show tucked icons as a grid in Tuck's menu": ("Verstaute Symbole in Tucks Menü als Raster zeigen", "Afficher les icônes rangées en grille dans le menu de Tuck", "Mostrar los iconos recogidos en cuadrícula en el menú de Tuck", "Tuck のメニューでしまったアイコンをグリッド表示", "在 Tuck 菜单中以网格显示收起的图标"),
+"App icons instead of names, to fit more. Point at one for its name; click to open it.": (
+  "App-Symbole statt Namen, damit mehr passen. Zeigen Sie auf eines für seinen Namen; klicken Sie, um es zu öffnen.",
+  "Des icônes d’app au lieu des noms, pour en afficher plus. Survolez-en une pour son nom ; cliquez pour l’ouvrir.",
+  "Iconos de app en lugar de nombres, para que quepan más. Pasa el puntero sobre uno para ver su nombre; haz clic para abrirlo.",
+  "名前の代わりにアプリのアイコンを表示し、より多く収めます。ポインタを置くと名前が出て、クリックすると開きます。",
+  "用应用图标代替名称，以显示更多。指向图标可看到名称，点按即可打开。"),
 "Tuck is using %d MB of memory, far more than its usual 25 or so. Restarting it frees the memory; if it grows again, please report it.": (
   "Tuck belegt %d MB Arbeitsspeicher, weit mehr als die üblichen etwa 25. Ein Neustart gibt ihn frei; wächst er wieder, melden Sie es bitte.",
   "Tuck utilise %d Mo de mémoire, bien plus que les 25 environ habituels. Le redémarrer libère la mémoire ; si elle augmente encore, merci de le signaler.",

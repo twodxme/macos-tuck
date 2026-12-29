@@ -32,9 +32,13 @@ extension MenuPanel {
   /// The tucked icons listed by name; the rest are counted, with a way to
   /// Settings, so the panel stays short.
   static let listLimit = 10
-  static func listing(_ count: Int) -> (listed: Int, more: Int) {
-    (min(count, listLimit), max(0, count - listLimit))
+  static func listing(_ count: Int, asIcons: Bool = false) -> (listed: Int, more: Int) {
+    let limit = asIcons ? gridColumns * 4 : listLimit
+    return (min(count, limit), max(0, count - limit))
   }
+
+  /// Icons per row in the grid: 32-point tiles, 4 apart, inside the card.
+  static let gridColumns = 7
 
   /// The window's left edge (`width` wide, shadow margins included):
   /// centered under the arrow's drawn part (`inset` is blank space on its
@@ -125,6 +129,8 @@ extension MenuPanel {
       note.lineBreakMode = .byWordWrapping
       note.maximumNumberOfLines = 2
       rows.append(note)
+    } else if model.tuckedAsIcons {
+      rows.append(contentsOf: iconGrid(Array(model.tucked.prefix(Self.listing(model.tucked.count, asIcons: true).listed))))
     } else {
       for item in model.tucked.prefix(Self.listing(model.tucked.count).listed) {
         let name = label(item.displayName, size: 12)
@@ -158,7 +164,7 @@ extension MenuPanel {
         }
       }
     }
-    if case let more = Self.listing(model.tucked.count).more, more > 0 {
+    if case let more = Self.listing(model.tucked.count, asIcons: model.tuckedAsIcons).more, more > 0 {
       rows.append(HoverButton(style: .plain, height: 22, inset: 6,
                               views: [label(L("and %d more…", more), size: 11, color: .secondaryLabelColor)],
                               help: L("See them all in Settings")) { [weak self] in
@@ -263,6 +269,45 @@ extension MenuPanel {
       rows.append(row)
     }
     return CardView(rows: rows)
+  }
+
+  /// Tucked icons as rows of app icons: the name on hover and to VoiceOver,
+  /// a dot on new ones, a click opens its menu like a row in the list.
+  private func iconGrid(_ items: [BarItem]) -> [NSView] {
+    stride(from: 0, to: items.count, by: Self.gridColumns).map { start in
+      let tiles = items[start..<min(start + Self.gridColumns, items.count)].map { item -> NSView in
+        let isNew = model.newIconKeys.contains(item.key)
+        let icon = NSImageView(image: item.icon ?? symbolImage("menubar.rectangle", size: 15, weight: .regular))
+        icon.contentTintColor = .secondaryLabelColor
+        icon.imageScaling = .scaleProportionallyUpOrDown
+        pin(icon, width: 22, height: 22)
+        let tile = HoverButton(style: .plain, height: 32, inset: 0, views: [icon], centered: true,
+                               help: isNew ? L("%@, new", item.displayName) : item.displayName) { [weak self] in
+          self?.close()
+          self?.model.openTucked(item)
+        }
+        pin(tile, width: 32)
+        tile.setAccessibilityLabel(isNew ? L("%@, new", item.displayName) : item.displayName)
+        tile.setAccessibilityHelp(L("Opens its menu"))
+        if isNew {
+          let dot = NewDot()
+          tile.addSubview(dot)
+          dot.translatesAutoresizingMaskIntoConstraints = false
+          NSLayoutConstraint.activate([
+            dot.widthAnchor.constraint(equalToConstant: 6), dot.heightAnchor.constraint(equalToConstant: 6),
+            dot.topAnchor.constraint(equalTo: tile.topAnchor, constant: 2),
+            dot.trailingAnchor.constraint(equalTo: tile.trailingAnchor, constant: -2),
+          ])
+        }
+        return tile
+      }
+      let row = NSStackView(views: tiles)
+      row.spacing = 4
+      row.alignment = .centerY
+      let line = NSStackView(views: [row, NSView()])
+      line.spacing = 0
+      return line
+    }
   }
 
   private func itemIcon(_ item: BarItem) -> NSImageView {

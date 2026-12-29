@@ -12,6 +12,8 @@ final class PanelModel {
   var misplaced = false
   /// Tucked icons that turned up with a freshly launched app.
   var newIconKeys: Set<String> = []
+  /// Tucked icons as a grid of app icons, not a list of names.
+  var tuckedAsIcons = false
   /// Icons the notch hides.
   var hiddenByNotch: [BarItem] = []
   /// A camera or microphone is on, so the restriction is paused and the «

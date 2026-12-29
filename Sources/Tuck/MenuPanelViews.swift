@@ -144,6 +144,14 @@ final class PanelCard: NSVisualEffectView {
   }
 }
 
+/// The accent dot on a new icon in the grid.
+final class NewDot: NSView {
+  override func draw(_ dirtyRect: NSRect) {
+    NSColor.controlAccentColor.setFill()
+    NSBezierPath(ovalIn: bounds).fill()
+  }
+}
+
 /// A rounded, faintly filled card holding rows.
 final class CardView: NSView {
   init(rows: [NSView]) {

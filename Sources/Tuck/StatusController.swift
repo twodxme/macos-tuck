@@ -482,6 +482,7 @@ final class StatusController: NSObject {
       unrelated.autoInstallUpdates = settings.autoInstallUpdates
       unrelated.suggestUntuck = settings.suggestUntuck
       unrelated.warnAboutNotch = settings.warnAboutNotch
+      unrelated.tuckedAsIcons = settings.tuckedAsIcons
       if unrelated != settings { setMode(mode) }
     }
     // Just asked to stay open on this display: open now.

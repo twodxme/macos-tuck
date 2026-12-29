@@ -202,6 +202,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     model?.restriction = status.restrictionStatus
     panelModel.tucked = status.tucked.map(\.item)
     panelModel.newIconKeys = status.newIconKeys
+    panelModel.tuckedAsIcons = status.settings.tuckedAsIcons
     let s = status.settings
     panelModel.hiddenByNotch = s.warnAboutNotch ? status.hiddenByNotch : []
     // Turned off while the news shows: it goes, as seen.

@@ -184,6 +184,7 @@ Seven sections, ⌘1 to ⌘7. Hiding sketches how the bar is split, so the divid
 | **Show count on the arrow** | on | |
 | **Show new icons when apps add them** | on | |
 | **Warn about icons hidden behind the notch** | on | |
+| **Show tucked icons as a grid in Tuck's menu** | off | App icons instead of names; up to 28, name on hover. |
 | **Suggest untucking icons I open often** | on | Off counts nothing. |
 | **Suggest tucking icons I never click** | on | Off listens for nothing. |
 | **Open and click counts** | | **Forget** clears them. |

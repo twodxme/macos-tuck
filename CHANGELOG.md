@@ -6,6 +6,7 @@ the release workflow publishes the section matching the tag.
 
 ## Unreleased
 
+- **Tucked icons as a grid.** Turn on **Show tucked icons as a grid in Tuck's menu** (Settings → Tucked Icons) to see tucked icons as rows of app icons instead of names, up to 28 at a glance. Point at one for its name; click to open it. New icons get a dot.
 - **Check for Problems watches memory.** If Tuck ever uses far more memory than its usual 25 MB, Check for Problems says so and offers **Restart Tuck**. Copy Diagnostics now includes Tuck's memory use too.
 
 ## 1.4.23

@@ -43,6 +43,7 @@
 "Another of Tuck's shortcuts uses this combination." = "Tuck 的另一个快捷键已使用此组合。";
 "Another of Tuck's shortcuts uses this combination. Pick another." = "Tuck 的另一个快捷键已使用此组合。请另选一个。";
 "App" = "应用";
+"App icons instead of names, to fit more. Point at one for its name; click to open it." = "用应用图标代替名称，以显示更多。指向图标可看到名称，点按即可打开。";
 "Appearance" = "外观";
 "Applies this layout again every seven days when no rule matches, putting back icons moved since." = "在没有规则匹配时，每七天重新应用此布局，让之后被拖动的图标回到原处。";
 "Apply" = "应用";
@@ -251,6 +252,7 @@
 "Show the icons tucked left of the divider" = "显示收在分隔线左侧的图标";
 "Show tooltip on the arrow" = "在箭头上显示提示";
 "Show tucked icons" = "显示收起的图标";
+"Show tucked icons as a grid in Tuck's menu" = "在 Tuck 菜单中以网格显示收起的图标";
 "Show tucked icons at launch" = "启动时显示收起的图标";
 "Show what's new after an update" = "更新后显示新功能";
 "Showing" = "显示中";

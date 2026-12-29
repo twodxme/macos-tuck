@@ -43,6 +43,7 @@
 "Another of Tuck's shortcuts uses this combination." = "Tuck の別のショートカットがこの組み合わせを使っています。";
 "Another of Tuck's shortcuts uses this combination. Pick another." = "Tuck の別のショートカットがこの組み合わせを使っています。別のものを選んでください。";
 "App" = "アプリ";
+"App icons instead of names, to fit more. Point at one for its name; click to open it." = "名前の代わりにアプリのアイコンを表示し、より多く収めます。ポインタを置くと名前が出て、クリックすると開きます。";
 "Appearance" = "外観";
 "Applies this layout again every seven days when no rule matches, putting back icons moved since." = "どのルールにも一致しないとき、7日ごとにこのレイアウトを適用し直し、その後に動かしたアイコンを元に戻します。";
 "Apply" = "適用";
@@ -251,6 +252,7 @@
 "Show the icons tucked left of the divider" = "区切り線の左にしまったアイコンを表示";
 "Show tooltip on the arrow" = "矢印にヒントを表示";
 "Show tucked icons" = "しまったアイコンを表示";
+"Show tucked icons as a grid in Tuck's menu" = "Tuck のメニューでしまったアイコンをグリッド表示";
 "Show tucked icons at launch" = "起動時にしまったアイコンを表示";
 "Show what's new after an update" = "アップデート後に新機能を表示";
 "Showing" = "表示中";

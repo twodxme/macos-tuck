@@ -43,6 +43,7 @@
 "Another of Tuck's shortcuts uses this combination." = "Ein anderer Tuck-Kurzbefehl nutzt diese Kombination.";
 "Another of Tuck's shortcuts uses this combination. Pick another." = "Ein anderer Tuck-Kurzbefehl nutzt diese Kombination. Wählen Sie eine andere.";
 "App" = "App";
+"App icons instead of names, to fit more. Point at one for its name; click to open it." = "App-Symbole statt Namen, damit mehr passen. Zeigen Sie auf eines für seinen Namen; klicken Sie, um es zu öffnen.";
 "Appearance" = "Darstellung";
 "Applies this layout again every seven days when no rule matches, putting back icons moved since." = "Wendet diese Anordnung alle sieben Tage erneut an, wenn keine Regel passt, damit seither verschobene Symbole zurückgehen.";
 "Apply" = "Anwenden";
@@ -251,6 +252,7 @@
 "Show the icons tucked left of the divider" = "Die links von der Trennlinie verstauten Symbole einblenden";
 "Show tooltip on the arrow" = "Hinweis am Pfeil anzeigen";
 "Show tucked icons" = "Verstaute Symbole einblenden";
+"Show tucked icons as a grid in Tuck's menu" = "Verstaute Symbole in Tucks Menü als Raster zeigen";
 "Show tucked icons at launch" = "Verstaute Symbole beim Start einblenden";
 "Show what's new after an update" = "Nach einem Update zeigen, was neu ist";
 "Showing" = "Sichtbar";

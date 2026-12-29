@@ -51,6 +51,12 @@ import Testing
         m.hiddenByNotch = [item("app0", 500), item("app1", 530)]
         m.unused = [item("app6", 900)]
       }),
+      ("grid", { m, s in
+        s.trackTucked = true
+        m.tuckedAsIcons = true
+        m.tucked = (0..<30).map { item("app\($0)", CGFloat(100 + $0 * 30)) }
+        m.newIconKeys = [m.tucked[2].key]
+      }),
       ("everything", { m, s in
         s.trackTucked = true; s.alwaysHidden = true
         m.hasHiddenSection = true; m.misplaced = true; m.update = "9.9"
@@ -114,6 +120,20 @@ import Testing
     #expect(MenuPanel.listing(0) == (0, 0))
     #expect(MenuPanel.listing(10) == (10, 0))
     #expect(MenuPanel.listing(13) == (10, 3))
+  }
+
+  @Test func gridShowsFourRowsOfIconsEachNamed() {
+    #expect(MenuPanel.listing(13, asIcons: true) == (13, 0))
+    #expect(MenuPanel.listing(30, asIcons: true) == (28, 2))
+    let m = PanelModel()
+    m.tuckedAsIcons = true
+    m.tucked = (0..<3).map { item("app\($0)", CGFloat(100 + $0 * 30)) }
+    m.newIconKeys = [m.tucked[2].key]
+    var s = TuckSettings()
+    s.trackTucked = true
+    let names = labels(card(m, s))
+    #expect(names.contains("app0"))
+    #expect(names.contains("app2, new"))
   }
 
   @Test func sitsUnderTheArrowAndStaysOnScreen() {

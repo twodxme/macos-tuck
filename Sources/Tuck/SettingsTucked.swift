@@ -64,6 +64,10 @@ struct TuckedPane: View {
             Subtitled(L("Warn about icons hidden behind the notch"),
                       L("Tuck's menu names them, with a button to tuck them away."))
           }
+          Toggle(isOn: $model.s.tuckedAsIcons) {
+            Subtitled(L("Show tucked icons as a grid in Tuck's menu"),
+                      L("App icons instead of names, to fit more. Point at one for its name; click to open it."))
+          }
           Toggle(L("Suggest untucking icons I open often"), isOn: $model.s.suggestUntuck)
           Toggle(isOn: $model.s.suggestTucking) {
             Subtitled(L("Suggest tucking icons I never click"),
