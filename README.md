@@ -10,7 +10,7 @@
   <img alt="Network: only update checks you ask for" src="https://img.shields.io/badge/network-opt--in%20updates%20only-2EA44F">
 </p>
 
-Tuck the menu bar icons you rarely need behind a divider. Click the arrow, press a shortcut, or let it fold itself away again. Free, open source, and asleep almost all the time. [Website](https://twodxme.github.io/macos-tuck/) · sibling of [Tuck for Omarchy](https://github.com/twodxme/omarchy-tuck).
+Tuck the menu bar icons you rarely need behind a divider. Click the arrow, press a shortcut, or let it fold itself away again. Free, open source, and asleep almost all the time. [Website](https://twodxme.github.io/macos-tuck/) · sibling of [Tuck for Omarchy](https://github.com/twodxme/omarchy-tuck); both are at [twodxme.com/tuck](https://twodxme.com/tuck/).
 
 **Tucked away:** one arrow, and a count of what's behind it.
 
