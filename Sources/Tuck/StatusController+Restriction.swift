@@ -152,7 +152,7 @@ extension StatusController {
   private var arrowPlace: (maxX: CGFloat, barY: CGFloat, inset: CGFloat)? {
     guard let window = arrow.button?.window, let screen = window.screen,
           TuckLogic.isPlaced(window.frame, screens: NSScreen.screens.map(\.frame)) else { return nil }
-    let top = NSScreen.screens.first?.frame.maxY ?? 0
+    let top = NSScreen.accessibilityTop ?? 0
     return (window.frame.maxX, top - window.frame.maxY, screen.frame.maxX - window.frame.maxX)
   }
 

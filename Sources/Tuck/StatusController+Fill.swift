@@ -55,7 +55,7 @@ extension StatusController {
     watchArrow(settings.fillWithoutNotch)
     let stretch = stretchLength()
     guard settings.fillWithoutNotch, TuckedScanner.isTrusted,
-          let screen = menuBarScreen, screen.safeAreaInsets.top == 0,
+          let screen = menuBarScreen, !screen.hasNotch,
           let front = NSWorkspace.shared.frontmostApplication?.processIdentifier,
           let arrowMaxX = arrow.button?.window?.frame.maxX else {
       collapsed ? apply(divider: stretch, pad: 0) : applyHidden(stretch)
@@ -139,7 +139,7 @@ extension StatusController {
     // One Tuck hasn't read: read everyone's at the next measure.
     if let pid = app?.processIdentifier, menuEdges[pid] == nil { menuEdgesReadAt = nil }
     if let pid = app?.processIdentifier, let edge = menuEdges[pid], let screen = menuBarScreen,
-       screen.safeAreaInsets.top == 0 {
+       !screen.hasNotch {
       if mode == .collapsed,
          let l = fillMemory.layout(menuMaxX: edge, stretch: stretchLength(), screenWidth: screen.frame.width) {
         apply(divider: l.divider, pad: l.pad)
@@ -246,7 +246,7 @@ extension StatusController {
 
   private func checkFrontMenu() {
     menuCheck = nil
-    guard fillActive, TuckedScanner.isTrusted, let screen = menuBarScreen, screen.safeAreaInsets.top == 0,
+    guard fillActive, TuckedScanner.isTrusted, let screen = menuBarScreen, !screen.hasNotch,
           let front = NSWorkspace.shared.frontmostApplication?.processIdentifier else { return }
     let known = mode == .collapsed ? fillMemory.menuMaxX : hiddenMenuMaxX
     let frame = screen.frame

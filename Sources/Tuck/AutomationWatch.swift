@@ -29,7 +29,7 @@ final class ClickWatch {
   private func clicked(at p: NSPoint) {
     guard let screen = NSScreen.screens.first(where: { $0.frame.contains(p) }),
           p.y >= screen.frame.maxY - StatusController.barHeight(screen),
-          let top = NSScreen.screens.first?.frame.maxY else { return }
+          let top = NSScreen.accessibilityTop else { return }
     // Accessibility uses a top-left origin.
     let point = CGPoint(x: p.x, y: top - p.y)
     let me = ProcessInfo.processInfo.processIdentifier

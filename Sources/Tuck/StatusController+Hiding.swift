@@ -45,7 +45,7 @@ extension StatusController {
   /// check while open; not on a schedule of its own.
   private func menuOpen() -> Bool {
     guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]],
-          let top = NSScreen.screens.first?.frame.maxY else { return false }
+          let top = NSScreen.accessibilityTop else { return false }
     let windows = list.compactMap { w -> WindowSnapshot? in
       guard let layer = w[kCGWindowLayer as String] as? Int,
             let b = w[kCGWindowBounds as String] as? [String: CGFloat] else { return nil }

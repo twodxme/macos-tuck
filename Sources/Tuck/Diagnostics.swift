@@ -39,7 +39,7 @@ enum Diagnostics {
     lines.append("### Displays")
     let menuBarScreen = NSScreen.main
     for (i, s) in NSScreen.screens.enumerated() {
-      let notch = s.safeAreaInsets.top > 0 ? ", notch" : ""
+      let notch = s.hasNotch ? ", notch" : ""
       let main = s == menuBarScreen ? ", active menu bar" : ""
       let f = s.frame
       add("Display \(i + 1)", "\(Int(f.width))×\(Int(f.height)) at (\(Int(f.minX)), \(Int(f.minY))), scale \(s.backingScaleFactor)\(notch)\(main)")

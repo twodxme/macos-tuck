@@ -43,7 +43,7 @@ extension StatusController {
       guard let self else { return }
       guard let arrowFrame = self.arrow.button?.window?.frame,
             let dividerFrame = self.divider.button?.window?.frame,
-            let top = NSScreen.screens.first?.frame.maxY else { self.finishLayout(); return }
+            let top = NSScreen.accessibilityTop else { self.finishLayout(); return }
       // Horizontal positions read the same in both coordinate systems.
       let visible = self.lastFound.filter { $0.item.frame.minX >= arrowFrame.maxX - 2 }
       let moves = IconLayouts.moves(tucked: self.tucked.map(\.item), visible: visible.map(\.item), want: want)

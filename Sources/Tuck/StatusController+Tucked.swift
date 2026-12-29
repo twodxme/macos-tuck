@@ -50,9 +50,9 @@ extension StatusController {
   /// The notch on the menu bar's display, in Accessibility's top-left
   /// coordinates; nil without one.
   private func notchRect() -> CGRect? {
-    guard let screen = menuBarScreen, screen.safeAreaInsets.top > 0,
+    guard let screen = menuBarScreen, screen.hasNotch,
           let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea,
-          let top = NSScreen.screens.first?.frame.maxY else { return nil }
+          let top = NSScreen.accessibilityTop else { return nil }
     let minX = screen.frame.minX + left.width, maxX = screen.frame.maxX - right.width
     guard maxX > minX else { return nil }
     return CGRect(x: minX, y: top - screen.frame.maxY, width: maxX - minX, height: Self.barHeight(screen))
@@ -147,7 +147,7 @@ extension StatusController {
       guard let self, self.layoutRun == nil, !TuckedScanner.isDragging,
             let i = matchItem(item, in: list.map(\.item)),
             let arrowFrame = self.arrow.button?.window?.frame,
-            let top = NSScreen.screens.first?.frame.maxY else { return }
+            let top = NSScreen.accessibilityTop else { return }
       let found = list[i]
       let from = CGPoint(x: found.item.frame.midX, y: found.item.frame.midY)
       // Accessibility and CGEvent use a top-left origin; window frames don't.

@@ -311,7 +311,7 @@ final class StatusController: NSObject {
   /// See `TuckSettings.keepOpenWithoutNotch`.
   var mayCollapseOnItsOwn: Bool {
     !guiding && TuckLogic.mayCollapseOnItsOwn(keepOpenWithoutNotch: settings.keepOpenWithoutNotch,
-                                  screenHasNotch: (menuBarScreen?.safeAreaInsets.top ?? 0) > 0)
+                                  screenHasNotch: menuBarScreen?.hasNotch ?? false)
   }
 
   /// The divider's button, for the first-run guide to point at.

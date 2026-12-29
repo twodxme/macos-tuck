@@ -208,3 +208,12 @@ func tuckedItems(_ items: [BarItem], dividerMinX: CGFloat, hiddenDividerMinX: CG
     .filter { hiddenDividerMinX == nil || $0.frame.minX >= hiddenDividerMinX! - 2 }
     .sorted { $0.frame.minX > $1.frame.minX }
 }
+
+extension NSScreen {
+  /// A notch in the top edge, where the menu bar splits around the camera.
+  var hasNotch: Bool { safeAreaInsets.top > 0 }
+
+  /// Accessibility measures from the top-left of the main display:
+  /// subtract a y from this to turn it into AppKit's bottom-left one.
+  static var accessibilityTop: CGFloat? { screens.first?.frame.maxY }
+}
