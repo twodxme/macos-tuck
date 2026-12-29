@@ -4,6 +4,10 @@ Each release's section here becomes its notes on GitHub (and in Tuck's
 update prompt, through Release Notes). Add to **Unreleased** as you go;
 the release workflow publishes the section matching the tag.
 
+## Unreleased
+
+- **No more slow memory growth.** Watching for a camera or microphone made macOS keep a little memory every time an app started or stopped using audio, so Tuck grew from about 25 MB to over 60 MB in two weeks. It now stays flat.
+
 ## 1.4.22
 
 - **Polish.** Clearer wording throughout Settings and Tuck's menu: no more "1 minutes" or "1 icons", setting names in quotes where they're mentioned, and the same names for the same things.

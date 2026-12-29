@@ -69,30 +69,50 @@ final class SystemCaptureDevices: CaptureDevices {
   /// only plays (a headset, an audio interface), which isn't capture.
   private var audioProcesses: [AudioObjectID] = []
   private var cameras: [CMIOObjectID] = []
-  private let queue = DispatchQueue.main
   private var watching = false
   private var changed: @MainActor () -> Void = {}
 
-  /// What the listener blocks hold instead of `self`: they're called on the
-  /// main queue, but typed as callable from anywhere, so they mustn't
-  /// capture a main-actor object directly.
+  /// What the listeners reach `self` through: they're called on CoreAudio's
+  /// and CoreMediaIO's own threads, so they hop to the main queue and
+  /// mustn't hold a main-actor object directly. Retained once, for good, so
+  /// a late callback never finds it gone.
   private final class Target: @unchecked Sendable {
     weak var devices: SystemCaptureDevices?
+
+    func onMain(_ body: @escaping @Sendable @MainActor (SystemCaptureDevices) -> Void) {
+      DispatchQueue.main.async { MainActor.assumeIsolated { if let d = self.devices { body(d) } } }
+    }
+
+    static func from(_ context: UnsafeMutableRawPointer?) -> Target? {
+      context.map { Unmanaged<Target>.fromOpaque($0).takeUnretainedValue() }
+    }
   }
   private let target = Target()
+  private let context: UnsafeMutableRawPointer
 
-  // Listener blocks are kept so the very same ones can be removed.
-  private let audioListener: AudioObjectPropertyListenerBlock
-  private let audioListListener: AudioObjectPropertyListenerBlock
-  private let cameraListener: CMIOObjectPropertyListenerBlock
-  private let cameraListListener: CMIOObjectPropertyListenerBlock
+  // C-function listeners, not blocks: CoreAudio keeps a copy of every
+  // listener block ever added, even once removed, and the process list is
+  // watched again on every change (tens of thousands of blocks in two
+  // weeks). The function versions free what they add.
+  nonisolated private static let audioProc: AudioObjectPropertyListenerProc = { _, _, _, context in
+    Target.from(context)?.onMain { $0.changed() }
+    return noErr
+  }
+  nonisolated private static let audioListProc: AudioObjectPropertyListenerProc = { _, _, _, context in
+    Target.from(context)?.onMain { $0.watchAudioProcesses(); $0.changed() }
+    return noErr
+  }
+  nonisolated private static let cameraProc: CMIOObjectPropertyListenerProc = { _, _, _, context in
+    Target.from(context)?.onMain { $0.changed() }
+    return noErr
+  }
+  nonisolated private static let cameraListProc: CMIOObjectPropertyListenerProc = { _, _, _, context in
+    Target.from(context)?.onMain { $0.watchCameras(); $0.changed() }
+    return noErr
+  }
 
   init() {
-    let t = target
-    audioListener = { _, _ in MainActor.assumeIsolated { t.devices?.changed() } }
-    audioListListener = { _, _ in MainActor.assumeIsolated { t.devices?.watchAudioProcesses(); t.devices?.changed() } }
-    cameraListener = { _, _ in MainActor.assumeIsolated { t.devices?.changed() } }
-    cameraListListener = { _, _ in MainActor.assumeIsolated { t.devices?.watchCameras(); t.devices?.changed() } }
+    context = Unmanaged.passRetained(target).toOpaque()
     target.devices = self
   }
 
@@ -105,9 +125,9 @@ final class SystemCaptureDevices: CaptureDevices {
     guard !watching else { return }
     watching = true
     var processes = Self.address(kAudioHardwarePropertyProcessObjectList)
-    AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &processes, queue, audioListListener)
+    AudioObjectAddPropertyListener(AudioObjectID(kAudioObjectSystemObject), &processes, Self.audioListProc, context)
     var cams = Self.cmioAddress(CMIOObjectPropertySelector(kCMIOHardwarePropertyDevices))
-    CMIOObjectAddPropertyListenerBlock(CMIOObjectID(kCMIOObjectSystemObject), &cams, queue, cameraListListener)
+    CMIOObjectAddPropertyListener(CMIOObjectID(kCMIOObjectSystemObject), &cams, Self.cameraListProc, context)
     watchAudioProcesses()
     watchCameras()
   }
@@ -117,9 +137,9 @@ final class SystemCaptureDevices: CaptureDevices {
     guard watching else { return }
     watching = false
     var processes = Self.address(kAudioHardwarePropertyProcessObjectList)
-    AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &processes, queue, audioListListener)
+    AudioObjectRemovePropertyListener(AudioObjectID(kAudioObjectSystemObject), &processes, Self.audioListProc, context)
     var cams = Self.cmioAddress(CMIOObjectPropertySelector(kCMIOHardwarePropertyDevices))
-    CMIOObjectRemovePropertyListenerBlock(CMIOObjectID(kCMIOObjectSystemObject), &cams, queue, cameraListListener)
+    CMIOObjectRemovePropertyListener(CMIOObjectID(kCMIOObjectSystemObject), &cams, Self.cameraListProc, context)
     unwatchAudioProcesses()
     unwatchCameras()
   }
@@ -131,14 +151,14 @@ final class SystemCaptureDevices: CaptureDevices {
     audioProcesses = Self.list(kAudioHardwarePropertyProcessObjectList)
     for p in audioProcesses {
       var a = Self.address(kAudioProcessPropertyIsRunningInput)
-      AudioObjectAddPropertyListenerBlock(p, &a, queue, audioListener)
+      AudioObjectAddPropertyListener(p, &a, Self.audioProc, context)
     }
   }
 
   private func unwatchAudioProcesses() {
     for p in audioProcesses {
       var a = Self.address(kAudioProcessPropertyIsRunningInput)
-      AudioObjectRemovePropertyListenerBlock(p, &a, queue, audioListener)
+      AudioObjectRemovePropertyListener(p, &a, Self.audioProc, context)
     }
     audioProcesses = []
   }
@@ -171,14 +191,14 @@ final class SystemCaptureDevices: CaptureDevices {
     cameras = Self.cameraDevices()
     for c in cameras {
       var a = Self.cmioAddress(CMIOObjectPropertySelector(kCMIODevicePropertyDeviceIsRunningSomewhere))
-      CMIOObjectAddPropertyListenerBlock(c, &a, queue, cameraListener)
+      CMIOObjectAddPropertyListener(c, &a, Self.cameraProc, context)
     }
   }
 
   private func unwatchCameras() {
     for c in cameras {
       var a = Self.cmioAddress(CMIOObjectPropertySelector(kCMIODevicePropertyDeviceIsRunningSomewhere))
-      CMIOObjectRemovePropertyListenerBlock(c, &a, queue, cameraListener)
+      CMIOObjectRemovePropertyListener(c, &a, Self.cameraProc, context)
     }
     cameras = []
   }
